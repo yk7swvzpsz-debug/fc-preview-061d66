@@ -1065,7 +1065,7 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
   </div>
   <div class="util-center" id="util-count" aria-live="polite"></div>
   <div class="util-right">
-    <label class="sort-text"><span id="sort-label">Sort</span><svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="sort" aria-label="Sort">
+    <label class="sort-text"><span id="sort-label">Featured</span><svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="sort" aria-label="Sort">
     <option value="default">Featured</option>
     <option value="price-asc">Price: Low to High</option>
     <option value="price-desc">Price: High to Low</option>
@@ -3048,7 +3048,7 @@ function fltUpdateUtil() {
   if (badge) { badge.hidden = k === 0; badge.textContent = String(k); }
   const sel = document.getElementById("sort");
   const lab = document.getElementById("sort-label");
-  if (sel && lab) lab.textContent = sel.value === "default" ? "Sort" : sel.options[sel.selectedIndex].textContent.replace(/^Price: /, "Price ");
+  if (sel && lab) lab.textContent = sel.value === "default" ? "Featured" : sel.options[sel.selectedIndex].textContent.replace(/^Price: /, "Price ");
   const sb = document.getElementById("util-search-btn");
   const inp = document.getElementById("search");
   if (sb && inp) sb.classList.toggle("has-query", inp.value.trim().length > 0);
