@@ -720,6 +720,10 @@ body.dark .pc-trust-foot { color: #9c948a; border-top-color: rgba(224, 187, 102,
 /* 10ml pop-up: give the info area room for the trust card + all notes */
 .pc-card:has(.pc-photo.show-10ml) .pc-photo { flex-basis: calc(var(--ph) * 0.8); height: calc(var(--ph) * 0.8); }
 @media (max-width: 700px) { .pc-card:has(.pc-photo.show-10ml) .pc-photo { flex-basis: calc(var(--ph) * 0.86); height: calc(var(--ph) * 0.86); } }
+
+/* ===== Preview v4: atomizer on the RIGHT, bases dead-level on the same studio line ===== */
+.duo .duo-bottle { left: -5.90%; }
+.duo .duo-atom { left: 70.13%; top: 34.67%; bottom: auto; height: 63.39% !important; width: auto !important; }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -1456,9 +1460,9 @@ const pcCarousel = (function () {
   }
 
   // Althair example: size toggle (Full Bottle / 10ml Glass Spray) inside the pop-up.
-  const ATOMIZER_RATIO = 0.72;
+  const ATOMIZER_RATIO = 0.65; // atomizer glass height relative to the bottle glass height
   // Visible bottle bounds inside the Althair image (812x812, measured from its alpha channel).
-  const ALTHAIR_BOUNDS = { w: 812, h: 812, top: 25, bottom: 790, left: 202, right: 613 }; // atomizer height relative to the full bottle's visible height
+  const ALTHAIR_BOUNDS = { w: 812, h: 812, top: 26, bottom: 760, left: 203, right: 578 }; // glass body only; bottom = glass base, excluding the soft floor shadow // atomizer height relative to the full bottle's visible height
   function bottleBounds(img) {
     if (img._bounds) return img._bounds;
     try {
@@ -1492,9 +1496,8 @@ const pcCarousel = (function () {
     const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
     const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
     const cw = img.clientWidth - pl - pr, ch = img.clientHeight - pt - pb;
-    let b = bottleBounds(img);
-    let bottleH, bottleBottom, bottleLeft, unit;
-    if (!b && isAlthair(card.item)) b = ALTHAIR_BOUNDS; // Shopify image pixels can't be read cross-origin
+    let b = isAlthair(card.item) ? ALTHAIR_BOUNDS : bottleBounds(img);
+    let bottleH, bottleBottom, bottleLeft, unit; // Shopify image pixels can't be read cross-origin
     if (b && cw > 0 && ch > 0) {
       const s = Math.min(cw / b.w, ch / b.h);
       const ox = img.offsetLeft + pl + (cw - b.w * s) / 2;
@@ -1509,16 +1512,22 @@ const pcCarousel = (function () {
     const atomH = bottleH * ATOMIZER_RATIO;
     const ratio = (atom.naturalWidth && atom.naturalHeight) ? atom.naturalWidth / atom.naturalHeight : 0.15;
     const atomW = atomH * ratio;
-    const bottleW = b ? (b.right - b.left) * (bottleH / Math.max(1, b.bottom - b.top)) : bottleH * 0.54;
-    const gap = bottleW * 0.17; // ~17% of the bottle width of breathing room
-    // shift the bottle right so the atomizer + gap + bottle group is centered
+    const bottleW = b ? (b.right - b.left) * (bottleH / Math.max(1, b.bottom - b.top)) : bottleH * 0.51;
+    const gap = bottleW * 0.15; // crisp, even breathing room
+    // atomizer PNG geometry (495x2189): glass top 6, glass base 2035, glass left 72, glass right 372
+    const AW = 495, AH = 2189, A_TOP = 6, A_BASE = 2035, A_LEFT = 72, A_RIGHT = 372;
+    const atomImgH = atomH * AH / (A_BASE - A_TOP);
+    const atomImgW = atomImgH * AW / AH;
+    const atomGlassW = atomImgW * (A_RIGHT - A_LEFT) / AW;
     const bottleRight = bottleLeft + bottleW;
-    const shift = (pw - (bottleLeft + bottleRight) + gap + atomW) / 2;
+    // bottle on the LEFT, atomizer on the RIGHT; shift bottle so the pair is centered
+    const shift = pw / 2 - (bottleLeft + bottleRight + gap + atomGlassW) / 2;
     img.style.transform = "translateX(" + shift.toFixed(1) + "px)";
-    atom.style.height = atomH.toFixed(1) + "px";
-    atom.style.width = atomW.toFixed(1) + "px";
-    atom.style.top = (bottleBottom - atomH).toFixed(1) + "px";
-    atom.style.left = (bottleLeft + shift - gap - atomW).toFixed(1) + "px";
+    atom.style.height = atomImgH.toFixed(1) + "px";
+    atom.style.width = atomImgW.toFixed(1) + "px";
+    // glass base of the atomizer on the same line as the glass base of the bottle
+    atom.style.top = (bottleBottom - atomImgH * A_BASE / AH).toFixed(1) + "px";
+    atom.style.left = (bottleRight + shift + gap - atomImgW * A_LEFT / AW).toFixed(1) + "px";
   }
   function applySizeMode(card) {
     const item = card.item;
