@@ -1491,7 +1491,6 @@ function loadInventory() {
       }
       inventory = parseInventory(data.table);
       inventoryLoaded = true;
-      try { buildTravelItems(); } catch (e) { console.error('Travel preview build failed:', e); travelItems = []; }
       try { buildBrandMenus(); } catch (e) { console.error('Brand menu build failed:', e); }
 
       if (inventory.length === 0) {
@@ -1533,6 +1532,7 @@ function loadInventory() {
 
 let initialGridTopDone = false;
 loadInventory();
+loadTravelSheet();
 loadSettings();
 
 function toggleTheme() {
@@ -2585,16 +2585,70 @@ function isAlthair(item) {
   return norm(item.brand) === "parfums de marly" && norm(item.name) === "althair";
 }
 function buildTravelItems() {
-  // Preview example: a single featured 10ml — Parfums de Marly Althair.
-  const found = inventory.filter(isAlthair);
-  const pick = found.filter(function (it) { return it.qty > 0; })[0] || found[0];
-  travelItems = pick ? [pick].map(function (it) {
-    const t = Object.assign({}, it, { notes: Object.assign({}, it.notes) });
-    t.travel = true;
-    t.travelPrice = ALTHAIR_10ML_PRICE;
-    t.bottleSize = it.size;
-    return t;
-  }) : [];
+  // 10ml Travel items now come from the public Catalog sheet's "10ml Travel" tab (see loadTravelSheet).
+}
+
+// Live 10ml Travel items from the public Catalog sheet, tab "10ml Travel".
+// Public columns: Brand, Name, Gender, Concentration, Size, 10ml Price, Retail Reference,
+// Top Notes, Heart Notes, Base Notes, Image URL, Photo, Sold, Hidden, Special Request.
+// If that tab does not exist yet, Google returns the first tab (Inventory) instead, so the
+// "10ml Price" header is required before any row is treated as a 10ml item.
+function parseTravelTable(table) {
+  const cols = (table && table.cols) || [];
+  const labels = cols.map(function (c) { return c && c.label != null ? String(c.label).trim().toLowerCase() : ""; });
+  if (labels.indexOf("10ml price") < 0) return [];
+  const col = function (names) {
+    for (let n = 0; n < names.length; n++) {
+      const i = labels.indexOf(names[n]);
+      if (i >= 0) return i;
+    }
+    return -1;
+  };
+  const idx = {
+    brand: col(["brand"]), name: col(["name"]), gender: col(["gender"]), concentration: col(["concentration"]),
+    size: col(["size"]), price: col(["10ml price"]), retail: col(["retail reference", "retail"]),
+    top: col(["top notes", "top"]), heart: col(["heart notes", "heart"]), base: col(["base notes", "base"]),
+    img: col(["image url"]), sold: col(["sold"]), hidden: col(["hidden"]), upon: col(["special request", "upon request"])
+  };
+  const cleanPrice = function (p) { return parseFloat(String(p || "").replace(/[$,]/g, "")) || 0; };
+  return ((table && table.rows) || []).map(function (row) {
+    const c = (row && row.c) || [];
+    const get = function (i) { return (i >= 0 && c[i] && c[i].v != null) ? String(c[i].v).trim() : ""; };
+    if (get(idx.hidden).toLowerCase() === "yes") return null;
+    const soldVal = get(idx.sold).toLowerCase();
+    const price = cleanPrice(get(idx.price));
+    const brand = get(idx.brand), name = get(idx.name), img = get(idx.img);
+    if (!brand || !name || !price || !img) return null;
+    return {
+      brand: brand,
+      name: name,
+      gender: get(idx.gender).toLowerCase(),
+      concentration: get(idx.concentration),
+      size: get(idx.size) || "10ml",
+      retail: cleanPrice(get(idx.retail)),
+      sale: price,
+      qty: (soldVal === "yes" || soldVal === "sold") ? 0 : 1,
+      uponRequest: get(idx.upon).toLowerCase() === "yes",
+      notes: { top: get(idx.top), heart: get(idx.heart), base: get(idx.base) },
+      img: img,
+      travel: true,
+      travelPrice: price,
+      bottleSize: ""
+    };
+  }).filter(function (item) { return item && item.qty > 0; }).reverse();
+}
+
+let travelLoaded = false;
+function loadTravelSheet() {
+  loadSheetJsonp("10ml Travel", "handleCatalogTravel", function (table) {
+    try { travelItems = parseTravelTable(table); } catch (e) { travelItems = []; }
+    travelLoaded = true;
+    if (inventoryLoaded) render();
+  }, function () {
+    travelItems = [];
+    travelLoaded = true;
+    if (inventoryLoaded) render();
+  });
 }
 
 function genderLabel(g) {
