@@ -606,6 +606,120 @@ body.dark .size-toggle { background: rgba(120, 120, 128, 0.24); border-color: rg
 body.dark .size-opt { color: #d1d1d6; }
 body.dark .size-opt.active { background: #f5f5f7; color: #111; }
 @media (max-width: 700px) { .size-toggle { margin-top: 9px; } .size-opt { font-size: 12px; padding: 6px 11px; } }
+
+/* ===== Preview v3: Scent Split–style responsive navigation ===== */
+.editorial-nav { position: relative; z-index: 60; margin: 0 0 22px; background: #f7f6f3; border-top: 1px solid rgba(0, 0, 0, 0.08); border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+body.dark .editorial-nav { background: #181818; border-top-color: rgba(255, 255, 255, 0.09); border-bottom-color: rgba(255, 255, 255, 0.09); }
+.editorial-inner { display: flex; justify-content: center; align-items: stretch; gap: 6px; padding: 0 24px; }
+.ed-link { appearance: none; -webkit-appearance: none; position: relative; border: 0; background: transparent; color: #2c2c2e; font: inherit; font-size: 12.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 15px 20px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: color .18s ease; -webkit-tap-highlight-color: transparent; }
+.ed-link::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: -1px; height: 2px; background: #e0603f; transform: scaleX(0); transform-origin: center; transition: transform .22s ease; }
+.ed-link:hover { color: #000; }
+.ed-link:hover::after { transform: scaleX(0.55); opacity: 0.55; }
+.ed-link.active { color: #111; font-weight: 600; }
+.ed-link.active::after { transform: scaleX(1); opacity: 1; }
+.ed-link:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.35); outline-offset: -4px; }
+.ed-link .new-pill { font-size: 8.5px; padding: 3px 6px 2.5px; letter-spacing: 0.1em; }
+.ed-chev { width: 11px; height: 11px; opacity: 0.6; transition: transform .2s ease; margin-left: -2px; }
+.brand-menu-wrap.open .ed-chev { transform: rotate(180deg); }
+body.dark .ed-link { color: #d1d1d6; }
+body.dark .ed-link:hover, body.dark .ed-link.active { color: #fff; }
+body.dark .ed-link::after { background: #f08a6c; }
+body.dark .ed-link:focus-visible { outline-color: rgba(255, 255, 255, 0.55); }
+.brand-menu-wrap { position: relative; display: flex; align-items: stretch; }
+.brand-mega { position: absolute; top: 100%; left: 50%; transform: translateX(-50%) translateY(-4px); width: min(860px, calc(100vw - 48px)); padding: 22px 28px 24px; margin-top: 1px;
+  background: #fff; border: 1px solid rgba(0, 0, 0, 0.08); border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 22px 48px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.05);
+  opacity: 0; visibility: hidden; transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s; }
+.brand-menu-wrap.open .brand-mega { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); transition: opacity .18s ease, transform .18s ease; }
+.brand-mega[hidden] { display: none; }
+body.dark .brand-mega { background: #1c1c1c; border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55); }
+.brand-mega-head { font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #8e8e93; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(0, 0, 0, 0.07); }
+body.dark .brand-mega-head { border-bottom-color: rgba(255, 255, 255, 0.09); }
+.brand-mega-cols { columns: 4; column-gap: 28px; }
+@media (max-width: 980px) { .brand-mega-cols { columns: 3; } .ed-link { padding-left: 14px; padding-right: 14px; } .ed-link::after { left: 14px; right: 14px; } }
+.brand-opt { appearance: none; -webkit-appearance: none; display: block; width: 100%; break-inside: avoid; border: 0; background: transparent; text-align: left; color: #2c2c2e; font: inherit; font-size: 13.5px; line-height: 1.3;
+  padding: 6px 8px; margin: 0 -8px; width: calc(100% + 16px); border-radius: 6px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.brand-opt:hover { background: rgba(0, 0, 0, 0.045); color: #000; }
+.brand-opt.active { font-weight: 600; color: #c8502f; }
+.brand-opt.all { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: 12px; }
+body.dark .brand-opt { color: #d1d1d6; }
+body.dark .brand-opt:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+body.dark .brand-opt.active { color: #f08a6c; }
+.brand-opt:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.35); outline-offset: -2px; }
+
+/* Active brand chip */
+.brand-chip-row { display: flex; justify-content: center; align-items: center; gap: 10px; margin: -6px auto 18px; padding: 0 16px; }
+.brand-chip-row[hidden] { display: none; }
+.brand-chip { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 7px 12px 7px 14px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 500; color: #1c1c1e;
+  background: rgba(250, 250, 252, 0.72); border: 1px solid rgba(0, 0, 0, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.06);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+.brand-chip .brand-chip-k { color: #8e8e93; font-weight: 400; }
+.brand-chip .brand-chip-x { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(0, 0, 0, 0.07); font-size: 13px; line-height: 1; }
+body.dark .brand-chip { color: #f5f5f7; background: rgba(44, 44, 48, 0.55); border-color: rgba(255, 255, 255, 0.13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 18px rgba(0, 0, 0, 0.28); }
+body.dark .brand-chip .brand-chip-x { background: rgba(255, 255, 255, 0.12); }
+.brand-chip-reset { appearance: none; border: 0; background: transparent; font: inherit; font-size: 12.5px; color: #6e6e73; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px; }
+body.dark .brand-chip-reset { color: #a1a1a6; }
+
+/* Mobile drawer: By Brands accordion */
+.menu-brands-toggle .menu-chev { transition: transform .22s ease; }
+.menu-brands-toggle[aria-expanded="true"] .menu-chev { transform: rotate(90deg); }
+.menu-brands { display: flex; flex-direction: column; padding: 2px 0 6px 14px; margin: 0 0 4px 12px; border-left: 1px solid rgba(0, 0, 0, 0.08); max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.menu-brands[hidden] { display: none; }
+body.dark .menu-brands { border-left-color: rgba(255, 255, 255, 0.1); }
+.menu-brand { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit; font: inherit; font-size: 15px; text-align: left; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+.menu-brand:hover { background: rgba(0, 0, 0, 0.04); }
+.menu-brand.active { font-weight: 600; background: rgba(0, 0, 0, 0.06); }
+.menu-brand.all { font-weight: 600; }
+body.dark .menu-brand:hover { background: rgba(255, 255, 255, 0.06); }
+body.dark .menu-brand.active { background: rgba(255, 255, 255, 0.1); }
+
+@media (min-width: 769px) {
+  .menu-btn { display: none !important; }
+}
+@media (max-width: 768px) {
+  .editorial-nav { display: none !important; }
+  .header-actions .menu-btn { display: inline-flex; }
+}
+
+/* ===== Preview v3: wider atomizer spacing + trust card ===== */
+.duo .duo-bottle { left: 8.95%; }
+.duo .duo-atom { left: 15.55%; }
+.pc-photo.show-10ml > img:not(.pc-atom) { transform: none; }
+
+.pc-trust { margin: 10px 0 0; border-radius: 14px; padding: 10px 12px 8px; background: #faf6ee; border: 1px solid rgba(170, 130, 55, 0.18); text-align: left; }
+.pc-trust[hidden] { display: none; }
+.pc-trust-cols { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 0 10px; align-items: center; }
+.pc-trust-div { width: 1px; align-self: stretch; background: rgba(120, 90, 30, 0.16); }
+.pc-trust-col { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pc-trust-col svg { width: 20px; height: 20px; flex-shrink: 0; color: #b08a36; stroke-width: 1.5; }
+.pc-trust-t { font-size: 10px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #2b2416; line-height: 1.2; white-space: nowrap; }
+.pc-trust-s { font-size: 10.5px; color: #6f675a; line-height: 1.25; margin-top: 2px; }
+.pc-trust-foot { margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(120, 90, 30, 0.14); font-size: 10.5px; line-height: 1.3; color: #8a8173; text-align: center; }
+body.dark .pc-trust { background: #262420; border-color: rgba(224, 187, 102, 0.2); }
+body.dark .pc-trust-div { background: rgba(224, 187, 102, 0.2); }
+body.dark .pc-trust-col svg { color: #dcb865; }
+body.dark .pc-trust-t { color: #f1e6cc; }
+body.dark .pc-trust-s { color: #b8b0a2; }
+body.dark .pc-trust-foot { color: #9c948a; border-top-color: rgba(224, 187, 102, 0.16); }
+.pc-info:has(.pc-trust:not([hidden])) .pc-notes { margin-top: 10px; padding-top: 9px; }
+@media (max-width: 700px) {
+  .pc-info:has(.pc-trust:not([hidden])) { padding: 11px 14px 12px; }
+  .pc-trust { margin-top: 8px; padding: 8px 9px 7px; border-radius: 12px; }
+  .pc-trust-cols { gap: 0 7px; }
+  .pc-trust-col { gap: 6px; }
+  .pc-trust-col svg { width: 17px; height: 17px; }
+  .pc-trust-t { font-size: 9px; letter-spacing: 0.06em; }
+  .pc-trust-s { font-size: 9.5px; }
+  .pc-trust-foot { margin-top: 6px; padding-top: 6px; font-size: 9.5px; }
+  .pc-info:has(.pc-trust:not([hidden])) .pc-notes { margin-top: 8px; padding-top: 7px; gap: 5px 10px; }
+  .pc-info:has(.pc-trust:not([hidden])) .pc-notes dd { font-size: 12.5px; }
+}
+@media (max-width: 374px) { .pc-trust-col svg { display: none; } }
+
+/* 10ml pop-up: give the info area room for the trust card + all notes */
+.pc-card:has(.pc-photo.show-10ml) .pc-photo { flex-basis: calc(var(--ph) * 0.8); height: calc(var(--ph) * 0.8); }
+@media (max-width: 700px) { .pc-card:has(.pc-photo.show-10ml) .pc-photo { flex-basis: calc(var(--ph) * 0.86); height: calc(var(--ph) * 0.86); } }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -668,11 +782,19 @@ body.dark .size-opt.active { background: #f5f5f7; color: #111; }
     <button class="theme-toggle" onclick="toggleTheme()"><span class="knob"></span><span class="icon moon">🌙</span><span class="icon sun">☀️</span></button>
   </div>
 </header>
-<nav class="section-nav" aria-label="Catalog sections">
-  <div class="section-switch" role="tablist">
-    <button type="button" class="section-tab active" data-section="full" role="tab" aria-selected="true">Full Bottles</button>
-    <button type="button" class="section-tab" data-section="travel" role="tab" aria-selected="false">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
-    <span class="section-sold-label">Sold</span>
+<nav class="editorial-nav" aria-label="Catalog sections">
+  <div class="editorial-inner">
+    <button type="button" class="ed-link active" data-section="full">Full Bottles</button>
+    <button type="button" class="ed-link" data-section="travel">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
+    <div class="brand-menu-wrap" id="brand-menu-wrap">
+      <button type="button" class="ed-link brand-trigger" id="brand-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="brand-mega">By Brands <svg class="ed-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="brand-mega" id="brand-mega" hidden>
+        <div class="brand-mega-head">Shop by Brand</div>
+        <div class="brand-mega-cols" id="brand-mega-cols"></div>
+      </div>
+    </div>
+    <button type="button" class="ed-link" data-section="sold">Sold</button>
+    <button type="button" class="ed-link" id="ed-howto">How to Order</button>
   </div>
 </nav>
 <div id="controls" style="padding: 0 40px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center;">
@@ -715,6 +837,10 @@ body.dark .size-opt.active { background: #f5f5f7; color: #111; }
 <div class="travel-banner" id="travel-banner">
   <div class="travel-banner-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="13" rx="2"/><path d="M10 8V5h4v3"/><path d="M9 3h6"/></svg><span><b>10ml Travel Atomizers</b> · Thick glass fine-mist spray · ~150 sprays · Freshly decanted to order</span></div>
 </div>
+<div class="brand-chip-row" id="brand-chip-row" hidden>
+  <button type="button" class="brand-chip" id="brand-chip" aria-label="Clear brand filter"><span class="brand-chip-k">Brand:</span> <span id="brand-chip-label"></span><span class="brand-chip-x" aria-hidden="true">&times;</span></button>
+  <button type="button" class="brand-chip-reset" id="brand-chip-reset">All Brands</button>
+</div>
 <div class="grid" id="grid"></div>
 
 <div class="pc" id="modal" role="dialog" aria-modal="true" aria-roledescription="carousel" aria-labelledby="pc-live-name" hidden>
@@ -750,6 +876,8 @@ body.dark .size-opt.active { background: #f5f5f7; color: #111; }
   <div class="menu-list">
     <button type="button" class="menu-item" data-section="full"><span class="menu-item-label">Full Bottles</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     <button type="button" class="menu-item" data-section="travel"><span class="menu-item-label">10ml Travel <span class="new-pill">NEW</span></span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item menu-brands-toggle" id="menu-brands-toggle" aria-expanded="false" aria-controls="menu-brands"><span class="menu-item-label">By Brands</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <div class="menu-brands" id="menu-brands" hidden></div>
     <div class="menu-sep"></div>
     <button type="button" class="menu-item" data-section="sold"><span class="menu-item-label">Sold</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     <button type="button" class="menu-item" id="menu-howto"><span class="menu-item-label">How to Order</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -1088,6 +1216,7 @@ function loadInventory() {
       inventory = parseInventory(data.table);
       inventoryLoaded = true;
       try { buildTravelItems(); } catch (e) { console.error('Travel preview build failed:', e); travelItems = []; }
+      try { buildBrandMenus(); } catch (e) { console.error('Brand menu build failed:', e); }
 
       if (inventory.length === 0) {
         console.warn('Sheet loaded but no rows found');
@@ -1198,7 +1327,6 @@ function render() {
       const fallbackT = cardSrcT === fullSrcT ? "" : ' data-full="' + escAttr(fullSrcT) + '" onerror="this.onerror=null;this.src=this.getAttribute(\'data-full\')"';
       const kind = [genderLabel(item.gender), item.concentration].filter(Boolean).join(" · ");
       card.innerHTML = '<div class="duo"><div class="duo-stage"><img class="duo-atom" src="images/atomizer-10ml.png" alt="10ml glass spray atomizer" decoding="async"><img class="duo-bottle" src="' + escAttr(fullSrcT) + '" alt="' + escAttr(item.name) + '"' + lazyT + '></div></div>'
-        + '<div class="card-badges"><span class="card-badge travel-badge">10ml Travel</span></div>'
         + '<div class="card-info"><div class="brand">' + item.brand + '</div><div class="name">' + item.name + '</div>'
         + (kind ? '<div class="travel-kind">' + escAttr(kind) + '</div>' : "")
         + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price"><span class="travel-price">$' + item.travelPrice + '</span></div></div></div>';
@@ -1249,7 +1377,8 @@ function getFiltered() {
     const matchesFilter = filter === "all" || (filter === "sold" ? item.qty === 0 : item.gender === filter);
     const matchesSearch = !query || item.brand.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
     const matchesUpon = sortBy !== "upon-request" || item.uponRequest;
-    return matchesFilter && matchesSearch && matchesUpon;
+    const matchesBrand = !brandFilter || currentSection !== "full" || item.brand === brandFilter;
+    return matchesFilter && matchesSearch && matchesUpon && matchesBrand;
   });
   if (sortBy === "price-asc") result.sort((a, b) => (a.sale || a.retail || 9999) - (b.sale || b.retail || 9999));
   else if (sortBy === "price-desc") result.sort((a, b) => (b.sale || b.retail || 0) - (a.sale || a.retail || 0));
@@ -1308,27 +1437,21 @@ const pcCarousel = (function () {
     const name = el("div", "pc-name", info);
     const meta = el("div", "pc-meta", info);
     const notes = el("dl", "pc-notes", info);
-    const sizeToggle = el("div", "size-toggle"); sizeToggle.hidden = true;
-    sizeToggle.setAttribute("role", "group"); sizeToggle.setAttribute("aria-label", "Choose size");
-    const optFull = el("button", "size-opt", sizeToggle); optFull.type = "button"; optFull.dataset.size = "full"; optFull.textContent = "Full Bottle";
-    const opt10 = el("button", "size-opt", sizeToggle); opt10.type = "button"; opt10.dataset.size = "10ml"; opt10.textContent = "10ml Glass Spray";
-    info.insertBefore(sizeToggle, notes);
-    const travelNote = el("div", "pc-travel-note"); travelNote.hidden = true;
+    const travelNote = el("div", "pc-trust"); travelNote.hidden = true;
+    travelNote.innerHTML = '<div class="pc-trust-cols">'
+      + '<div class="pc-trust-col"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>'
+      + '<div><div class="pc-trust-t">100% Authentic</div><div class="pc-trust-s">Decanted from the original bottle</div></div></div>'
+      + '<div class="pc-trust-div" aria-hidden="true"></div>'
+      + '<div class="pc-trust-col"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h4v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V8z"/><path d="M10.5 8V5.5h3V8"/><path d="M9.5 3.5h5"/><path d="M18 4v3M16.5 5.5h3"/><path d="M19.5 9.5v2M18.5 10.5h2"/></svg>'
+      + '<div><div class="pc-trust-t">10ml Glass Spray</div><div class="pc-trust-s">~150 sprays &middot; Freshly decanted</div></div></div>'
+      + '</div>'
+      + '<div class="pc-trust-foot">Original bottle not included. Genuine fragrance decanted into a 10ml glass atomizer.</div>';
     info.insertBefore(travelNote, notes);
-    const card = { el: c, img: img, atom: atom, photo: photo, sizeToggle: sizeToggle, optFull: optFull, opt10: opt10, sizeMode: "full", sold: sold, badge: badge, travelNote: travelNote, info: info, brand: brand, name: name, meta: meta, notes: notes, item: null, i: -1, full: false, lastT: "", lastO: "", lastD: "", lastZ: "" };
+    const card = { el: c, img: img, atom: atom, photo: photo, sizeMode: "full", sold: sold, badge: badge, travelNote: travelNote, info: info, brand: brand, name: name, meta: meta, notes: notes, item: null, i: -1, full: false, lastT: "", lastO: "", lastD: "", lastZ: "" };
     img.addEventListener("error", function () {
       if (card.item && img.getAttribute("src") !== card.item.img && img.getAttribute("src") !== cardImageUrl(card.item.img)) img.setAttribute("src", card.item.img);
     });
     img.addEventListener("load", function () { if (card.sizeMode === "10ml") layoutAtomizer(card); });
-    sizeToggle.addEventListener("click", function (e) {
-      const b = e.target.closest(".size-opt");
-      if (!b) return;
-      e.stopPropagation();
-      card.sizeMode = b.dataset.size;
-      applySizeMode(card);
-    });
-    sizeToggle.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
-    sizeToggle.addEventListener("touchstart", function (e) { e.stopPropagation(); }, { passive: true });
     return card;
   }
 
@@ -1386,9 +1509,12 @@ const pcCarousel = (function () {
     const atomH = bottleH * ATOMIZER_RATIO;
     const ratio = (atom.naturalWidth && atom.naturalHeight) ? atom.naturalWidth / atom.naturalHeight : 0.15;
     const atomW = atomH * ratio;
-    const gap = Math.max(6, unit * 0.045);
-    // bottle is shifted right by 4% (see .show-10ml) so the pair stays centered
-    const shift = pw * 0.06;
+    const bottleW = b ? (b.right - b.left) * (bottleH / Math.max(1, b.bottom - b.top)) : bottleH * 0.54;
+    const gap = bottleW * 0.17; // ~17% of the bottle width of breathing room
+    // shift the bottle right so the atomizer + gap + bottle group is centered
+    const bottleRight = bottleLeft + bottleW;
+    const shift = (pw - (bottleLeft + bottleRight) + gap + atomW) / 2;
+    img.style.transform = "translateX(" + shift.toFixed(1) + "px)";
     atom.style.height = atomH.toFixed(1) + "px";
     atom.style.width = atomW.toFixed(1) + "px";
     atom.style.top = (bottleBottom - atomH).toFixed(1) + "px";
@@ -1397,24 +1523,21 @@ const pcCarousel = (function () {
   function applySizeMode(card) {
     const item = card.item;
     if (!item) return;
-    const ten = card.sizeMode === "10ml" && (!!item.travel || isAlthair(item));
+    const ten = !!item.travel;
+    card.sizeMode = ten ? "10ml" : "full";
     card.photo.classList.toggle("show-10ml", ten);
-    card.optFull.classList.toggle("active", !ten);
-    card.opt10.classList.toggle("active", ten);
-    card.optFull.setAttribute("aria-pressed", ten ? "false" : "true");
-    card.opt10.setAttribute("aria-pressed", ten ? "true" : "false");
-    card.badge.hidden = !ten && !item.uponRequest;
-    card.badge.textContent = ten ? "10ml Travel" : "Special Request";
-    card.badge.classList.toggle("travel-badge", ten);
+    card.badge.hidden = ten || !item.uponRequest;
+    card.badge.textContent = "Special Request";
+    card.badge.classList.remove("travel-badge");
     if (ten) {
       const g = genderLabel(item.gender);
       const price = item.travelPrice || ALTHAIR_10ML_PRICE;
       card.meta.innerHTML = '<span class="pc-size">10ml</span>' + (g ? '<span class="pc-size">' + escAttr(g) + '</span>' : "") + '<span class="travel-price-modal">$' + price + '</span>';
-      card.travelNote.textContent = "Original bottle not included — freshly decanted from the genuine fragrance bottle (~150 sprays).";
       card.travelNote.hidden = false;
       layoutAtomizer(card);
       requestAnimationFrame(function () { layoutAtomizer(card); });
     } else {
+      card.img.style.transform = "";
       card.meta.innerHTML = (item.size ? '<span class="pc-size">' + escAttr(item.size) + '</span>' : "") + priceHtml(item);
       card.travelNote.hidden = true;
     }
@@ -1436,8 +1559,6 @@ const pcCarousel = (function () {
     card.sold.style.display = item.qty === 0 ? "block" : "none";
     card.brand.textContent = item.brand;
     card.name.textContent = fullTitle(item);
-    const hasToggle = !!item.travel || isAlthair(item);
-    card.sizeToggle.hidden = !hasToggle;
     card.sizeMode = item.travel ? "10ml" : "full";
     applySizeMode(card);
     const rows = [["Top", item.notes.top], ["Heart", item.notes.heart], ["Base", item.notes.base]].filter(function (r) { return r[1]; });
@@ -2154,6 +2275,7 @@ window.addEventListener("resize", applyView);
 
 // ===== Preview: sections (Full Bottles / 10ml Travel / Sold), menu, How to Order =====
 let currentSection = "full"; // "full" | "travel" | "sold"
+let brandFilter = ""; // "" = All Brands
 let travelItems = [];
 
 // Popular niche & designer picks for the 10ml preview (matched against the live catalog).
@@ -2203,20 +2325,38 @@ function syncSectionUI() {
   document.body.classList.toggle("section-travel", currentSection === "travel");
   document.body.classList.toggle("section-sold", currentSection === "sold");
   document.body.classList.toggle("section-full", currentSection === "full");
-  document.querySelectorAll(".section-tab").forEach(function (b) {
-    const on = b.dataset.section === currentSection;
+  document.querySelectorAll(".ed-link[data-section]").forEach(function (b) {
+    const on = b.dataset.section === currentSection && !(b.dataset.section === "full" && brandFilter);
     b.classList.toggle("active", on);
-    b.setAttribute("aria-selected", on ? "true" : "false");
   });
+  const brandTrig = document.getElementById("brand-trigger");
+  if (brandTrig) brandTrig.classList.toggle("active", currentSection === "full" && !!brandFilter);
+  document.querySelectorAll(".menu-brands-toggle").forEach(function (b) {
+    b.classList.toggle("active", currentSection === "full" && !!brandFilter);
+  });
+  document.querySelectorAll("[data-brand]").forEach(function (b) {
+    b.classList.toggle("active", currentSection === "full" && (b.dataset.brand || "") === brandFilter);
+  });
+  const chipRow = document.getElementById("brand-chip-row");
+  if (chipRow) {
+    const show = currentSection === "full" && !!brandFilter;
+    chipRow.hidden = !show;
+    const lab = document.getElementById("brand-chip-label");
+    if (lab) lab.textContent = brandFilter;
+  }
   document.querySelectorAll(".menu-item[data-section]").forEach(function (b) {
     b.classList.toggle("active", b.dataset.section === currentSection);
   });
-  const soldMenu = document.querySelector('.menu-item[data-section="sold"]');
-  if (soldMenu) soldMenu.style.display = (siteSettings && siteSettings.showSoldTab === false) ? "none" : "";
+  const hideSoldNav = !!(siteSettings && siteSettings.showSoldTab === false);
+  document.querySelectorAll('[data-section="sold"]').forEach(function (b) {
+    if (b.classList.contains("tab")) return;
+    b.style.display = hideSoldNav ? "none" : "";
+  });
 }
 
 function setSection(section, opts) {
   opts = opts || {};
+  if (!opts.keepBrand) brandFilter = "";
   if (section === "sold" && siteSettings && siteSettings.showSoldTab === false) section = "full";
   currentSection = section;
   if (section === "sold") {
@@ -2256,9 +2396,141 @@ document.querySelectorAll(".tab[data-filter]").forEach(function (tab) {
   });
 });
 
-document.querySelectorAll(".section-tab").forEach(function (b) {
+document.querySelectorAll(".ed-link[data-section]").forEach(function (b) {
   b.addEventListener("click", function () { setSection(b.dataset.section); });
 });
+(function () {
+  const h = document.getElementById("ed-howto");
+  if (h) h.addEventListener("click", function () { closeBrandMega(); openHowTo(); });
+})();
+
+// ===== Preview v3: By Brands (desktop mega-dropdown + mobile drawer accordion) =====
+function catalogBrands() {
+  const seen = {};
+  const out = [];
+  inventory.forEach(function (it) {
+    const b = String(it.brand || "").trim();
+    if (!b) return;
+    const k = b.toLowerCase();
+    if (seen[k]) return;
+    seen[k] = true;
+    out.push(b);
+  });
+  out.sort(function (a, b) { return a.localeCompare(b, undefined, { sensitivity: "base" }); });
+  return out;
+}
+function buildBrandMenus() {
+  const brands = catalogBrands();
+  const cols = document.getElementById("brand-mega-cols");
+  if (cols) {
+    cols.innerHTML = "";
+    const all = document.createElement("button");
+    all.type = "button"; all.className = "brand-opt all"; all.dataset.brand = ""; all.textContent = "All Brands";
+    cols.appendChild(all);
+    brands.forEach(function (b) {
+      const o = document.createElement("button");
+      o.type = "button"; o.className = "brand-opt"; o.dataset.brand = b; o.textContent = b;
+      cols.appendChild(o);
+    });
+  }
+  const mb = document.getElementById("menu-brands");
+  if (mb) {
+    mb.innerHTML = "";
+    const all = document.createElement("button");
+    all.type = "button"; all.className = "menu-brand all"; all.dataset.brand = ""; all.textContent = "All Brands";
+    mb.appendChild(all);
+    brands.forEach(function (b) {
+      const o = document.createElement("button");
+      o.type = "button"; o.className = "menu-brand"; o.dataset.brand = b; o.textContent = b;
+      mb.appendChild(o);
+    });
+  }
+  syncSectionUI();
+}
+function selectBrand(brand) {
+  brandFilter = brand || "";
+  currentSection = "full";
+  currentFilter = "all";
+  document.querySelectorAll('.tab[data-filter]').forEach(function (tab) {
+    tab.classList.toggle("active", tab.dataset.filter === "all");
+  });
+  saveActiveTab("all");
+  syncSectionUI();
+  render();
+  if (!document.body.classList.contains("modal-open")) window.scrollTo(0, 0);
+}
+let brandMegaTimer = null;
+function openBrandMega() {
+  const wrap = document.getElementById("brand-menu-wrap");
+  const mega = document.getElementById("brand-mega");
+  const trig = document.getElementById("brand-trigger");
+  if (!wrap || !mega) return;
+  clearTimeout(brandMegaTimer);
+  if (mega.hidden) { mega.hidden = false; void mega.offsetWidth; }
+  wrap.classList.add("open");
+  if (trig) trig.setAttribute("aria-expanded", "true");
+}
+function closeBrandMega() {
+  const wrap = document.getElementById("brand-menu-wrap");
+  const mega = document.getElementById("brand-mega");
+  const trig = document.getElementById("brand-trigger");
+  if (!wrap || !mega) return;
+  clearTimeout(brandMegaTimer);
+  wrap.classList.remove("open");
+  if (trig) trig.setAttribute("aria-expanded", "false");
+  setTimeout(function () { if (!wrap.classList.contains("open")) mega.hidden = true; }, 200);
+}
+(function () {
+  const wrap = document.getElementById("brand-menu-wrap");
+  const trig = document.getElementById("brand-trigger");
+  const mega = document.getElementById("brand-mega");
+  if (!wrap || !trig || !mega) return;
+  const hoverable = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  wrap.addEventListener("mouseenter", function () { if (hoverable) openBrandMega(); });
+  wrap.addEventListener("mouseleave", function () {
+    if (!hoverable) return;
+    clearTimeout(brandMegaTimer);
+    brandMegaTimer = setTimeout(closeBrandMega, 160);
+  });
+  trig.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (wrap.classList.contains("open") && !(hoverable && trig._hoverOpened)) closeBrandMega();
+    else openBrandMega();
+  });
+  mega.addEventListener("click", function (e) {
+    const b = e.target.closest("[data-brand]");
+    if (!b) return;
+    closeBrandMega();
+    selectBrand(b.dataset.brand);
+  });
+  document.addEventListener("click", function (e) {
+    if (!wrap.contains(e.target)) closeBrandMega();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && wrap.classList.contains("open")) { closeBrandMega(); trig.focus({ preventScroll: true }); }
+  });
+  // brand chip reset
+  ["brand-chip", "brand-chip-reset"].forEach(function (id) {
+    const elx = document.getElementById(id);
+    if (elx) elx.addEventListener("click", function () { selectBrand(""); });
+  });
+  // mobile drawer accordion
+  const tog = document.getElementById("menu-brands-toggle");
+  const list = document.getElementById("menu-brands");
+  if (tog && list) {
+    tog.addEventListener("click", function () {
+      const open = list.hidden;
+      list.hidden = !open;
+      tog.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    list.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-brand]");
+      if (!b) return;
+      if (window.closeMenuDrawer) window.closeMenuDrawer(false);
+      selectBrand(b.dataset.brand);
+    });
+  }
+})();
 
 // Menu drawer
 (function () {
