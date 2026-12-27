@@ -512,8 +512,16 @@ body.dark .travel-price { color: #f5f5f7; }
 .grid.view-3 .travel-kind { font-size: 11px; }
 .pc-travel-note { margin-top: 10px; font-size: 12.5px; line-height: 1.35; color: #6e6e73; text-align: center; }
 body.dark .pc-travel-note, .pc.dark .pc-travel-note { color: #a1a1a6; }
-@media (max-width: 700px) { .pc-travel-note { font-size: 10.5px; margin-top: 6px; white-space: nowrap; letter-spacing: -0.01em; } .pc .pc-notes { margin-top: 10px; padding-top: 9px; } }
+@media (max-width: 700px) { .pc-travel-note { font-size: 11px; margin-top: 6px; } .pc .pc-notes { margin-top: 10px; padding-top: 9px; } }
 @media (max-width: 374px) { .pc-travel-note { font-size: 9.5px; } }
+/* keep the size toggle, note and all three note rows visible inside the pop-up */
+.pc-info:has(.size-toggle:not([hidden])) { padding-top: 10px; padding-bottom: 12px; }
+.pc-info:has(.size-toggle:not([hidden])) .pc-brand { }
+.size-toggle { margin-top: 8px; }
+.pc-travel-note { margin-top: 7px; }
+.pc-info:has(.size-toggle:not([hidden])) .pc-notes { margin-top: 8px; padding-top: 8px; gap: 5px 12px; }
+@media (max-width: 700px) { .size-toggle { margin-top: 7px; } .pc-travel-note { margin-top: 5px; } }
+
 .pc-meta .travel-price-modal { color: #c00; font-weight: 700; font-size: 15.5px; font-variant-numeric: tabular-nums; }
 
 /* Slide-out menu */
@@ -575,6 +583,29 @@ body.dark .howto-note { border-top-color: rgba(255, 255, 255, 0.1); color: #a1a1
 body.dark .howto-close { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
 .howto-close svg { width: 16px; height: 16px; }
 .howto-close:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.4); outline-offset: 2px; }
+
+/* ===== Preview: Althair 10ml example — side-by-side atomizer + size toggle ===== */
+.duo { position: relative; width: 100%; height: 280px; flex-shrink: 0; background: #fafafa; }
+.duo-stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 100%; aspect-ratio: 1 / 1; max-width: 100%; }
+.duo .duo-bottle { position: absolute !important; left: 6%; top: 0; width: 100% !important; height: 100% !important; padding: 0 !important; background: transparent !important; object-fit: contain; }
+.duo .duo-atom { position: absolute !important; left: 19.6%; bottom: 2.7%; height: 67.8% !important; width: auto !important; padding: 0 !important; background: transparent !important; }
+.grid.view-3 .duo { height: auto; aspect-ratio: 1 / 1; }
+body.section-travel .grid { max-width: 420px; margin-left: auto; margin-right: auto; }
+@media (min-width: 701px) { body.section-travel .grid { grid-template-columns: minmax(0, 360px); justify-content: center; } }
+@media (max-width: 700px) { body.section-travel .grid { grid-template-columns: minmax(0, 300px) !important; justify-content: center; } body.section-travel .grid .duo { height: 300px; } }
+
+.pc-photo .pc-atom { position: absolute; display: none; left: 0; top: 0; width: auto; height: auto; padding: 0; pointer-events: none; }
+.pc-photo.show-10ml .pc-atom { display: block; }
+.pc-photo.show-10ml > img:not(.pc-atom) { transform: translateX(6%); }
+
+.size-toggle { display: flex; gap: 4px; margin: 12px auto 2px; padding: 3px; width: max-content; max-width: 100%; border-radius: 999px; background: rgba(120, 120, 128, 0.12); border: 1px solid rgba(0, 0, 0, 0.05); }
+.size-toggle[hidden] { display: none; }
+.size-opt { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: #3a3a3c; font: inherit; font-size: 12.5px; font-weight: 500; padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background-color .18s ease, color .18s ease; -webkit-tap-highlight-color: transparent; }
+.size-opt.active { background: #111; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+body.dark .size-toggle { background: rgba(120, 120, 128, 0.24); border-color: rgba(255, 255, 255, 0.08); }
+body.dark .size-opt { color: #d1d1d6; }
+body.dark .size-opt.active { background: #f5f5f7; color: #111; }
+@media (max-width: 700px) { .size-toggle { margin-top: 9px; } .size-opt { font-size: 12px; padding: 6px 11px; } }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -1166,7 +1197,7 @@ function render() {
       const lazyT = index < 6 ? "" : ' loading="lazy" decoding="async"';
       const fallbackT = cardSrcT === fullSrcT ? "" : ' data-full="' + escAttr(fullSrcT) + '" onerror="this.onerror=null;this.src=this.getAttribute(\'data-full\')"';
       const kind = [genderLabel(item.gender), item.concentration].filter(Boolean).join(" · ");
-      card.innerHTML = '<img src="' + escAttr(cardSrcT) + '" alt="' + escAttr(item.name) + '"' + lazyT + fallbackT + '>'
+      card.innerHTML = '<div class="duo"><div class="duo-stage"><img class="duo-atom" src="images/atomizer-10ml.png" alt="10ml glass spray atomizer" decoding="async"><img class="duo-bottle" src="' + escAttr(fullSrcT) + '" alt="' + escAttr(item.name) + '"' + lazyT + '></div></div>'
         + '<div class="card-badges"><span class="card-badge travel-badge">10ml Travel</span></div>'
         + '<div class="card-info"><div class="brand">' + item.brand + '</div><div class="name">' + item.name + '</div>'
         + (kind ? '<div class="travel-kind">' + escAttr(kind) + '</div>' : "")
@@ -1269,6 +1300,7 @@ const pcCarousel = (function () {
     c.setAttribute("aria-hidden", "true");
     const photo = el("div", "pc-photo", c);
     const img = el("img", "", photo); img.alt = ""; img.draggable = false; img.decoding = "async";
+    const atom = el("img", "pc-atom", photo); atom.alt = ""; atom.draggable = false; atom.decoding = "async"; atom.setAttribute("src", "images/atomizer-10ml.png");
     const sold = el("div", "modal-sold", photo); sold.textContent = "SOLD";
     const badge = el("span", "pc-badge", photo); badge.textContent = "Special Request";
     const info = el("div", "pc-info", c);
@@ -1276,13 +1308,118 @@ const pcCarousel = (function () {
     const name = el("div", "pc-name", info);
     const meta = el("div", "pc-meta", info);
     const notes = el("dl", "pc-notes", info);
+    const sizeToggle = el("div", "size-toggle"); sizeToggle.hidden = true;
+    sizeToggle.setAttribute("role", "group"); sizeToggle.setAttribute("aria-label", "Choose size");
+    const optFull = el("button", "size-opt", sizeToggle); optFull.type = "button"; optFull.dataset.size = "full"; optFull.textContent = "Full Bottle";
+    const opt10 = el("button", "size-opt", sizeToggle); opt10.type = "button"; opt10.dataset.size = "10ml"; opt10.textContent = "10ml Glass Spray";
+    info.insertBefore(sizeToggle, notes);
     const travelNote = el("div", "pc-travel-note"); travelNote.hidden = true;
     info.insertBefore(travelNote, notes);
-    const card = { el: c, img: img, sold: sold, badge: badge, travelNote: travelNote, info: info, brand: brand, name: name, meta: meta, notes: notes, item: null, i: -1, full: false, lastT: "", lastO: "", lastD: "", lastZ: "" };
+    const card = { el: c, img: img, atom: atom, photo: photo, sizeToggle: sizeToggle, optFull: optFull, opt10: opt10, sizeMode: "full", sold: sold, badge: badge, travelNote: travelNote, info: info, brand: brand, name: name, meta: meta, notes: notes, item: null, i: -1, full: false, lastT: "", lastO: "", lastD: "", lastZ: "" };
     img.addEventListener("error", function () {
       if (card.item && img.getAttribute("src") !== card.item.img && img.getAttribute("src") !== cardImageUrl(card.item.img)) img.setAttribute("src", card.item.img);
     });
+    img.addEventListener("load", function () { if (card.sizeMode === "10ml") layoutAtomizer(card); });
+    sizeToggle.addEventListener("click", function (e) {
+      const b = e.target.closest(".size-opt");
+      if (!b) return;
+      e.stopPropagation();
+      card.sizeMode = b.dataset.size;
+      applySizeMode(card);
+    });
+    sizeToggle.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    sizeToggle.addEventListener("touchstart", function (e) { e.stopPropagation(); }, { passive: true });
     return card;
+  }
+
+  // Althair example: size toggle (Full Bottle / 10ml Glass Spray) inside the pop-up.
+  const ATOMIZER_RATIO = 0.72;
+  // Visible bottle bounds inside the Althair image (812x812, measured from its alpha channel).
+  const ALTHAIR_BOUNDS = { w: 812, h: 812, top: 25, bottom: 790, left: 202, right: 613 }; // atomizer height relative to the full bottle's visible height
+  function bottleBounds(img) {
+    if (img._bounds) return img._bounds;
+    try {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h) return null;
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+      const ctx = cv.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const d = ctx.getImageData(0, 0, w, h).data;
+      let top = -1, bottom = -1, left = w, right = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (d[(y * w + x) * 4 + 3] > 24) {
+            if (top < 0) top = y;
+            bottom = y;
+            if (x < left) left = x;
+            if (x > right) right = x;
+          }
+        }
+      }
+      if (top < 0) return null;
+      img._bounds = { w: w, h: h, top: top, bottom: bottom + 1, left: left, right: right + 1 };
+      return img._bounds;
+    } catch (e) { return null; }
+  }
+  function layoutAtomizer(card) {
+    const photo = card.photo, img = card.img, atom = card.atom;
+    const pw = photo.clientWidth, ph = photo.clientHeight;
+    if (!pw || !ph) return;
+    const cs = getComputedStyle(img);
+    const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+    const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+    const cw = img.clientWidth - pl - pr, ch = img.clientHeight - pt - pb;
+    let b = bottleBounds(img);
+    let bottleH, bottleBottom, bottleLeft, unit;
+    if (!b && isAlthair(card.item)) b = ALTHAIR_BOUNDS; // Shopify image pixels can't be read cross-origin
+    if (b && cw > 0 && ch > 0) {
+      const s = Math.min(cw / b.w, ch / b.h);
+      const ox = img.offsetLeft + pl + (cw - b.w * s) / 2;
+      const oy = img.offsetTop + pt + (ch - b.h * s) / 2;
+      bottleH = (b.bottom - b.top) * s;
+      bottleBottom = oy + b.bottom * s;
+      bottleLeft = ox + b.left * s;
+      unit = bottleH;
+    } else {
+      bottleH = ph * 0.66; bottleBottom = ph * 0.86; bottleLeft = pw * 0.33; unit = bottleH;
+    }
+    const atomH = bottleH * ATOMIZER_RATIO;
+    const ratio = (atom.naturalWidth && atom.naturalHeight) ? atom.naturalWidth / atom.naturalHeight : 0.15;
+    const atomW = atomH * ratio;
+    const gap = Math.max(6, unit * 0.045);
+    // bottle is shifted right by 4% (see .show-10ml) so the pair stays centered
+    const shift = pw * 0.06;
+    atom.style.height = atomH.toFixed(1) + "px";
+    atom.style.width = atomW.toFixed(1) + "px";
+    atom.style.top = (bottleBottom - atomH).toFixed(1) + "px";
+    atom.style.left = (bottleLeft + shift - gap - atomW).toFixed(1) + "px";
+  }
+  function applySizeMode(card) {
+    const item = card.item;
+    if (!item) return;
+    const ten = card.sizeMode === "10ml" && (!!item.travel || isAlthair(item));
+    card.photo.classList.toggle("show-10ml", ten);
+    card.optFull.classList.toggle("active", !ten);
+    card.opt10.classList.toggle("active", ten);
+    card.optFull.setAttribute("aria-pressed", ten ? "false" : "true");
+    card.opt10.setAttribute("aria-pressed", ten ? "true" : "false");
+    card.badge.hidden = !ten && !item.uponRequest;
+    card.badge.textContent = ten ? "10ml Travel" : "Special Request";
+    card.badge.classList.toggle("travel-badge", ten);
+    if (ten) {
+      const g = genderLabel(item.gender);
+      const price = item.travelPrice || ALTHAIR_10ML_PRICE;
+      card.meta.innerHTML = '<span class="pc-size">10ml</span>' + (g ? '<span class="pc-size">' + escAttr(g) + '</span>' : "") + '<span class="travel-price-modal">$' + price + '</span>';
+      card.travelNote.textContent = "Original bottle not included — freshly decanted from the genuine fragrance bottle (~150 sprays).";
+      card.travelNote.hidden = false;
+      layoutAtomizer(card);
+      requestAnimationFrame(function () { layoutAtomizer(card); });
+    } else {
+      card.meta.innerHTML = (item.size ? '<span class="pc-size">' + escAttr(item.size) + '</span>' : "") + priceHtml(item);
+      card.travelNote.hidden = true;
+    }
+    card.info._ntop = 0;
+    for (const ch of card.info.children) ch.style.transform = "";
   }
   function priceHtml(item) {
     if (item.retail) return '<span class="retail">$' + item.retail + '</span>' + (item.sale ? '<span class="sale">$' + item.sale + '</span>' : "");
@@ -1297,20 +1434,12 @@ const pcCarousel = (function () {
     card.img.setAttribute("src", cardImageUrl(item.img)); // small thumbnail while moving
     card.img.alt = item.brand + " " + fullTitle(item);
     card.sold.style.display = item.qty === 0 ? "block" : "none";
-    card.badge.hidden = !item.uponRequest && !item.travel;
-    card.badge.textContent = item.travel ? "10ml Travel" : "Special Request";
-    card.badge.classList.toggle("travel-badge", !!item.travel);
     card.brand.textContent = item.brand;
     card.name.textContent = fullTitle(item);
-    if (item.travel) {
-      const g = genderLabel(item.gender);
-      card.meta.innerHTML = '<span class="pc-size">10ml</span>' + (g ? '<span class="pc-size">' + escAttr(g) + '</span>' : "") + '<span class="travel-price-modal">$' + item.travelPrice + '</span>';
-      card.travelNote.textContent = "10ml Thick Glass Fine-Mist Atomizer (~150 sprays)";
-      card.travelNote.hidden = false;
-    } else {
-      card.meta.innerHTML = (item.size ? '<span class="pc-size">' + escAttr(item.size) + '</span>' : "") + priceHtml(item);
-      card.travelNote.hidden = true;
-    }
+    const hasToggle = !!item.travel || isAlthair(item);
+    card.sizeToggle.hidden = !hasToggle;
+    card.sizeMode = item.travel ? "10ml" : "full";
+    applySizeMode(card);
     const rows = [["Top", item.notes.top], ["Heart", item.notes.heart], ["Base", item.notes.base]].filter(function (r) { return r[1]; });
     card.notes.innerHTML = rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + escAttr(r[1]) + "</dd>"; }).join("");
     card.notes.hidden = rows.length === 0;
@@ -1357,6 +1486,7 @@ const pcCarousel = (function () {
   }
 
   function measure() {
+    slots.forEach(function (s) { if (s.card && s.card.sizeMode === "10ml") layoutAtomizer(s.card); });
     const first = slots[0] && slots[0].slot;
     if (!first) return;
     const card = slots.map(function (s) { return s.card; }).find(Boolean);
@@ -2045,33 +2175,23 @@ function travelPriceFor(item) {
   if (p < 15) p = 15;
   return p;
 }
+const ALTHAIR_10ML_PRICE = 35;
+function isAlthair(item) {
+  if (!item) return false;
+  const norm = function (s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); };
+  return norm(item.brand) === "parfums de marly" && norm(item.name) === "althair";
+}
 function buildTravelItems() {
-  const pool = inventory.filter(travelEligible);
-  const picked = [];
-  const key = function (it) { return it.brand + "|" + it.name + "|" + it.concentration + "|" + it.size; };
-  const seen = {};
-  for (let i = 0; i < TRAVEL_PICKS.length && picked.length < 16; i++) {
-    const b = TRAVEL_PICKS[i][0], n = TRAVEL_PICKS[i][1];
-    for (let j = 0; j < pool.length && picked.length < 16; j++) {
-      const it = pool[j];
-      if (seen[key(it)]) continue;
-      const ib = it.brand.toLowerCase(), inm = it.name.toLowerCase();
-      if (ib.indexOf(b) === -1) continue;
-      if (n && inm !== n && inm.indexOf(n) !== 0) continue;
-      seen[key(it)] = true;
-      picked.push(it);
-      if (n) break;
-    }
-  }
-  // Keep the catalog's own order (newest first) for a natural mix.
-  picked.sort(function (a, b) { return inventory.indexOf(a) - inventory.indexOf(b); });
-  travelItems = picked.map(function (it) {
+  // Preview example: a single featured 10ml — Parfums de Marly Althair.
+  const found = inventory.filter(isAlthair);
+  const pick = found.filter(function (it) { return it.qty > 0; })[0] || found[0];
+  travelItems = pick ? [pick].map(function (it) {
     const t = Object.assign({}, it, { notes: Object.assign({}, it.notes) });
     t.travel = true;
-    t.travelPrice = travelPriceFor(it);
+    t.travelPrice = ALTHAIR_10ML_PRICE;
     t.bottleSize = it.size;
     return t;
-  });
+  }) : [];
 }
 
 function genderLabel(g) {
