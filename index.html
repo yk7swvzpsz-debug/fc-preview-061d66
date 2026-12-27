@@ -567,9 +567,6 @@ body.menu-open { overflow: hidden; }
 .duo .duo-bottle { position: absolute !important; left: 6%; top: 0; width: 100% !important; height: 100% !important; padding: 0 !important; background: transparent !important; object-fit: contain; }
 .duo .duo-atom { position: absolute !important; left: 19.6%; bottom: 2.7%; height: 67.8% !important; width: auto !important; padding: 0 !important; background: transparent !important; }
 .grid.view-3 .duo { height: auto; aspect-ratio: 1 / 1; }
-body.section-travel .grid { max-width: 420px; margin-left: auto; margin-right: auto; }
-@media (min-width: 701px) { body.section-travel .grid { grid-template-columns: minmax(0, 360px); justify-content: center; } }
-@media (max-width: 700px) { body.section-travel .grid { grid-template-columns: minmax(0, 300px) !important; justify-content: center; } body.section-travel .grid .duo { height: 300px; } }
 
 .pc-photo .pc-atom { position: absolute; display: none; left: 0; top: 0; width: auto; height: auto; padding: 0; pointer-events: none; }
 .pc-photo.show-10ml .pc-atom { display: block; }
@@ -733,6 +730,10 @@ body.dark .mode-pill:hover { color: #fff; }
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08)); pointer-events: none; }
 .mode-pill:focus-visible { outline: 2px solid rgba(60, 130, 210, 0.7); outline-offset: 2px; }
 .mode-pill .new-pill { font-size: 8.5px; padding: 3px 6px 2.5px; letter-spacing: 0.1em; }
+/* Badge no longer pushes the "10ml Travel" label off-center: it floats at the right edge of its pill. */
+.mode-pill[data-mode="travel"] .new-pill { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); margin: 0; }
+@media (max-width: 768px) { .mode-pill[data-mode="travel"] .new-pill { right: 8px; font-size: 7.5px; padding: 2.5px 5px 2px; letter-spacing: 0.08em; } }
+@media (max-width: 360px) { .mode-pill[data-mode="travel"] .new-pill { right: 5px; } }
 .mode-pill.active .new-pill { background: rgba(11, 26, 43, 0.85); color: #eaf6ff; }
 @media (max-width: 768px) { .mode-switch-row { padding: 0 12px 14px; } .mode-switch { width: 100%; max-width: 380px; } .mode-pill { flex: 1 1 0; min-width: 0; padding: 11px 14px; font-size: 14.5px; } }
 @media (max-width: 700px) { header { padding-bottom: 16px; } }
@@ -791,6 +792,8 @@ body.dark .util-search-btn:hover { background: rgba(255, 255, 255, 0.08); }
   #controls .view-toggle { display: none !important; }
   #controls.search-open .search-slot { left: 14px; right: 14px; width: auto; }
   #controls.search-open .util-center, #controls.search-open .util-left { visibility: hidden; }
+  /* Search now lives in the left group next to Filter: keep the expanded field visible while the Filter button hides. */
+  #controls.search-open .util-left .util-search, #controls.search-open .util-left .search-slot, #controls.search-open .util-left .search-slot * { visibility: visible; }
 }
 
 
@@ -888,9 +891,11 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
 .pc-meta, .pc-meta .travel-price-modal, #flt-pmin, #flt-pmax, .card .size { font-variant-numeric: tabular-nums; }
 
 /* Full Bottles / 10ml Travel switcher: the glossy active pill becomes one highlight that slides between the two */
-.mode-switch { position: relative; }
+/* Equal-width columns so each half is exactly one button, even though "10ml Travel NEW" is wider than "Full Bottles". */
+.mode-switch { position: relative; display: inline-grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (min-width: 769px) { .mode-switch .mode-pill { min-width: 200px; } }
 .mode-switch::before, .mode-switch::after {
-  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  content: ""; position: absolute; z-index: 0; pointer-events: none; box-sizing: border-box;
   top: 5px; bottom: 5px; left: 5px; width: calc((100% - 14px) / 2); border-radius: 13px;
   transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
 }
@@ -901,11 +906,12 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
     0 0 0 1px rgba(120, 185, 240, 0.35), 0 6px 18px rgba(80, 160, 235, 0.38), 0 0 26px rgba(120, 190, 250, 0.35);
 }
 .mode-switch::after {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08)) top 3px center / 86% 46% no-repeat;
-  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08)) top 3px center / calc(100% - 18px) 46% no-repeat;
+  border-radius: 12px;
 }
 .mode-switch:has(.mode-pill[data-mode="travel"].active)::before,
 .mode-switch:has(.mode-pill[data-mode="travel"].active)::after { transform: translateX(calc(100% + 4px)); }
+
 .mode-pill { z-index: 1; transition: color 200ms var(--ease-out), transform 150ms var(--ease-out); }
 .mode-pill.active, body.dark .mode-pill.active { background: transparent; border-color: transparent; box-shadow: none; }
 .mode-pill.active::before { display: none; }
@@ -1062,16 +1068,6 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
 <div id="controls" class="util-row">
   <div class="util-left">
     <button type="button" class="filter-btn" id="filter-btn" aria-haspopup="dialog" aria-controls="flt-drawer"><svg class="flt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Filter</span><span class="filter-count" id="filter-count" hidden>0</span><svg class="flt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
-  </div>
-  <div class="util-center" id="util-count" aria-live="polite"></div>
-  <div class="util-right">
-    <label class="sort-text"><span id="sort-label">Featured</span><svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="sort" aria-label="Sort">
-    <option value="default">Featured</option>
-    <option value="price-asc">Price: Low to High</option>
-    <option value="price-desc">Price: High to Low</option>
-    <option value="alpha">A-Z</option>
-    <option value="upon-request">Special Request</option>
-  </select></label>
     <div class="util-search">
       <button type="button" class="util-search-btn" id="util-search-btn" aria-label="Search" aria-controls="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
       <div class="search-slot" id="search-slot">
@@ -1082,6 +1078,16 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
     </div>
   </div>
     </div>
+  </div>
+  <div class="util-center" id="util-count" aria-live="polite"></div>
+  <div class="util-right">
+    <label class="sort-text"><span id="sort-label">Featured</span><svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="sort" aria-label="Sort">
+    <option value="default">Featured</option>
+    <option value="price-asc">Price: Low to High</option>
+    <option value="price-desc">Price: High to Low</option>
+    <option value="alpha">A-Z</option>
+    <option value="upon-request">Special Request</option>
+  </select></label>
   </div>
 </div>
 <div class="filter-chips" id="filter-chips" hidden></div>
@@ -1584,7 +1590,6 @@ function render() {
       const kind = [genderLabel(item.gender), item.concentration].filter(Boolean).join(" · ");
       card.innerHTML = '<div class="duo"><div class="duo-stage"><img class="duo-atom" src="images/atomizer-10ml.png" alt="10ml glass spray atomizer" decoding="async"><img class="duo-bottle" src="' + escAttr(fullSrcT) + '" alt="' + escAttr(item.name) + '"' + lazyT + '></div></div>'
         + '<div class="card-info"><div class="brand">' + item.brand + '</div><div class="name">' + item.name + '</div>'
-        + (kind ? '<div class="travel-kind">' + escAttr(kind) + '</div>' : "")
         + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price"><span class="travel-price">$' + item.travelPrice + '</span></div></div></div>';
       grid.appendChild(card);
       return;
