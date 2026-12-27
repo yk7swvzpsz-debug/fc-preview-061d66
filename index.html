@@ -870,6 +870,99 @@ body.dark .flt-view { background: #f5f5f7; color: #111; }
 /* Desktop: view toggle lives in the header */
 .header-actions .view-toggle { margin-left: 0; }
 @media (max-width: 768px) { .header-actions .view-toggle { display: none !important; } }
+
+/* ===== Preview v8: softened dark-mode photo stage + restrained Apple-style micro-interactions ===== */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+
+/* Dark mode: muted stone studio stage (soft radial, lighter behind the bottle) instead of the near-white #fafafa.
+   Kept light enough that dark bottles (Jimmy Choo Man Intense) and the clear-glass 10ml atomizer stay crisp;
+   a charcoal stage was tested and made the atomizer's glass disappear. Light mode unchanged. */
+body.dark .card img,
+body.dark .duo,
+body.dark .modal-img,
+body.dark #lightbox-box { background: radial-gradient(120% 90% at 50% 40%, #cfced2 0%, #c4c3c8 58%, #b8b7bd 100%) !important; }
+body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0%, #c4c3c8 58%, #b8b7bd 100%); }
+
+/* Tabular numbers so prices and counts align */
+.price, .price .retail, .price .sale, .travel-price, .util-center, .filter-count, .flt-n, .flt-meta, .flt-view,
+.pc-meta, .pc-meta .travel-price-modal, #flt-pmin, #flt-pmax, .card .size { font-variant-numeric: tabular-nums; }
+
+/* Full Bottles / 10ml Travel switcher: the glossy active pill becomes one highlight that slides between the two */
+.mode-switch { position: relative; }
+.mode-switch::before, .mode-switch::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  top: 5px; bottom: 5px; left: 5px; width: calc((100% - 14px) / 2); border-radius: 13px;
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+.mode-switch::before {
+  border: 1px solid rgba(70, 140, 210, 0.45);
+  background: linear-gradient(180deg, #e6f5ff 0%, #c4e6fd 22%, #93cdf8 58%, #6fb8f2 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 8px 14px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(30, 100, 180, 0.22),
+    0 0 0 1px rgba(120, 185, 240, 0.35), 0 6px 18px rgba(80, 160, 235, 0.38), 0 0 26px rgba(120, 190, 250, 0.35);
+}
+.mode-switch::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08)) top 3px center / 86% 46% no-repeat;
+  border-radius: 13px;
+}
+.mode-switch:has(.mode-pill[data-mode="travel"].active)::before,
+.mode-switch:has(.mode-pill[data-mode="travel"].active)::after { transform: translateX(calc(100% + 4px)); }
+.mode-pill { z-index: 1; transition: color 200ms var(--ease-out), transform 150ms var(--ease-out); }
+.mode-pill.active, body.dark .mode-pill.active { background: transparent; border-color: transparent; box-shadow: none; }
+.mode-pill.active::before { display: none; }
+.mode-pill:active { transform: scale(0.98); }
+
+/* Product cards: subtle hover lift + border refinement, gentle bottle scale, crisp press */
+.card { transition: box-shadow 220ms var(--ease-out), border-color 220ms var(--ease-out), transform 220ms var(--ease-out); }
+.card > img, .duo .duo-bottle, .duo .duo-atom { transition: transform 220ms var(--ease-out); }
+.card:active { transform: scale(0.99); transition-duration: 120ms; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { transform: translateY(-2px); border-color: #dcdce0; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.09), 0 2px 6px rgba(0, 0, 0, 0.04); }
+  body.dark .card:hover { border-color: #4a4a4f; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3); }
+  .card:hover > img, .card:hover .duo .duo-bottle, .card:hover .duo .duo-atom { transform: scale(1.03); }
+  .card:hover:active { transform: scale(0.99); }
+}
+
+/* Filter drawer + backdrop: glide in (220ms) and out (180ms); stays visible through the exit slide */
+.flt-backdrop { transition: opacity 180ms var(--ease-out); }
+.flt-backdrop.open { transition-duration: 220ms; }
+.flt-drawer { transition: transform 180ms var(--ease-out), visibility 0s linear 180ms; }
+.flt-drawer.open { transition: transform 220ms var(--ease-out), visibility 0s linear 0s; }
+
+/* Product detail pop-up: 220ms open, 180ms close */
+.pc { transition: opacity 180ms var(--ease-out); }
+.pc-fig { transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out); }
+.pc.is-open { transition: opacity 220ms var(--ease-out); }
+.pc.is-open .pc-fig { transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); }
+
+/* Buttons / nav / icons / toggles: smooth 150ms hover, crisp press */
+.filter-btn, .sort-text, .util-search-btn, .view-toggle button, .theme-toggle, .menu-btn, .a2hs-btn, .ed-link,
+.flt-close, .flt-view, .flt-clear, .flt-reset, .fchip, .fchip-clear, .menu-item, .menu-close, .pc-btn, .pc-nav,
+.close, .share-btn, .size-opt, .search-clear {
+  transition: transform 150ms var(--ease-out), opacity 150ms ease, color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.filter-btn:active, .sort-text:active, .util-search-btn:active, .view-toggle button:active, .theme-toggle:active, .a2hs-btn:active,
+.flt-close:active, .fchip:active, .menu-item:active, .pc-btn:active, .size-opt:active, .search-clear:active { transform: scale(0.96); }
+.ed-link:active, .menu-btn:active { transform: scale(0.97); }
+.flt-view:active, .flt-clear:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) {
+  .ed-link:hover, .sort-text:hover, .filter-btn:hover { opacity: 0.72; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-switch::before, .mode-switch::after { transition: none; }
+  .card, .card > img, .duo .duo-bottle, .duo .duo-atom, .card:hover, .card:active, .card:hover > img,
+  .card:hover .duo .duo-bottle, .card:hover .duo .duo-atom { transition: none; transform: none; }
+  .flt-drawer, .flt-drawer.open, .flt-backdrop { transition: opacity 120ms ease, visibility 0s linear 120ms; }
+  .flt-drawer { transform: none; }
+  .pc, .pc-fig, .pc.is-open, .pc.is-open .pc-fig { transition: opacity 150ms ease; }
+  .pc-fig, .pc.is-open .pc-fig { transform: none; }
+  .mode-pill, .filter-btn, .sort-text, .util-search-btn, .view-toggle button, .theme-toggle, .menu-btn, .a2hs-btn, .ed-link,
+  .flt-close, .flt-view, .flt-clear, .flt-reset, .fchip, .fchip-clear, .menu-item, .menu-close, .pc-btn, .pc-nav,
+  .close, .share-btn, .size-opt, .search-clear { transition: none; }
+  .mode-pill:active, .filter-btn:active, .sort-text:active, .util-search-btn:active, .view-toggle button:active, .theme-toggle:active,
+  .a2hs-btn:active, .menu-btn:active, .ed-link:active, .flt-close:active, .fchip:active, .menu-item:active, .pc-btn:active,
+  .size-opt:active, .search-clear:active, .flt-view:active, .flt-clear:active { transform: none; }
+}
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -2043,7 +2136,7 @@ const pcCarousel = (function () {
     const from = chromeRGB || pageRGB();
     const to = opening ? PC_BACKDROP : pageRGB();
     root.classList.toggle("pc-open", opening);
-    const ms = reduced() ? 200 : 300;
+    const ms = reduced() ? 150 : (opening ? 220 : 180);
     const ease = opening ? easeOpen : easeClose;
     const t0 = performance.now();
     function step(now) {
@@ -2141,7 +2234,7 @@ const pcCarousel = (function () {
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       lb.classList.remove("is-open");
       fadePopupChrome(false);
-      closeTimer = setTimeout(finish, reduced() ? 220 : 340);
+      closeTimer = setTimeout(finish, reduced() ? 170 : 210);
     }); });
   }
   function closeNow() {
