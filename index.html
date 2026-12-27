@@ -18,7 +18,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: #fff; transition: background-color 0.3s ease-out; }
   html:has(body.dark) { background: #111; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: #fff; color: #111; transition: background 0.3s ease-out, color 0.3s; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; background: #fff; color: #111; transition: background 0.3s ease-out, color 0.3s; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .search-field.is-stuck { top: calc(8px + env(safe-area-inset-top)) !important; }
   body.dark { background: #111; color: #eee; }
   header { padding: 24px 40px; display: flex; justify-content: space-between; align-items: center; }
@@ -572,7 +572,7 @@ body.menu-open { overflow: hidden; }
   transform: translateY(8px) scale(.98); transition: transform .24s ease; }
 .howto.open .howto-card { transform: none; }
 body.dark .howto-card { color: #f5f5f7; background: rgba(34, 34, 38, 0.86); border-color: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 20px 60px rgba(0, 0, 0, 0.6); }
-.howto-card h2 { font-family: "Pirata One", serif; font-weight: 400; font-size: 30px; letter-spacing: 0.02em; text-align: center; margin-bottom: 18px; }
+.howto-card h2 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-weight: 400; font-size: 30px; letter-spacing: 0.02em; text-align: center; margin-bottom: 18px; }
 .howto-steps { list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 14px; }
 .howto-steps li { counter-increment: step; display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
 .howto-steps li::before { content: counter(step); flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 600; background: #111; color: #fff; margin-top: 1px; }
@@ -724,13 +724,61 @@ body.dark .pc-trust-foot { color: #9c948a; border-top-color: rgba(224, 187, 102,
 /* ===== Preview v4: atomizer on the RIGHT, bases dead-level on the same studio line ===== */
 .duo .duo-bottle { left: -5.90%; }
 .duo .duo-atom { left: 70.13%; top: 34.67%; bottom: auto; height: 63.39% !important; width: auto !important; }
+
+/* ===== Preview v5: glossy liquid-glass 2-pill mode switcher + dynamic editorial nav ===== */
+.tabs, .travel-banner { display: none !important; }
+.mode-switch-row { display: flex; justify-content: center; padding: 2px 16px 18px; }
+.mode-switch { position: relative; display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(236, 238, 242, 0.55));
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(20, 40, 80, 0.08);
+  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
+body.dark .mode-switch { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 30px rgba(0, 0, 0, 0.45); }
+.mode-pill { appearance: none; -webkit-appearance: none; position: relative; isolation: isolate; overflow: hidden; border: 1px solid transparent; border-radius: 999px;
+  min-width: 150px; padding: 12px 26px; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
+  color: #3a3a3c; background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.18));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: color .2s ease, background .25s ease, box-shadow .25s ease, transform .15s ease; -webkit-tap-highlight-color: transparent; }
+.mode-pill:hover { color: #111; }
+.mode-pill:active { transform: scale(0.985); }
+body.dark .mode-pill { color: #c7c7cc; background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border-color: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+body.dark .mode-pill:hover { color: #fff; }
+.mode-pill.active, body.dark .mode-pill.active { color: #0b1a2b; border-color: rgba(70, 140, 210, 0.45);
+  background: linear-gradient(180deg, #e6f5ff 0%, #c4e6fd 22%, #93cdf8 58%, #6fb8f2 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 8px 14px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(30, 100, 180, 0.22),
+    0 0 0 1px rgba(120, 185, 240, 0.35), 0 6px 18px rgba(80, 160, 235, 0.38), 0 0 26px rgba(120, 190, 250, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
+.mode-pill.active::before { content: ""; position: absolute; z-index: -1; left: 7%; right: 7%; top: 3px; height: 46%; border-radius: 999px 999px 50% 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08)); pointer-events: none; }
+.mode-pill:focus-visible { outline: 2px solid rgba(60, 130, 210, 0.7); outline-offset: 2px; }
+.mode-pill .new-pill { font-size: 8.5px; padding: 3px 6px 2.5px; letter-spacing: 0.1em; }
+.mode-pill.active .new-pill { background: rgba(11, 26, 43, 0.85); color: #eaf6ff; }
+@media (max-width: 768px) { .mode-switch-row { padding: 0 12px 14px; } .mode-switch { width: 100%; max-width: 380px; } .mode-pill { flex: 1 1 0; min-width: 0; padding: 11px 14px; font-size: 14.5px; } }
+@media (max-width: 700px) { header { padding-bottom: 16px; } }
+
+.editorial-nav { margin-top: 0; }
+body.section-travel .ed-sold, body.section-travel .menu-sold { display: none !important; }
+
+.a2hs-btn { appearance: none; -webkit-appearance: none; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  color: #1c1c1e; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+.a2hs-btn svg { width: 19px; height: 19px; }
+body.dark .a2hs-btn { color: #f5f5f7; background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+@media (max-width: 768px) { .a2hs-btn { display: none !important; } }
+.menu-a2hs .menu-item-label svg { width: 18px; height: 18px; opacity: 0.7; }
+
+/* Preview v5: form controls inherit the Apple system font stack */
+button, input, select, textarea, optgroup, option { font-family: inherit; }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fragrance Catalog</title>
 <meta name="robots" content="noindex,nofollow">
-<div id="pv-banner" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483647;background:#d10;color:#fff;font:700 12px -apple-system,Arial;letter-spacing:1px;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap">PREVIEW ONLY — NOT LIVE</div>
+<div id="pv-banner" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483647;background:#d10;color:#fff;font:700 12px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;letter-spacing:1px;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap">PREVIEW ONLY — NOT LIVE</div>
 </head>
 <body>
 <script>
@@ -782,14 +830,23 @@ body.dark .pc-trust-foot { color: #9c948a; border-top-color: rgba(224, 187, 102,
 <header>
   <h1>Fragrance Catalog</h1>
   <div class="header-actions">
+    <button type="button" class="a2hs-btn" id="a2hs-btn" aria-label="Add to Home Screen" title="Add to Home Screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg></button>
     <button type="button" class="menu-btn" id="menu-btn" aria-label="Menu" aria-controls="menu-drawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="theme-toggle" onclick="toggleTheme()"><span class="knob"></span><span class="icon moon">🌙</span><span class="icon sun">☀️</span></button>
   </div>
 </header>
-<nav class="editorial-nav" aria-label="Catalog sections">
+<div class="mode-switch-row">
+  <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Catalog mode">
+    <button type="button" class="mode-pill active" data-mode="full" role="tab" aria-selected="true">Full Bottles</button>
+    <button type="button" class="mode-pill" data-mode="travel" role="tab" aria-selected="false">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
+  </div>
+</div>
+<nav class="editorial-nav" aria-label="Catalog filters">
   <div class="editorial-inner">
-    <button type="button" class="ed-link active" data-section="full">Full Bottles</button>
-    <button type="button" class="ed-link" data-section="travel">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
+    <button type="button" class="ed-link active" data-gender="all">All</button>
+    <button type="button" class="ed-link" data-gender="men">Men</button>
+    <button type="button" class="ed-link" data-gender="women">Women</button>
+    <button type="button" class="ed-link" data-gender="unisex">Unisex</button>
     <div class="brand-menu-wrap" id="brand-menu-wrap">
       <button type="button" class="ed-link brand-trigger" id="brand-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="brand-mega">By Brands <svg class="ed-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="brand-mega" id="brand-mega" hidden>
@@ -797,7 +854,7 @@ body.dark .pc-trust-foot { color: #9c948a; border-top-color: rgba(224, 187, 102,
         <div class="brand-mega-cols" id="brand-mega-cols"></div>
       </div>
     </div>
-    <button type="button" class="ed-link" data-section="sold">Sold</button>
+    <button type="button" class="ed-link ed-sold" data-section="sold">Sold</button>
     <button type="button" class="ed-link" id="ed-howto">How to Order</button>
   </div>
 </nav>
@@ -829,17 +886,6 @@ body.dark .pc-trust-foot { color: #9c948a; border-top-color: rgba(224, 187, 102,
       <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="4" height="4" rx="0.6"/><rect x="7" y="1.5" width="4" height="4" rx="0.6"/><rect x="12.5" y="1.5" width="4" height="4" rx="0.6"/><rect x="1.5" y="7" width="4" height="4" rx="0.6"/><rect x="7" y="7" width="4" height="4" rx="0.6"/><rect x="12.5" y="7" width="4" height="4" rx="0.6"/><rect x="1.5" y="12.5" width="4" height="4" rx="0.6"/><rect x="7" y="12.5" width="4" height="4" rx="0.6"/><rect x="12.5" y="12.5" width="4" height="4" rx="0.6"/></svg>
     </button>
   </div>
-</div>
-<div class="tabs">
-  <div class="tab active" data-filter="all">All</div>
-  <div class="tab" data-filter="men">Men</div>
-  <div class="tab" data-filter="women">Women</div>
-  <div class="tab" data-filter="unisex">Unisex</div>
-  <div class="tab" data-filter="sold">Sold</div>
-  <div class="tab" onclick="openAddToHome()" style="display:flex;align-items:center;justify-content:center;padding:0 16px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg></div>
-</div>
-<div class="travel-banner" id="travel-banner">
-  <div class="travel-banner-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="13" rx="2"/><path d="M10 8V5h4v3"/><path d="M9 3h6"/></svg><span><b>10ml Travel Atomizers</b> · Thick glass fine-mist spray · ~150 sprays · Freshly decanted to order</span></div>
 </div>
 <div class="brand-chip-row" id="brand-chip-row" hidden>
   <button type="button" class="brand-chip" id="brand-chip" aria-label="Clear brand filter"><span class="brand-chip-k">Brand:</span> <span id="brand-chip-label"></span><span class="brand-chip-x" aria-hidden="true">&times;</span></button>
@@ -878,13 +924,16 @@ body.dark .pc-trust-foot { color: #9c948a; border-top-color: rgba(224, 187, 102,
     <button type="button" class="menu-close" id="menu-close" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="menu-list">
-    <button type="button" class="menu-item" data-section="full"><span class="menu-item-label">Full Bottles</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
-    <button type="button" class="menu-item" data-section="travel"><span class="menu-item-label">10ml Travel <span class="new-pill">NEW</span></span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item" data-gender="all"><span class="menu-item-label">All</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item" data-gender="men"><span class="menu-item-label">Men</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item" data-gender="women"><span class="menu-item-label">Women</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item" data-gender="unisex"><span class="menu-item-label">Unisex</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     <button type="button" class="menu-item menu-brands-toggle" id="menu-brands-toggle" aria-expanded="false" aria-controls="menu-brands"><span class="menu-item-label">By Brands</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     <div class="menu-brands" id="menu-brands" hidden></div>
     <div class="menu-sep"></div>
-    <button type="button" class="menu-item" data-section="sold"><span class="menu-item-label">Sold</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item menu-sold" data-section="sold"><span class="menu-item-label">Sold</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     <button type="button" class="menu-item" id="menu-howto"><span class="menu-item-label">How to Order</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item menu-a2hs" id="menu-a2hs"><span class="menu-item-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>Add to Home Screen</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
   </div>
   <div class="menu-foot">Message to confirm availability · Pay via Zelle or cash</div>
 </aside>
@@ -1369,7 +1418,8 @@ function getFiltered() {
     let tr = travelItems.filter(item => {
       const matchesFilter = filter === "all" || filter === "sold" || item.gender === filter;
       const matchesSearch = !query || item.brand.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
-      return matchesFilter && matchesSearch;
+      const matchesBrand = !brandFilter || item.brand === brandFilter;
+      return matchesFilter && matchesSearch && matchesBrand;
     });
     if (sortBy === "price-asc") tr.sort((a, b) => a.travelPrice - b.travelPrice);
     else if (sortBy === "price-desc") tr.sort((a, b) => b.travelPrice - a.travelPrice);
@@ -2334,25 +2384,37 @@ function syncSectionUI() {
   document.body.classList.toggle("section-travel", currentSection === "travel");
   document.body.classList.toggle("section-sold", currentSection === "sold");
   document.body.classList.toggle("section-full", currentSection === "full");
-  document.querySelectorAll(".ed-link[data-section]").forEach(function (b) {
-    const on = b.dataset.section === currentSection && !(b.dataset.section === "full" && brandFilter);
+  const mode = currentSection === "travel" ? "travel" : "full";
+  document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
+    const on = b.dataset.mode === mode;
     b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  const genderActive = currentSection !== "sold" && !brandFilter;
+  document.querySelectorAll(".ed-link[data-gender]").forEach(function (b) {
+    b.classList.toggle("active", genderActive && b.dataset.gender === currentFilter);
+  });
+  document.querySelectorAll(".ed-link[data-section]").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.section === currentSection);
   });
   const brandTrig = document.getElementById("brand-trigger");
-  if (brandTrig) brandTrig.classList.toggle("active", currentSection === "full" && !!brandFilter);
+  if (brandTrig) brandTrig.classList.toggle("active", currentSection !== "sold" && !!brandFilter);
   document.querySelectorAll(".menu-brands-toggle").forEach(function (b) {
-    b.classList.toggle("active", currentSection === "full" && !!brandFilter);
+    b.classList.toggle("active", currentSection !== "sold" && !!brandFilter);
   });
   document.querySelectorAll("[data-brand]").forEach(function (b) {
-    b.classList.toggle("active", currentSection === "full" && (b.dataset.brand || "") === brandFilter);
+    b.classList.toggle("active", currentSection !== "sold" && (b.dataset.brand || "") === brandFilter);
   });
   const chipRow = document.getElementById("brand-chip-row");
   if (chipRow) {
-    const show = currentSection === "full" && !!brandFilter;
+    const show = currentSection !== "sold" && !!brandFilter;
     chipRow.hidden = !show;
     const lab = document.getElementById("brand-chip-label");
     if (lab) lab.textContent = brandFilter;
   }
+  document.querySelectorAll(".menu-item[data-gender]").forEach(function (b) {
+    b.classList.toggle("active", genderActive && b.dataset.gender === currentFilter);
+  });
   document.querySelectorAll(".menu-item[data-section]").forEach(function (b) {
     b.classList.toggle("active", b.dataset.section === currentSection);
   });
@@ -2361,6 +2423,10 @@ function syncSectionUI() {
     if (b.classList.contains("tab")) return;
     b.style.display = hideSoldNav ? "none" : "";
   });
+  if (typeof buildBrandMenus === "function" && window.__brandMenuMode !== mode + (inventoryLoaded ? "1" : "0")) {
+    window.__brandMenuMode = mode + (inventoryLoaded ? "1" : "0");
+    buildBrandMenus();
+  }
 }
 
 function setSection(section, opts) {
@@ -2389,6 +2455,7 @@ function setSection(section, opts) {
   try { if (new URLSearchParams(window.location.search).get("item")) return; } catch (e) {}
   if (saved === "travel") { currentSection = "travel"; currentFilter = "all"; }
   else if (saved === "sold") { currentSection = "sold"; }
+  else if (saved === "men" || saved === "women" || saved === "unisex") { currentFilter = saved; }
   syncSectionUI();
 })();
 
@@ -2417,7 +2484,8 @@ document.querySelectorAll(".ed-link[data-section]").forEach(function (b) {
 function catalogBrands() {
   const seen = {};
   const out = [];
-  inventory.forEach(function (it) {
+  const source = currentSection === "travel" ? travelItems : inventory;
+  source.forEach(function (it) {
     const b = String(it.brand || "").trim();
     if (!b) return;
     const k = b.toLowerCase();
@@ -2454,11 +2522,10 @@ function buildBrandMenus() {
       mb.appendChild(o);
     });
   }
-  syncSectionUI();
 }
 function selectBrand(brand) {
   brandFilter = brand || "";
-  currentSection = "full";
+  if (currentSection !== "travel") currentSection = "full";
   currentFilter = "all";
   document.querySelectorAll('.tab[data-filter]').forEach(function (tab) {
     tab.classList.toggle("active", tab.dataset.filter === "all");
@@ -2621,6 +2688,36 @@ document.querySelectorAll(".tab").forEach(tab => {
 });
 
 
+// ===== Preview v5: mode switcher + dynamic gender/brand nav =====
+(function () {
+  const modeOf = function () { return currentSection === "travel" ? "travel" : "full"; };
+  function setGender(g) {
+    if (currentSection === "sold") currentSection = "full";
+    currentFilter = g;
+    saveActiveTab(currentSection === "travel" ? "travel" : currentFilter);
+    syncSectionUI();
+    render();
+    if (!document.body.classList.contains("modal-open")) window.scrollTo(0, 0);
+  }
+  window.setGenderFilter = setGender;
+  document.querySelectorAll("[data-gender]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (b.closest("#menu-drawer") && window.closeMenuDrawer) window.closeMenuDrawer(false);
+      setGender(b.dataset.gender);
+    });
+  });
+  document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (modeOf() === b.dataset.mode && currentSection !== "sold") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      setSection(b.dataset.mode);
+    });
+  });
+  const a2 = document.getElementById("a2hs-btn");
+  if (a2) a2.addEventListener("click", function () { openAddToHome(); });
+  const ma = document.getElementById("menu-a2hs");
+  if (ma) ma.addEventListener("click", function () { if (window.closeMenuDrawer) window.closeMenuDrawer(false); openAddToHome(); });
+})();
+
 render();
 
 // Lightbox for bottle inspection
@@ -2734,7 +2831,7 @@ document.getElementById("lightbox").addEventListener("click", function(e) {
 </div>
 <script>
 function openAddToHome() {
-  document.querySelector(".tabs").style.display = "none";
+  document.querySelectorAll(".mode-switch-row, .editorial-nav").forEach(function (el) { el.dataset.prevDisplay = el.style.display; el.style.display = "none"; });
   document.getElementById("grid").style.display = "none";
   document.querySelector("header").style.display = "none";
   document.getElementById("controls").style.display = "none";
@@ -2742,7 +2839,7 @@ function openAddToHome() {
 }
 function closeAddToHome() {
   document.getElementById("addtohome-page").style.display = "none";
-  document.querySelector(".tabs").style.display = "flex";
+  document.querySelectorAll(".mode-switch-row, .editorial-nav").forEach(function (el) { el.style.display = el.dataset.prevDisplay || ""; });
   document.getElementById("grid").style.display = "grid";
   document.querySelector("header").style.display = "flex";
   document.getElementById("controls").style.display = "flex";
