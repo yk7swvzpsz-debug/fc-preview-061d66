@@ -749,6 +749,127 @@ body.dark .a2hs-btn { color: #f5f5f7; background: rgba(255, 255, 255, 0.07); bor
 
 /* Preview v5: form controls inherit the Apple system font stack */
 button, input, select, textarea, optgroup, option { font-family: inherit; }
+
+/* ===== Preview v7: Scent Split-style utility row, Filter drawer, expandable search ===== */
+#controls.util-row { position: relative; display: flex !important; flex-wrap: nowrap; align-items: center; gap: 12px; padding: 0 40px 14px !important; min-height: 44px; }
+.util-left { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
+.util-center { flex: 0 0 auto; font-size: 13px; color: #6e6e73; letter-spacing: 0.01em; white-space: nowrap; }
+body.dark .util-center { color: #a1a1a6; }
+.util-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: 1 1 0; min-width: 0; }
+.filter-btn { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: #1c1c1e; font: inherit; font-size: 14.5px; font-weight: 500; padding: 8px 6px 8px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.filter-btn .flt-ico { width: 18px; height: 18px; }
+.filter-btn .flt-chev { width: 13px; height: 13px; opacity: 0.55; margin-left: -2px; }
+.filter-btn:hover { color: #000; }
+body.dark .filter-btn { color: #f5f5f7; }
+body.dark .filter-btn:hover { color: #fff; }
+.filter-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #1c1c1e; color: #fff; font-size: 11px; font-weight: 600; line-height: 1; }
+.filter-count[hidden] { display: none; }
+body.dark .filter-count { background: #f5f5f7; color: #111; }
+.sort-text { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 8px 4px; color: #1c1c1e; font-size: 14.5px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+body.dark .sort-text { color: #f5f5f7; }
+.sort-text .sort-chev { width: 13px; height: 13px; opacity: 0.55; }
+.sort-text select#sort { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; background: none; box-shadow: none; border-radius: 0; }
+.util-search { position: static; display: inline-flex; align-items: center; }
+.util-search-btn { appearance: none; -webkit-appearance: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: #1c1c1e; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .18s ease; }
+.util-search-btn:hover { background: rgba(0, 0, 0, 0.05); }
+.util-search-btn svg { width: 18px; height: 18px; }
+.util-search-btn.has-query::after { content: ""; position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: #e0603f; }
+body.dark .util-search-btn { color: #f5f5f7; }
+body.dark .util-search-btn:hover { background: rgba(255, 255, 255, 0.08); }
+#controls .search-slot { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); width: 0; overflow: hidden; min-width: 0; max-width: none; flex: none; opacity: 0; pointer-events: none; transition: width .28s cubic-bezier(.22,.8,.3,1), opacity .2s ease; z-index: 5; }
+#controls.search-open .search-slot { width: min(360px, 50vw); opacity: 1; pointer-events: auto; }
+#controls .search-field { position: relative; width: 100%; }
+#controls .search-field.is-stuck { position: relative !important; top: auto !important; left: auto !important; width: 100% !important; }
+#controls #search { height: 40px; padding: 0 40px 0 38px; font-size: 15px; border-radius: 12px; }
+#controls .search-field > svg { left: 13px; width: 16px; height: 16px; }
+#controls.search-open .util-right > .sort-text, #controls.search-open .util-right > .view-toggle, #controls.search-open .util-search-btn { visibility: hidden; }
+#controls .view-toggle { margin-left: 4px; }
+@media (max-width: 768px) {
+  #controls.util-row { padding: 0 14px 12px !important; gap: 8px; }
+  .util-center { font-size: 12.5px; }
+  .filter-btn, .sort-text { font-size: 14px; }
+  #controls .view-toggle { display: none !important; }
+  #controls.search-open .search-slot { left: 14px; right: 14px; width: auto; }
+  #controls.search-open .util-center, #controls.search-open .util-left { visibility: hidden; }
+}
+
+
+#brand-chip-row { display: none !important; }
+/* Active filter chips */
+.filter-chips { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: -2px auto 18px; padding: 0 16px; }
+.filter-chips[hidden] { display: none; }
+.fchip { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 6px 10px 6px 12px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 500; color: #1c1c1e;
+  background: rgba(250, 250, 252, 0.72); border: 1px solid rgba(0, 0, 0, 0.09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.04); }
+.fchip .fchip-x { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.07); font-size: 12px; line-height: 1; }
+body.dark .fchip { color: #f5f5f7; background: rgba(44, 44, 48, 0.55); border-color: rgba(255, 255, 255, 0.13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+body.dark .fchip .fchip-x { background: rgba(255, 255, 255, 0.12); }
+.fchip-clear { appearance: none; border: 0; background: transparent; font: inherit; font-size: 12.5px; color: #6e6e73; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 6px; }
+body.dark .fchip-clear { color: #a1a1a6; }
+
+/* Filter drawer (left) */
+.flt-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(0, 0, 0, 0.28); opacity: 0; pointer-events: none; transition: opacity .28s ease; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.flt-backdrop.open { opacity: 1; pointer-events: auto; }
+.flt-drawer { position: fixed; top: 0; left: 0; bottom: 0; z-index: 1201; width: min(380px, 90vw); display: flex; flex-direction: column;
+  transform: translateX(-104%); transition: transform .32s cubic-bezier(.22, .8, .3, 1); visibility: hidden;
+  background: rgba(255, 255, 255, 0.86); border-right: 1px solid rgba(0, 0, 0, 0.06); box-shadow: 12px 0 40px rgba(0, 0, 0, 0.12);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); color: #1c1c1e; }
+.flt-drawer.open { transform: translateX(0); visibility: visible; }
+body.dark .flt-drawer { background: rgba(28, 28, 30, 0.86); border-right-color: rgba(255, 255, 255, 0.1); color: #f5f5f7; box-shadow: 12px 0 40px rgba(0, 0, 0, 0.5); }
+.flt-head { display: flex; align-items: center; justify-content: space-between; padding: calc(18px + env(safe-area-inset-top)) 22px 12px; }
+.flt-title { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.flt-close { appearance: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.08); background: rgba(255, 255, 255, 0.6); color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.flt-close svg { width: 16px; height: 16px; }
+body.dark .flt-close { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
+.flt-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 22px 12px; }
+.flt-sec { border-top: 1px solid rgba(0, 0, 0, 0.08); padding: 16px 0 14px; }
+body.dark .flt-sec { border-top-color: rgba(255, 255, 255, 0.1); }
+.flt-sec-head { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; width: 100%; display: flex; align-items: center; gap: 8px; padding: 0; cursor: pointer; text-align: left; }
+.flt-sec-title { font-size: 19px; font-weight: 500; }
+.flt-sec-chev { width: 14px; height: 14px; opacity: 0.6; transition: transform .22s ease; }
+.flt-sec.collapsed .flt-sec-chev { transform: rotate(180deg); }
+.flt-sec.collapsed .flt-sec-body { display: none; }
+.flt-meta { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 10px; font-size: 14px; color: #6e6e73; }
+body.dark .flt-meta { color: #a1a1a6; }
+.flt-reset { appearance: none; border: 0; background: transparent; font: inherit; font-size: 14px; color: #6e6e73; cursor: pointer; padding: 2px 0; }
+.flt-reset:hover { color: #1c1c1e; text-decoration: underline; text-underline-offset: 3px; }
+body.dark .flt-reset { color: #a1a1a6; }
+body.dark .flt-reset:hover { color: #fff; }
+.flt-opts { display: flex; flex-direction: column; gap: 2px; }
+.flt-opt { display: flex; align-items: center; gap: 12px; padding: 7px 0; cursor: pointer; font-size: 15.5px; color: #48484a; }
+body.dark .flt-opt { color: #d1d1d6; }
+.flt-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.flt-box { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid rgba(0, 0, 0, 0.2); background: rgba(255, 255, 255, 0.7); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background-color .15s ease, border-color .15s ease; }
+.flt-box svg { width: 13px; height: 13px; color: #fff; opacity: 0; }
+.flt-opt input:checked + .flt-box { background: #1c1c1e; border-color: #1c1c1e; }
+.flt-opt input:checked + .flt-box svg { opacity: 1; }
+body.dark .flt-box { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.06); }
+body.dark .flt-opt input:checked + .flt-box { background: #f5f5f7; border-color: #f5f5f7; }
+body.dark .flt-opt input:checked + .flt-box svg { color: #111; }
+.flt-opt input:focus-visible + .flt-box { outline: 2px solid rgba(60, 130, 210, 0.7); outline-offset: 2px; }
+.flt-opt .flt-n { color: #8e8e93; }
+.flt-opt.zero { opacity: 0.45; }
+.flt-price-vals { display: flex; justify-content: space-between; font-size: 14px; color: #48484a; margin: 4px 0 6px; }
+body.dark .flt-price-vals { color: #d1d1d6; }
+.flt-range { position: relative; height: 28px; margin: 0 9px; }
+.flt-range-track { position: absolute; left: -9px; right: -9px; top: 13px; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, 0.12); }
+body.dark .flt-range-track { background: rgba(255, 255, 255, 0.16); }
+.flt-range-fill { position: absolute; top: 13px; height: 3px; border-radius: 2px; background: #1c1c1e; }
+body.dark .flt-range-fill { background: #f5f5f7; }
+.flt-range input[type=range] { position: absolute; left: 0; top: 0; width: 100%; height: 28px; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+.flt-range input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; pointer-events: auto; width: 18px; height: 18px; border-radius: 50%; background: #1c1c1e; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: pointer; }
+.flt-range input[type=range]::-moz-range-thumb { pointer-events: auto; width: 16px; height: 16px; border-radius: 50%; background: #1c1c1e; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: pointer; }
+body.dark .flt-range input[type=range]::-webkit-slider-thumb { background: #f5f5f7; border-color: #1c1c1e; }
+body.dark .flt-range input[type=range]::-moz-range-thumb { background: #f5f5f7; border-color: #1c1c1e; }
+.flt-foot { display: flex; gap: 10px; padding: 12px 22px calc(52px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(0, 0, 0, 0.08); }
+body.dark .flt-foot { border-top-color: rgba(255, 255, 255, 0.1); }
+.flt-clear { appearance: none; flex: 0 0 auto; border-radius: 12px; border: 1px solid rgba(0, 0, 0, 0.14); background: transparent; color: inherit; font: inherit; font-size: 14.5px; font-weight: 500; padding: 12px 16px; cursor: pointer; }
+body.dark .flt-clear { border-color: rgba(255, 255, 255, 0.2); }
+.flt-view { appearance: none; flex: 1 1 auto; border-radius: 12px; border: 0; background: #1c1c1e; color: #fff; font: inherit; font-size: 14.5px; font-weight: 600; padding: 12px 16px; cursor: pointer; }
+body.dark .flt-view { background: #f5f5f7; color: #111; }
+
+/* Desktop: view toggle lives in the header */
+.header-actions .view-toggle { margin-left: 0; }
+@media (max-width: 768px) { .header-actions .view-toggle { display: none !important; } }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -807,6 +928,17 @@ button, input, select, textarea, optgroup, option { font-family: inherit; }
 <header>
   <h1>Fragrance Catalog</h1>
   <div class="header-actions">
+    <div class="view-toggle">
+    <button id="view-1" type="button" onclick="setView(1)" title="1 column" aria-label="1 column">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="15" rx="1.5"/></svg>
+    </button>
+    <button id="view-2" type="button" onclick="setView(2)" title="2 columns" class="active" aria-label="2 columns">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="6.5" height="6.5" rx="1"/><rect x="10" y="1.5" width="6.5" height="6.5" rx="1"/><rect x="1.5" y="10" width="6.5" height="6.5" rx="1"/><rect x="10" y="10" width="6.5" height="6.5" rx="1"/></svg>
+    </button>
+    <button id="view-3" type="button" onclick="setView(3)" title="3 columns" aria-label="3 columns">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="4" height="4" rx="0.6"/><rect x="7" y="1.5" width="4" height="4" rx="0.6"/><rect x="12.5" y="1.5" width="4" height="4" rx="0.6"/><rect x="1.5" y="7" width="4" height="4" rx="0.6"/><rect x="7" y="7" width="4" height="4" rx="0.6"/><rect x="12.5" y="7" width="4" height="4" rx="0.6"/><rect x="1.5" y="12.5" width="4" height="4" rx="0.6"/><rect x="7" y="12.5" width="4" height="4" rx="0.6"/><rect x="12.5" y="12.5" width="4" height="4" rx="0.6"/></svg>
+    </button>
+  </div>
     <button type="button" class="a2hs-btn" id="a2hs-btn" aria-label="Add to Home Screen" title="Add to Home Screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg></button>
     <button type="button" class="menu-btn" id="menu-btn" aria-label="Menu" aria-controls="menu-drawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="theme-toggle" onclick="toggleTheme()"><span class="knob"></span><span class="icon moon">🌙</span><span class="icon sun">☀️</span></button>
@@ -834,35 +966,32 @@ button, input, select, textarea, optgroup, option { font-family: inherit; }
     <button type="button" class="ed-link ed-sold" data-section="sold">Sold</button>
   </div>
 </nav>
-<div id="controls" style="padding: 0 40px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center;">
-  <div class="search-slot" id="search-slot">
+<div id="controls" class="util-row">
+  <div class="util-left">
+    <button type="button" class="filter-btn" id="filter-btn" aria-haspopup="dialog" aria-controls="flt-drawer"><svg class="flt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Filter</span><span class="filter-count" id="filter-count" hidden>0</span><svg class="flt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+  </div>
+  <div class="util-center" id="util-count" aria-live="polite"></div>
+  <div class="util-right">
+    <label class="sort-text"><span id="sort-label">Sort</span><svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="sort" aria-label="Sort">
+    <option value="default">Featured</option>
+    <option value="price-asc">Price: Low to High</option>
+    <option value="price-desc">Price: High to Low</option>
+    <option value="alpha">A-Z</option>
+    <option value="upon-request">Special Request</option>
+  </select></label>
+    <div class="util-search">
+      <button type="button" class="util-search-btn" id="util-search-btn" aria-label="Search" aria-controls="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+      <div class="search-slot" id="search-slot">
     <div class="search-field" id="search-field">
       <svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <input type="text" id="search" placeholder="Search" style="width: 100%; border-radius: 999px; font-size: 16px; outline: none;">
       <button type="button" id="search-clear" class="search-clear" aria-label="Clear search"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.2 2.2l7.6 7.6M9.8 2.2L2.2 9.8"/></svg></button>
     </div>
   </div>
-  <div class="sort-tools">
-  <select id="sort">
-    <option value="default">Sort by</option>
-    <option value="price-asc">Price: Low to High</option>
-    <option value="price-desc">Price: High to Low</option>
-    <option value="alpha">A-Z</option>
-    <option value="upon-request">Special Request</option>
-  </select>
-  </div>
-  <div class="view-toggle">
-    <button id="view-1" type="button" onclick="setView(1)" title="1 column" aria-label="1 column">
-      <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="15" rx="1.5"/></svg>
-    </button>
-    <button id="view-2" type="button" onclick="setView(2)" title="2 columns" class="active" aria-label="2 columns">
-      <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="6.5" height="6.5" rx="1"/><rect x="10" y="1.5" width="6.5" height="6.5" rx="1"/><rect x="1.5" y="10" width="6.5" height="6.5" rx="1"/><rect x="10" y="10" width="6.5" height="6.5" rx="1"/></svg>
-    </button>
-    <button id="view-3" type="button" onclick="setView(3)" title="3 columns" aria-label="3 columns">
-      <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="4" height="4" rx="0.6"/><rect x="7" y="1.5" width="4" height="4" rx="0.6"/><rect x="12.5" y="1.5" width="4" height="4" rx="0.6"/><rect x="1.5" y="7" width="4" height="4" rx="0.6"/><rect x="7" y="7" width="4" height="4" rx="0.6"/><rect x="12.5" y="7" width="4" height="4" rx="0.6"/><rect x="1.5" y="12.5" width="4" height="4" rx="0.6"/><rect x="7" y="12.5" width="4" height="4" rx="0.6"/><rect x="12.5" y="12.5" width="4" height="4" rx="0.6"/></svg>
-    </button>
+    </div>
   </div>
 </div>
+<div class="filter-chips" id="filter-chips" hidden></div>
 <div class="brand-chip-row" id="brand-chip-row" hidden>
   <button type="button" class="brand-chip" id="brand-chip" aria-label="Clear brand filter"><span class="brand-chip-k">Brand:</span> <span id="brand-chip-label"></span><span class="brand-chip-x" aria-hidden="true">&times;</span></button>
   <button type="button" class="brand-chip-reset" id="brand-chip-reset">All Brands</button>
@@ -893,6 +1022,18 @@ button, input, select, textarea, optgroup, option { font-family: inherit; }
     <button onclick="closeLightbox()" style="position:absolute; top:12px; right:12px; width:36px; height:36px; border-radius:50%; background:#fff; border:1.5px solid #ccc; font-size:18px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:100; color:#000;">×</button>
   </div>
 </div>
+<div class="flt-backdrop" id="flt-backdrop" aria-hidden="true"></div>
+<aside class="flt-drawer" id="flt-drawer" role="dialog" aria-modal="true" aria-labelledby="flt-title" aria-hidden="true">
+  <div class="flt-head">
+    <span class="flt-title" id="flt-title">Filter</span>
+    <button type="button" class="flt-close" id="flt-close" aria-label="Close filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="flt-body" id="flt-body"></div>
+  <div class="flt-foot">
+    <button type="button" class="flt-clear" id="flt-clear">Clear all</button>
+    <button type="button" class="flt-view" id="flt-view">View products</button>
+  </div>
+</aside>
 <div class="menu-backdrop" id="menu-backdrop" aria-hidden="true"></div>
 <aside class="menu-drawer" id="menu-drawer" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
   <div class="menu-head">
@@ -996,6 +1137,10 @@ try {
 let inventory = [];
 let inventoryLoaded = false;
 let currentFilter = "all";
+var fltGenders = [];      // [] = all
+var fltBrands = [];       // [] = all brands
+var fltConc = [];         // [] = all concentrations
+var fltPrice = null;      // {min, max} or null
 let siteSettings = null;
 
 // Remember the selected tab across refreshes in this browser tab (sessionStorage),
@@ -1329,6 +1474,7 @@ function render() {
     }
 
     grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">Not found</div>';
+    if (typeof fltAfterRender === "function") fltAfterRender();
     return;
   }
   renderedList = filtered.slice();
@@ -1366,6 +1512,7 @@ function render() {
     `;
     grid.appendChild(card);
   });
+  if (typeof fltAfterRender === "function") fltAfterRender();
 }
 
 let currentIndex = -1;
@@ -1382,8 +1529,7 @@ function getFiltered() {
     let tr = travelItems.filter(item => {
       const matchesFilter = filter === "all" || filter === "sold" || item.gender === filter;
       const matchesSearch = !query || item.brand.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
-      const matchesBrand = !brandFilter || item.brand === brandFilter;
-      return matchesFilter && matchesSearch && matchesBrand;
+      return matchesFilter && matchesSearch && fltMatches(item);
     });
     if (sortBy === "price-asc") tr.sort((a, b) => a.travelPrice - b.travelPrice);
     else if (sortBy === "price-desc") tr.sort((a, b) => b.travelPrice - a.travelPrice);
@@ -1392,11 +1538,10 @@ function getFiltered() {
   }
   let result = inventory.filter(item => {
     if (hideSold && item.qty === 0) return false;
-    const matchesFilter = filter === "all" || (filter === "sold" ? item.qty === 0 : item.gender === filter);
+    const matchesFilter = filter === "sold" ? item.qty === 0 : true;
     const matchesSearch = !query || item.brand.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
     const matchesUpon = sortBy !== "upon-request" || item.uponRequest;
-    const matchesBrand = !brandFilter || currentSection !== "full" || item.brand === brandFilter;
-    return matchesFilter && matchesSearch && matchesUpon && matchesBrand;
+    return matchesFilter && matchesSearch && matchesUpon && fltMatches(item);
   });
   if (sortBy === "price-asc") result.sort((a, b) => (a.sale || a.retail || 9999) - (b.sale || b.retail || 9999));
   else if (sortBy === "price-desc") result.sort((a, b) => (b.sale || b.retail || 0) - (a.sale || a.retail || 0));
@@ -2354,7 +2499,7 @@ function syncSectionUI() {
     b.classList.toggle("active", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
   });
-  const genderActive = currentSection !== "sold" && !brandFilter;
+  const genderActive = currentSection !== "sold" && fltGenders.length <= 1;
   document.querySelectorAll(".ed-link[data-gender]").forEach(function (b) {
     b.classList.toggle("active", genderActive && b.dataset.gender === currentFilter);
   });
@@ -2395,6 +2540,7 @@ function syncSectionUI() {
 
 function setSection(section, opts) {
   opts = opts || {};
+  if (typeof fltGenders !== "undefined" && !opts.keepFilters) { fltGenders = []; fltBrands = []; fltConc = []; fltPrice = null; }
   if (!opts.keepBrand) brandFilter = "";
   if (section === "sold" && siteSettings && siteSettings.showSoldTab === false) section = "full";
   currentSection = section;
@@ -2419,7 +2565,7 @@ function setSection(section, opts) {
   try { if (new URLSearchParams(window.location.search).get("item")) return; } catch (e) {}
   if (saved === "travel") { currentSection = "travel"; currentFilter = "all"; }
   else if (saved === "sold") { currentSection = "sold"; }
-  else if (saved === "men" || saved === "women" || saved === "unisex") { currentFilter = saved; }
+  else if (saved === "men" || saved === "women" || saved === "unisex") { currentFilter = saved; fltGenders = [saved]; }
   syncSectionUI();
 })();
 
@@ -2484,6 +2630,7 @@ function buildBrandMenus() {
   }
 }
 function selectBrand(brand) {
+  fltBrands = brand ? [brand] : [];
   brandFilter = brand || "";
   if (currentSection !== "travel") currentSection = "full";
   currentFilter = "all";
@@ -2627,6 +2774,7 @@ document.querySelectorAll(".tab").forEach(tab => {
   const modeOf = function () { return currentSection === "travel" ? "travel" : "full"; };
   function setGender(g) {
     if (currentSection === "sold") currentSection = "full";
+    fltGenders = (g === "men" || g === "women" || g === "unisex") ? [g] : [];
     currentFilter = g;
     saveActiveTab(currentSection === "travel" ? "travel" : currentFilter);
     syncSectionUI();
@@ -2650,6 +2798,322 @@ document.querySelectorAll(".tab").forEach(tab => {
   if (a2) a2.addEventListener("click", function () { openAddToHome(); });
   const ma = document.getElementById("menu-a2hs");
   if (ma) ma.addEventListener("click", function () { if (window.closeMenuDrawer) window.closeMenuDrawer(false); openAddToHome(); });
+})();
+
+
+// ===== Preview v7: utility row, Filter drawer, expandable search =====
+
+function fltModeKey() { return currentSection === "travel" ? "travel" : (currentSection === "sold" ? "sold" : "full"); }
+function fltPriceOf(item) {
+  if (item.travel) return item.travelPrice || 0;
+  return item.sale || item.retail || 0;
+}
+function fltNormConc(c) {
+  c = String(c || "").trim().replace(/\s+/g, " ");
+  if (!c) return "";
+  return c.toLowerCase().replace(/\b\w/g, function (ch) { return ch.toUpperCase(); }).replace(/\bDe\b/g, "de");
+}
+function fltBaseItems() {
+  const hideSold = siteSettings && siteSettings.showSoldTab === false;
+  if (currentSection === "travel") return travelItems.slice();
+  return inventory.filter(function (it) {
+    if (hideSold && it.qty === 0) return false;
+    if (currentSection === "sold") return it.qty === 0;
+    return true;
+  });
+}
+function fltPriceBounds() {
+  const ps = fltBaseItems().map(fltPriceOf).filter(function (p) { return p > 0; });
+  if (!ps.length) return { lo: 0, hi: 0 };
+  return { lo: Math.floor(Math.min.apply(null, ps)), hi: Math.ceil(Math.max.apply(null, ps)) };
+}
+function fltPriceActive() {
+  if (!fltPrice) return false;
+  const b = fltPriceBounds();
+  return fltPrice.min > b.lo || fltPrice.max < b.hi;
+}
+function fltMatches(item, skip) {
+  if (skip !== "gender" && fltGenders.length && fltGenders.indexOf(String(item.gender || "").toLowerCase()) === -1) return false;
+  if (skip !== "brand" && fltBrands.length && !fltBrands.some(function (b) { return b.toLowerCase() === String(item.brand || "").trim().toLowerCase(); })) return false;
+  if (skip !== "conc" && fltConc.length && fltConc.indexOf(fltNormConc(item.concentration)) === -1) return false;
+  if (skip !== "price" && fltPriceActive()) {
+    const p = fltPriceOf(item);
+    if (p < fltPrice.min || p > fltPrice.max) return false;
+  }
+  return true;
+}
+function fltActiveCount() {
+  return fltGenders.length + fltBrands.length + fltConc.length + (fltPriceActive() ? 1 : 0);
+}
+function fltMoney(n) { return "$" + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0); }
+function fltEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+function fltSyncNav() {
+  // Keep nav gender links + By Brands in sync with drawer selections.
+  if (fltGenders.length === 1) currentFilter = currentSection === "sold" ? "sold" : fltGenders[0];
+  else if (currentSection !== "sold") currentFilter = "all";
+  brandFilter = fltBrands.length === 1 ? fltBrands[0] : "";
+}
+
+function fltApply(opts) {
+  fltSyncNav();
+  syncSectionUI();
+  render();
+}
+
+function fltClearAll() {
+  fltGenders = []; fltBrands = []; fltConc = []; fltPrice = null;
+  fltApply();
+}
+
+function fltCheckbox(kind, value, label, count, checked) {
+  return '<label class="flt-opt' + (count === 0 && !checked ? " zero" : "") + '"><input type="checkbox" data-kind="' + kind + '" value="' + fltEsc(value) + '"' + (checked ? " checked" : "") + '>'
+    + '<span class="flt-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
+    + '<span>' + fltEsc(label) + ' <span class="flt-n">(' + count + ')</span></span></label>';
+}
+function fltSectionHead(key, title) {
+  return '<button type="button" class="flt-sec-head" data-toggle="' + key + '" aria-expanded="true"><span class="flt-sec-title">' + title + '</span>'
+    + '<svg class="flt-sec-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>';
+}
+
+function fltRenderDrawer() {
+  const body = document.getElementById("flt-body");
+  if (!body) return;
+  const collapsed = {};
+  body.querySelectorAll(".flt-sec").forEach(function (s) { collapsed[s.dataset.sec] = s.classList.contains("collapsed"); });
+  const base = fltBaseItems();
+  const countWhere = function (skip, pred) { return base.filter(function (it) { return fltMatches(it, skip) && pred(it); }).length; };
+
+  // Gender
+  const genders = [["men", "Men"], ["women", "Women"], ["unisex", "Unisex"]];
+  let g = '<section class="flt-sec' + (collapsed.gender ? " collapsed" : "") + '" data-sec="gender">' + fltSectionHead("gender", "Gender")
+    + '<div class="flt-sec-body"><div class="flt-meta"><span>' + fltGenders.length + ' selected</span><button type="button" class="flt-reset" data-reset="gender">Reset</button></div><div class="flt-opts">';
+  genders.forEach(function (gp) {
+    g += fltCheckbox("gender", gp[0], gp[1], countWhere("gender", function (it) { return String(it.gender || "").toLowerCase() === gp[0]; }), fltGenders.indexOf(gp[0]) !== -1);
+  });
+  g += '</div></div></section>';
+
+  // Price
+  const b = fltPriceBounds();
+  const pmin = fltPrice ? fltPrice.min : b.lo, pmax = fltPrice ? fltPrice.max : b.hi;
+  const span = Math.max(1, b.hi - b.lo);
+  const lp = ((pmin - b.lo) / span) * 100, rp = ((pmax - b.lo) / span) * 100;
+  const p = '<section class="flt-sec' + (collapsed.price ? " collapsed" : "") + '" data-sec="price">' + fltSectionHead("price", "Price")
+    + '<div class="flt-sec-body"><div class="flt-meta"><span>The highest price is ' + fltMoney(b.hi) + '</span><button type="button" class="flt-reset" data-reset="price">Reset</button></div>'
+    + '<div class="flt-price-vals"><span id="flt-pmin">' + fltMoney(pmin) + '</span><span id="flt-pmax">' + fltMoney(pmax) + '</span></div>'
+    + '<div class="flt-range"><div class="flt-range-track"></div><div class="flt-range-fill" id="flt-fill" style="left:calc(' + lp + '% - 9px + ' + (lp / 100 * 18) + 'px);right:calc(' + (100 - rp) + '% - 9px + ' + ((100 - rp) / 100 * 18) + 'px)"></div>'
+    + '<input type="range" id="flt-rmin" min="' + b.lo + '" max="' + b.hi + '" step="1" value="' + pmin + '" aria-label="Minimum price">'
+    + '<input type="range" id="flt-rmax" min="' + b.lo + '" max="' + b.hi + '" step="1" value="' + pmax + '" aria-label="Maximum price"></div>'
+    + '</div></section>';
+
+  // Concentration
+  const concs = {};
+  base.forEach(function (it) { const c = fltNormConc(it.concentration); if (c) concs[c] = true; });
+  const concList = Object.keys(concs).sort(function (a, c) { return a.localeCompare(c); });
+  let c = '<section class="flt-sec' + (collapsed.conc ? " collapsed" : "") + '" data-sec="conc">' + fltSectionHead("conc", "Concentration")
+    + '<div class="flt-sec-body"><div class="flt-meta"><span>' + fltConc.length + ' selected</span><button type="button" class="flt-reset" data-reset="conc">Reset</button></div><div class="flt-opts">';
+  concList.forEach(function (name) {
+    c += fltCheckbox("conc", name, name, countWhere("conc", function (it) { return fltNormConc(it.concentration) === name; }), fltConc.indexOf(name) !== -1);
+  });
+  if (!concList.length) c += '<div class="flt-meta">No concentrations listed</div>';
+  c += '</div></div></section>';
+
+  // Brand
+  const brands = {};
+  base.forEach(function (it) { const n = String(it.brand || "").trim(); if (n) brands[n] = true; });
+  const brandList = Object.keys(brands).sort(function (a, d) { return a.localeCompare(d, undefined, { sensitivity: "base" }); });
+  let br = '<section class="flt-sec' + (collapsed.brand ? " collapsed" : "") + '" data-sec="brand">' + fltSectionHead("brand", "Brand")
+    + '<div class="flt-sec-body"><div class="flt-meta"><span>' + fltBrands.length + ' selected</span><button type="button" class="flt-reset" data-reset="brand">Reset</button></div><div class="flt-opts">';
+  brandList.forEach(function (name) {
+    const checked = fltBrands.some(function (x) { return x.toLowerCase() === name.toLowerCase(); });
+    br += fltCheckbox("brand", name, name, countWhere("brand", function (it) { return String(it.brand || "").trim() === name; }), checked);
+  });
+  br += '</div></div></section>';
+
+  body.innerHTML = g + p + c + br;
+  fltUpdateViewBtn();
+}
+
+function fltUpdateViewBtn() {
+  const btn = document.getElementById("flt-view");
+  if (!btn) return;
+  const n = getFiltered().length;
+  btn.textContent = "View " + n + " product" + (n === 1 ? "" : "s");
+}
+
+function fltRenderChips() {
+  const row = document.getElementById("filter-chips");
+  if (!row) return;
+  const chips = [];
+  fltGenders.forEach(function (gname) { chips.push({ kind: "gender", value: gname, label: gname.charAt(0).toUpperCase() + gname.slice(1) }); });
+  if (fltPriceActive()) chips.push({ kind: "price", value: "", label: fltMoney(fltPrice.min) + " – " + fltMoney(fltPrice.max) });
+  fltConc.forEach(function (c) { chips.push({ kind: "conc", value: c, label: c }); });
+  fltBrands.forEach(function (bname) { chips.push({ kind: "brand", value: bname, label: bname }); });
+  if (!chips.length) { row.hidden = true; row.innerHTML = ""; return; }
+  row.hidden = false;
+  row.innerHTML = chips.map(function (c) {
+    return '<button type="button" class="fchip" data-kind="' + c.kind + '" data-value="' + fltEsc(c.value) + '" aria-label="Remove filter ' + fltEsc(c.label) + '">' + fltEsc(c.label) + '<span class="fchip-x" aria-hidden="true">&times;</span></button>';
+  }).join("") + '<button type="button" class="fchip-clear" id="fchip-clear">Clear all</button>';
+}
+
+function fltUpdateUtil() {
+  const n = renderedList.length;
+  const cnt = document.getElementById("util-count");
+  if (cnt) cnt.textContent = inventoryLoaded ? (n + " product" + (n === 1 ? "" : "s")) : "";
+  const badge = document.getElementById("filter-count");
+  const k = fltActiveCount();
+  if (badge) { badge.hidden = k === 0; badge.textContent = String(k); }
+  const sel = document.getElementById("sort");
+  const lab = document.getElementById("sort-label");
+  if (sel && lab) lab.textContent = sel.value === "default" ? "Sort" : sel.options[sel.selectedIndex].textContent.replace(/^Price: /, "Price ");
+  const sb = document.getElementById("util-search-btn");
+  const inp = document.getElementById("search");
+  if (sb && inp) sb.classList.toggle("has-query", inp.value.trim().length > 0);
+  fltRenderChips();
+  if (document.getElementById("flt-drawer") && document.getElementById("flt-drawer").classList.contains("open")) fltUpdateViewBtn();
+}
+
+function fltAfterRender() {
+  fltUpdateUtil();
+}
+
+// Drawer open/close
+function openFilterDrawer() {
+  const d = document.getElementById("flt-drawer"), bd = document.getElementById("flt-backdrop");
+  if (!d) return;
+  fltRenderDrawer();
+  bd.classList.add("open");
+  d.classList.add("open");
+  d.setAttribute("aria-hidden", "false");
+  document.body.classList.add("menu-open");
+  setTimeout(function () { document.getElementById("flt-close").focus({ preventScroll: true }); }, 60);
+}
+function closeFilterDrawer() {
+  const d = document.getElementById("flt-drawer"), bd = document.getElementById("flt-backdrop");
+  if (!d || !d.classList.contains("open")) return;
+  bd.classList.remove("open");
+  d.classList.remove("open");
+  d.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("menu-open");
+}
+
+// Search expand/collapse
+function openUtilSearch() {
+  const c = document.getElementById("controls");
+  c.classList.add("search-open");
+  const inp = document.getElementById("search");
+  setTimeout(function () { inp.focus({ preventScroll: true }); }, 80);
+}
+function closeUtilSearch(clear) {
+  const c = document.getElementById("controls");
+  const inp = document.getElementById("search");
+  if (clear && inp.value) { inp.value = ""; syncSearchClear(); render(); }
+  c.classList.remove("search-open");
+}
+
+(function () {
+  const fb = document.getElementById("filter-btn");
+  if (fb) fb.addEventListener("click", openFilterDrawer);
+  const fc = document.getElementById("flt-close");
+  if (fc) fc.addEventListener("click", closeFilterDrawer);
+  const bd = document.getElementById("flt-backdrop");
+  if (bd) bd.addEventListener("click", closeFilterDrawer);
+  const fv = document.getElementById("flt-view");
+  if (fv) fv.addEventListener("click", closeFilterDrawer);
+  const fcl = document.getElementById("flt-clear");
+  if (fcl) fcl.addEventListener("click", function () { fltClearAll(); fltRenderDrawer(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    const d = document.getElementById("flt-drawer");
+    if (d && d.classList.contains("open")) { e.preventDefault(); closeFilterDrawer(); return; }
+    const c = document.getElementById("controls");
+    if (c && c.classList.contains("search-open")) { closeUtilSearch(false); }
+  });
+  const body = document.getElementById("flt-body");
+  if (body) {
+    body.addEventListener("click", function (e) {
+      const t = e.target.closest("[data-toggle]");
+      if (t) {
+        const sec = t.closest(".flt-sec");
+        const col = sec.classList.toggle("collapsed");
+        t.setAttribute("aria-expanded", col ? "false" : "true");
+        return;
+      }
+      const r = e.target.closest("[data-reset]");
+      if (r) {
+        const k = r.dataset.reset;
+        if (k === "gender") fltGenders = [];
+        if (k === "brand") fltBrands = [];
+        if (k === "conc") fltConc = [];
+        if (k === "price") fltPrice = null;
+        fltApply();
+        fltRenderDrawer();
+      }
+    });
+    body.addEventListener("change", function (e) {
+      const inp = e.target;
+      if (!inp.matches || !inp.matches('input[type="checkbox"][data-kind]')) return;
+      const kind = inp.dataset.kind, v = inp.value;
+      const list = kind === "gender" ? fltGenders : kind === "brand" ? fltBrands : fltConc;
+      const i = list.findIndex(function (x) { return x.toLowerCase() === v.toLowerCase(); });
+      if (inp.checked && i === -1) list.push(v);
+      if (!inp.checked && i !== -1) list.splice(i, 1);
+      if (kind === "gender" && currentSection === "sold" && fltGenders.length) currentSection = "full";
+      fltApply();
+      fltRenderDrawer();
+    });
+    body.addEventListener("input", function (e) {
+      const inp = e.target;
+      if (inp.id !== "flt-rmin" && inp.id !== "flt-rmax") return;
+      const b = fltPriceBounds();
+      let mn = Number(document.getElementById("flt-rmin").value), mx = Number(document.getElementById("flt-rmax").value);
+      if (inp.id === "flt-rmin" && mn > mx) { mn = mx; document.getElementById("flt-rmin").value = mn; }
+      if (inp.id === "flt-rmax" && mx < mn) { mx = mn; document.getElementById("flt-rmax").value = mx; }
+      fltPrice = (mn <= b.lo && mx >= b.hi) ? null : { min: mn, max: mx };
+      document.getElementById("flt-pmin").textContent = fltMoney(mn);
+      document.getElementById("flt-pmax").textContent = fltMoney(mx);
+      const span = Math.max(1, b.hi - b.lo);
+      const lp = ((mn - b.lo) / span) * 100, rp = ((mx - b.lo) / span) * 100;
+      const fill = document.getElementById("flt-fill");
+      fill.style.left = "calc(" + lp + "% - 9px + " + (lp / 100 * 18) + "px)";
+      fill.style.right = "calc(" + (100 - rp) + "% - 9px + " + ((100 - rp) / 100 * 18) + "px)";
+      fltApply();
+    });
+  }
+  const chips = document.getElementById("filter-chips");
+  if (chips) chips.addEventListener("click", function (e) {
+    if (e.target.closest("#fchip-clear")) { fltClearAll(); return; }
+    const c = e.target.closest(".fchip");
+    if (!c) return;
+    const kind = c.dataset.kind, v = c.dataset.value;
+    if (kind === "price") fltPrice = null;
+    const list = kind === "gender" ? fltGenders : kind === "brand" ? fltBrands : kind === "conc" ? fltConc : null;
+    if (list) { const i = list.findIndex(function (x) { return x.toLowerCase() === v.toLowerCase(); }); if (i !== -1) list.splice(i, 1); }
+    fltApply();
+  });
+  const sb = document.getElementById("util-search-btn");
+  if (sb) sb.addEventListener("click", openUtilSearch);
+  const sc = document.getElementById("search-clear");
+  if (sc) sc.addEventListener("click", function () {
+    // existing handler clears text; if already empty, close the search
+    const inp = document.getElementById("search");
+    if (!inp.value) closeUtilSearch(false);
+  }, true);
+  const inp = document.getElementById("search");
+  if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeUtilSearch(false); } });
+  document.addEventListener("click", function (e) {
+    const c = document.getElementById("controls");
+    if (!c || !c.classList.contains("search-open")) return;
+    if (c.contains(e.target)) return;
+    const i = document.getElementById("search");
+    if (!i.value.trim()) closeUtilSearch(false);
+  });
+  const sel = document.getElementById("sort");
+  if (sel) {
+    const d = sel.querySelector('option[value="default"]');
+    if (d) d.textContent = "Featured";
+    sel.addEventListener("change", function () { setTimeout(fltUpdateUtil, 0); });
+  }
 })();
 
 render();
