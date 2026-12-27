@@ -1786,8 +1786,8 @@ const pcCarousel = (function () {
     const atomW = atomH * ratio;
     const bottleW = b ? (b.right - b.left) * (bottleH / Math.max(1, b.bottom - b.top)) : bottleH * 0.51;
     const gap = bottleW * 0.15; // crisp, even breathing room
-    // atomizer PNG geometry (495x2189): glass top 6, glass base 2035, glass left 72, glass right 372
-    const AW = 495, AH = 2189, A_TOP = 6, A_BASE = 2035, A_LEFT = 72, A_RIGHT = 372;
+    // atomizer PNG geometry (745x2189): glass top 6, glass base 2035, glass left 69, glass right 624
+    const AW = 745, AH = 2189, A_TOP = 6, A_BASE = 2035, A_LEFT = 69, A_RIGHT = 624;
     const atomImgH = atomH * AH / (A_BASE - A_TOP);
     const atomImgW = atomImgH * AW / AH;
     const atomGlassW = atomImgW * (A_RIGHT - A_LEFT) / AW;
