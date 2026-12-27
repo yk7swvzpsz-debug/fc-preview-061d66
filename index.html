@@ -730,7 +730,15 @@ body.dark .mode-pill:hover { color: #fff; }
 .mode-pill[data-mode="travel"] .new-pill { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); margin: 0; }
 @media (max-width: 768px) { .mode-pill[data-mode="travel"] .new-pill { right: 8px; font-size: 7.5px; padding: 2.5px 5px 2px; letter-spacing: 0.08em; } }
 @media (max-width: 360px) { .mode-pill[data-mode="travel"] .new-pill { right: 5px; } }
-.mode-pill.active .new-pill { background: rgba(11, 26, 43, 0.85); color: #eaf6ff; }
+/* 10ml Travel NEW badge: ice-blue glossy pill matching the switcher's active blue, deep navy text. */
+.mode-pill .new-pill, body.dark .mode-pill .new-pill { color: #0b2a4a;
+  background: linear-gradient(180deg, #f2faff 0%, #d6eeff 30%, #a9d9fb 70%, #8ccbf8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(30, 100, 180, 0.25), 0 0 0 1px rgba(90, 160, 225, 0.45), 0 1px 4px rgba(60, 140, 215, 0.3);
+  animation: none; }
+/* On the active blue pill: frosted white badge with deep navy text so it stays crisp. */
+.mode-pill.active .new-pill, body.dark .mode-pill.active .new-pill { color: #0a2f57;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 249, 255, 0.94) 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(20, 80, 150, 0.28); }
 @media (max-width: 768px) { .mode-switch-row { padding: 0 12px 14px; } .mode-switch { width: 100%; max-width: 380px; } .mode-pill { flex: 1 1 0; min-width: 0; padding: 11px 14px; font-size: 14.5px; } }
 @media (max-width: 700px) { header { padding-bottom: 16px; } }
 
