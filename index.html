@@ -50,6 +50,9 @@
   body.dark header { }
   /* Title wordmark font (Pirata One) */
   header h1 { font-family: "Pirata One", serif; font-size: 34px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.1; }
+  header h1 { cursor: pointer; }
+  header h1:focus-visible { outline: 2px solid rgba(0,0,0,0.35); outline-offset: 4px; border-radius: 4px; }
+  body.dark header h1:focus-visible { outline-color: rgba(255,255,255,0.55); }
   @media (max-width: 700px) { header h1 { font-size: 27px; } }
   @media (max-width: 360px) { header h1 { font-size: 24px; } }
   .theme-toggle { flex-shrink: 0; width: 54px; height: 27px; background: #000; border-radius: 999px; position: relative; cursor: pointer; border: none; }
@@ -1584,7 +1587,7 @@ body.dark .price .retail.promo-was, body.dark .pc-meta .retail.promo-was { color
 </script>
 <button type="button" class="promo-bar" id="promo-bar">The New Year Event · 15% off 10ml travel decants through Jan&nbsp;7 — applied automatically at checkout</button>
 <header>
-  <h1>Fragrance Catalog</h1>
+  <h1 id="logo-home" role="button" tabindex="0" aria-label="Fragrance Catalog, back to Full Bottles">Fragrance Catalog</h1>
   <div class="header-actions">
     <div class="view-toggle">
     <button id="view-1" type="button" onclick="setView(1)" title="1 column" aria-label="1 column">
@@ -3725,6 +3728,29 @@ document.querySelectorAll(".tab[data-filter]").forEach(function (tab) {
 document.querySelectorAll(".ed-link[data-section]").forEach(function (b) {
   b.addEventListener("click", function () { setSection(b.dataset.section); });
 });
+(function () {
+  var logo = document.getElementById("logo-home");
+  if (!logo) return;
+  function goHome() {
+    var input = document.getElementById("search");
+    if (input && input.value) {
+      input.value = "";
+      if (typeof syncSearchClear === "function") syncSearchClear();
+    }
+    if (typeof closeUtilSearch === "function") closeUtilSearch(true);
+    var flt = document.getElementById("flt-drawer");
+    if (flt && flt.classList.contains("open") && typeof closeFilterDrawer === "function") closeFilterDrawer();
+    setSection("full");
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }
+  logo.addEventListener("click", goHome);
+  logo.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); }
+  });
+})();
+
 
 // ===== Preview v3: By Brands (desktop mega-dropdown + mobile drawer accordion) =====
 function catalogBrands() {
