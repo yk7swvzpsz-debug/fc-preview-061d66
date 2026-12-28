@@ -3366,8 +3366,7 @@ function preloadTravelImages() {
     travelItems.forEach(function (it) {
       if (!it || !it.img) return;
       const compThumb = travelCompositeSrc(it.img, true);
-      const compFull = travelCompositeSrc(it.img, false);
-      if (compThumb) { urls.push(compThumb); urls.push(compFull); }
+      if (compThumb) { urls.push(compThumb); }
       else { urls.push("images/atomizer-10ml.png"); urls.push(corsImageUrl(it.img)); }
     });
     urls.forEach(function (u) {
@@ -3380,8 +3379,12 @@ function preloadTravelImages() {
       } catch (e) {}
     });
   };
-  if (window.requestIdleCallback) requestIdleCallback(function () { setTimeout(run, 300); }, { timeout: 1500 });
-  else setTimeout(run, 300);
+  const schedule = function () {
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2000 });
+    else setTimeout(run, 400);
+  };
+  if (document.readyState === "complete") schedule();
+  else window.addEventListener("load", schedule, { once: true });
 }
 // Show the last known 10ml Travel list immediately on startup; the fresh sheet fetch below still re-renders if anything changed.
 (function hydrateTravelCache() {
