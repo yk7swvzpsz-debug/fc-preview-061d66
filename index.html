@@ -1280,6 +1280,10 @@ body:has(#pv-banner).has-cart .to-top { bottom: 138px; }
   .rail-step .rail-q { min-width: 24px; text-align: center; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { .cart-rail, .cart-rail.show, body.has-cart { transition: none; } }
 }
+
+.card img.travel-composite { padding: 8px; object-fit: contain; }
+.pc-photo.composite-10ml .pc-atom { display: none !important; }
+.rail-thumb .rail-composite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -1973,6 +1977,26 @@ function gridWarmSave(grid) {
     gridWarm.delete(first);
   }
 }
+
+const TRAVEL_COMPOSITES = {
+  "creed-wild-vetiver.png": "creed-wild-vetiver",
+  "casamorati-mefisto.png": "casamorati-mefisto",
+  "bvlgari-le-gemme-tygar-extrait.png": "bvlgari-le-gemme-tygar-extrait",
+  "valentino-uomo-born-in-roma-green-stravaganza.png": "valentino-uomo-born-in-roma-green-stravaganza",
+  "bvlgari-le-gemme-empyr.png": "bvlgari-le-gemme-empyr",
+  "percival-perfume-125-pack1-1x1_centered_1.png": "percival",
+  "althair-perfume-125-pack1-1x1_centered_1_04b177cf-0bde-4900-8332-7f56ec21ad6f.png": "althair"
+};
+function travelCompositeSlug(img) {
+  const file = decodeURIComponent(String(img || "").split("?")[0].split("/").pop() || "").toLowerCase();
+  return TRAVEL_COMPOSITES[file] || "";
+}
+function travelCompositeSrc(img, thumb) {
+  const slug = travelCompositeSlug(img);
+  if (!slug) return "";
+  return thumb ? ("images/10ml/thumbs/" + slug + ".webp") : ("images/10ml/" + slug + ".png");
+}
+
 function render() {
   const grid = document.getElementById("grid");
   const nextKey = gridWarmKey();
@@ -2024,6 +2048,14 @@ function render() {
       const lazyT = index < 6 ? "" : ' loading="lazy" decoding="async"';
       const fallbackT = cardSrcT === fullSrcT ? "" : ' data-full="' + escAttr(fullSrcT) + '" onerror="this.onerror=null;this.src=this.getAttribute(\'data-full\')"';
       const kind = [genderLabel(item.gender), item.concentration].filter(Boolean).join(" · ");
+      const compositeThumb = travelCompositeSrc(fullSrcT, true);
+      if (compositeThumb) {
+        card.innerHTML = '<img class="travel-composite" src="' + escAttr(compositeThumb) + '" alt="' + escAttr(item.name) + ' 10ml bottle and atomizer" decoding="async">'
+          + '<div class="card-info"><div class="brand">' + item.brand + '</div><div class="name">' + item.name + '</div>'
+          + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price"><span class="travel-price">$' + item.travelPrice + '</span></div></div></div>';
+        grid.appendChild(card);
+        return;
+      }
       card.innerHTML = '<div class="duo"><div class="duo-stage"><img class="duo-atom" crossorigin="anonymous" src="images/atomizer-10ml.png" alt="10ml glass spray atomizer" decoding="async"><img class="duo-bottle" crossorigin="anonymous" src="' + escAttr(corsImageUrl(fullSrcT)) + '" alt="' + escAttr(item.name) + '"' + lazyT + ' onerror="if(this.hasAttribute(\'crossorigin\')){this.removeAttribute(\'crossorigin\');this.src=this.getAttribute(\'src\')}"></div></div>'
         + '<div class="card-info"><div class="brand">' + item.brand + '</div><div class="name">' + item.name + '</div>'
         + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price"><span class="travel-price">$' + item.travelPrice + '</span></div></div></div>';
@@ -2402,6 +2434,11 @@ const pcCarousel = (function () {
   function layoutAtomizer(card) {
     const photo = card.photo, img = card.img, atom = card.atom;
     if (!card.item || !card.item.travel) return; // atomizer only for 10ml Travel items
+    if (travelCompositeSrc(card.item.img, false)) {
+      card.atom.style.display = "none";
+      card.img.style.transform = "";
+      return;
+    }
     const pw = photo.clientWidth, ph = photo.clientHeight;
     if (!pw || !ph) return;
     if (!img.complete || !img.naturalWidth || !atom.complete || !atom.naturalWidth) return; // the load listeners re-run this
@@ -2460,7 +2497,9 @@ const pcCarousel = (function () {
     card.i = i;
     card.item = item;
     card.full = false;
-    card.img.setAttribute("src", corsImageUrl(cardImageUrl(item.img))); // small thumbnail while moving
+    const compositeThumb = item.travel ? travelCompositeSrc(item.img, true) : "";
+    card.img.setAttribute("src", compositeThumb || corsImageUrl(cardImageUrl(item.img))); // small thumbnail while moving
+    card.photo.classList.toggle("composite-10ml", !!compositeThumb);
     card.img.alt = item.brand + " " + fullTitle(item);
     card.sold.style.display = item.qty === 0 ? "block" : "none";
     card.brand.textContent = item.brand;
@@ -2501,6 +2540,18 @@ const pcCarousel = (function () {
   function upgrade(card) {
     if (!card || !card.item || card.full) return;
     const item = card.item;
+    const compositeFull = item.travel ? travelCompositeSrc(item.img, false) : "";
+    if (compositeFull) {
+      card.full = true;
+      const loader = preloadImage(compositeFull);
+      const done = function () {
+        if (card.item !== item || !loader.naturalWidth) return;
+        card.img.setAttribute("src", compositeFull);
+      };
+      const ready = function () { if (loader.decode) loader.decode().then(done, done); else done(); };
+      if (loader.complete && loader.naturalWidth) ready(); else loader.addEventListener("load", ready, { once: true });
+      return;
+    }
     const thumb = cardImageUrl(item.img);
     if (thumb === item.img) { card.full = true; return; }
     card.full = true;
@@ -3311,8 +3362,14 @@ function preloadTravelImages() {
   if (travelPreloaded || !travelItems.length) return;
   travelPreloaded = true;
   const run = function () {
-    const urls = ["images/atomizer-10ml.png"];
-    travelItems.forEach(function (it) { if (it && it.img) urls.push(corsImageUrl(it.img)); });
+    const urls = [];
+    travelItems.forEach(function (it) {
+      if (!it || !it.img) return;
+      const compThumb = travelCompositeSrc(it.img, true);
+      const compFull = travelCompositeSrc(it.img, false);
+      if (compThumb) { urls.push(compThumb); urls.push(compFull); }
+      else { urls.push("images/atomizer-10ml.png"); urls.push(corsImageUrl(it.img)); }
+    });
     urls.forEach(function (u) {
       try {
         const im = new Image();
@@ -4001,8 +4058,19 @@ function openLightbox() {
   const lb = document.getElementById("lightbox");
   const img = document.getElementById("lightbox-img");
   const atom = document.getElementById("lightbox-atom");
-  const travel = !!modalItem.travel && typeof currentSection !== "undefined" && currentSection === "travel";
+  const compositeFull = modalItem.travel ? travelCompositeSrc(modalItem.img, false) : "";
+  const travel = !!modalItem.travel && typeof currentSection !== "undefined" && currentSection === "travel" && !compositeFull;
   lb.classList.toggle("lb-travel", travel);
+  if (compositeFull) {
+    img.style.transform = "";
+    img.style.transformOrigin = "";
+    img.style.maxWidth = "100%";
+    img.style.maxHeight = "100%";
+    atom.style.display = "none";
+    img.src = compositeFull;
+    lb.style.display = "flex";
+    return;
+  }
   img.style.transform = "";
   img.style.transformOrigin = "";
   if (travel) {
@@ -4336,7 +4404,7 @@ function closeAddToHome() {
     bag.forEach(function (x, i) {
       var row = document.createElement("div"); row.className = "bag-item";
       var th = document.createElement("div"); th.className = "bag-thumb";
-      if (x.img) { var im = document.createElement("img"); im.src = thumbSrc(x.img); im.alt = ""; im.decoding = "async"; th.appendChild(im); }
+      if (x.img) { var im = document.createElement("img"); im.src = travelCompositeSrc(x.img, true) || thumbSrc(x.img); im.alt = ""; im.decoding = "async"; th.appendChild(im); }
       var info = document.createElement("div");
       var b = document.createElement("div"); b.className = "bag-brand"; b.textContent = x.brand;
       var nm = document.createElement("div"); nm.className = "bag-name"; nm.textContent = x.name;
@@ -4415,13 +4483,23 @@ function closeAddToHome() {
     bag.forEach(function (x, i) {
       var it = document.createElement("div"); it.className = "rail-item";
       var th = document.createElement("div"); th.className = "rail-thumb";
-      if (x.img) {
-        var b = document.createElement("img"); b.className = "rail-bottle"; b.alt = ""; b.decoding = "async"; b.crossOrigin = "anonymous";
-        b.src = (typeof corsImageUrl === "function") ? corsImageUrl(x.img) : thumbSrc(x.img);
-        th.appendChild(b);
+      var compositeThumb = travelCompositeSrc(x.img, true);
+      if (compositeThumb) {
+        var single = document.createElement("img");
+        single.className = "rail-composite";
+        single.alt = "";
+        single.decoding = "async";
+        single.src = compositeThumb;
+        th.appendChild(single);
+      } else {
+        if (x.img) {
+          var b = document.createElement("img"); b.className = "rail-bottle"; b.alt = ""; b.decoding = "async"; b.crossOrigin = "anonymous";
+          b.src = (typeof corsImageUrl === "function") ? corsImageUrl(x.img) : thumbSrc(x.img);
+          th.appendChild(b);
+        }
+        var a = document.createElement("img"); a.className = "rail-atom"; a.alt = ""; a.decoding = "async"; a.src = "images/atomizer-10ml.png";
+        th.appendChild(a);
       }
-      var a = document.createElement("img"); a.className = "rail-atom"; a.alt = ""; a.decoding = "async"; a.src = "images/atomizer-10ml.png";
-      th.appendChild(a);
       var nm = document.createElement("div"); nm.className = "rail-name"; nm.textContent = x.name;
       var pr = document.createElement("div"); pr.className = "rail-price"; pr.textContent = "$" + x.price + (x.qty > 1 ? " \u00d7 " + x.qty : "") + " \u00b7 10ml";
       var st = document.createElement("div"); st.className = "rail-step";
@@ -4436,7 +4514,7 @@ function closeAddToHome() {
       st.appendChild(left); st.appendChild(q); st.appendChild(plus);
       it.appendChild(th); it.appendChild(nm); it.appendChild(pr); it.appendChild(st);
       railList.appendChild(it);
-      layoutRailThumb(th);
+      if (!compositeThumb) layoutRailThumb(th);
     });
   }
 
