@@ -1236,6 +1236,47 @@ body:has(#pv-banner).has-cart .to-top { bottom: 138px; }
   body.has-cart, body:has(#pv-banner).has-cart { padding-bottom: 0; }
   body.has-cart .to-top, body:has(#pv-banner).has-cart .to-top { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ===== Preview: desktop mini-cart side rail (Amazon-style, matte-black palette) ===== */
+.cart-rail { display: none; }
+@media (min-width: 1024px) {
+  .cart-rail { position: fixed; top: 0; right: 0; bottom: 0; z-index: 45; width: 176px; box-sizing: border-box; display: flex; flex-direction: column;
+    background: rgba(255, 255, 255, 0.92); border-left: 1px solid rgba(0, 0, 0, 0.08); box-shadow: -8px 0 28px rgba(0, 0, 0, 0.06);
+    -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); color: #1c1c1e;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+    transform: translateX(104%); visibility: hidden; transition: transform .3s cubic-bezier(.22, .8, .3, 1), visibility 0s linear .3s; }
+  .cart-rail.show { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.22, .8, .3, 1), visibility 0s; }
+  body.dark .cart-rail { background: rgba(28, 28, 30, 0.92); border-left-color: rgba(255, 255, 255, 0.1); color: #f5f5f7; box-shadow: -8px 0 28px rgba(0, 0, 0, 0.4); }
+  body.has-cart { padding-right: 176px; transition: padding-right .3s cubic-bezier(.22, .8, .3, 1); }
+  body.has-cart .to-top { right: calc(176px + 28px + env(safe-area-inset-right, 0px)); }
+  .rail-head { flex: none; padding: 22px 14px 14px; text-align: center; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+  body.dark .rail-head { border-bottom-color: rgba(255, 255, 255, 0.1); }
+  .rail-sub-k { font-size: 12px; font-weight: 500; color: #6e6e73; letter-spacing: 0.02em; }
+  body.dark .rail-sub-k { color: #a1a1a6; }
+  .rail-sub-v { margin-top: 2px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .rail-view { width: 100%; margin-top: 12px; appearance: none; border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 999px; padding: 9px 12px; cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 600; color: #fff; background: linear-gradient(180deg, #1c1c1e 0%, #111111 55%, #0d0d0d 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.18); -webkit-tap-highlight-color: transparent; }
+  body.dark .rail-view { background: #f5f5f7; color: #111; border-color: rgba(255, 255, 255, 0.6); }
+  .rail-list { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 12px 18px; scrollbar-width: thin; }
+  .rail-item { padding: 14px 0 12px; border-bottom: 1px solid rgba(0, 0, 0, 0.06); text-align: center; }
+  .rail-item:last-child { border-bottom: 0; }
+  body.dark .rail-item { border-bottom-color: rgba(255, 255, 255, 0.08); }
+  .rail-thumb { position: relative; width: 118px; height: 104px; margin: 0 auto 8px; }
+  .rail-thumb img { position: absolute; bottom: 0; object-fit: contain; }
+  .rail-thumb .rail-bottle { left: 4px; height: 100%; width: 70px; }
+  .rail-thumb .rail-atom { right: 8px; height: 62%; width: 26px; }
+  .rail-name { font-size: 12.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+  .rail-price { margin-top: 2px; font-size: 12.5px; color: #3a3a3c; font-variant-numeric: tabular-nums; }
+  body.dark .rail-price { color: #d1d1d6; }
+  .rail-step { display: inline-flex; align-items: center; margin-top: 8px; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.6); }
+  body.dark .rail-step { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); }
+  .rail-step button { appearance: none; border: 0; background: transparent; color: inherit; width: 34px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 17px; line-height: 1; cursor: pointer; padding: 0; }
+  .rail-step button[disabled] { opacity: 0.3; cursor: default; }
+  .rail-step button svg { width: 15px; height: 15px; }
+  .rail-step .rail-q { min-width: 24px; text-align: center; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .cart-rail, .cart-rail.show, body.has-cart { transition: none; } }
+}
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -1281,6 +1322,14 @@ body:has(#pv-banner).has-cart .to-top { bottom: 138px; }
     <span id="cbTot">$0.00</span>
   </button>
 </div>
+<aside class="cart-rail" id="cart-rail" aria-label="Bag summary" aria-hidden="true">
+  <div class="rail-head">
+    <div class="rail-sub-k">Subtotal</div>
+    <div class="rail-sub-v" id="rail-subtotal">$0.00</div>
+    <button type="button" class="rail-view" id="rail-view" aria-haspopup="dialog" aria-controls="bag-drawer">View Bag</button>
+  </div>
+  <div class="rail-list" id="rail-list"></div>
+</aside>
 <div id="pv-banner" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483647;background:#d10;color:#fff;font:700 12px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;letter-spacing:1px;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap">PREVIEW ONLY — NOT LIVE</div>
 </head>
 <body>
@@ -4163,7 +4212,44 @@ function closeAddToHome() {
     document.getElementById("bag-shipping").textContent = money(SHIP_CENTS);
     document.getElementById("bag-total").textContent = money(sub + SHIP_CENTS);
   }
-  function changed() { saveBag(); syncBtn(); renderDrawer(); refreshPopupButtons(); }
+  function changed() { saveBag(); syncBtn(); renderDrawer(); renderRail(); refreshPopupButtons(); }
+
+  // Desktop mini-cart side rail (>= 1024px)
+  var railList = document.getElementById("rail-list");
+  var TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>';
+  function renderRail() {
+    var rail = document.getElementById("cart-rail");
+    if (!rail || !railList) return;
+    var n = count();
+    rail.classList.toggle("show", n > 0);
+    rail.setAttribute("aria-hidden", n > 0 ? "false" : "true");
+    document.getElementById("rail-subtotal").textContent = money(subtotalCents());
+    railList.innerHTML = "";
+    bag.forEach(function (x, i) {
+      var it = document.createElement("div"); it.className = "rail-item";
+      var th = document.createElement("div"); th.className = "rail-thumb";
+      if (x.img) {
+        var b = document.createElement("img"); b.className = "rail-bottle"; b.alt = ""; b.decoding = "async"; b.src = thumbSrc(x.img);
+        th.appendChild(b);
+      }
+      var a = document.createElement("img"); a.className = "rail-atom"; a.alt = ""; a.decoding = "async"; a.src = "images/atomizer-10ml.png";
+      th.appendChild(a);
+      var nm = document.createElement("div"); nm.className = "rail-name"; nm.textContent = x.name;
+      var pr = document.createElement("div"); pr.className = "rail-price"; pr.textContent = "$" + x.price + (x.qty > 1 ? " \u00d7 " + x.qty : "") + " \u00b7 10ml";
+      var st = document.createElement("div"); st.className = "rail-step";
+      var left = document.createElement("button"); left.type = "button";
+      if (x.qty <= 1) { left.innerHTML = TRASH_SVG; left.setAttribute("aria-label", "Remove " + x.name); left.className = "rail-trash"; }
+      else { left.textContent = "\u2212"; left.setAttribute("aria-label", "Decrease quantity"); }
+      var q = document.createElement("span"); q.className = "rail-q"; q.textContent = String(x.qty);
+      var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", "Increase quantity");
+      plus.disabled = x.qty >= MAX_PER || n >= MAX_TOTAL;
+      left.addEventListener("click", function () { if (x.qty <= 1) bag.splice(i, 1); else x.qty--; changed(); });
+      plus.addEventListener("click", function () { if (x.qty < MAX_PER && count() < MAX_TOTAL) { x.qty++; changed(); } });
+      st.appendChild(left); st.appendChild(q); st.appendChild(plus);
+      it.appendChild(th); it.appendChild(nm); it.appendChild(pr); it.appendChild(st);
+      railList.appendChild(it);
+    });
+  }
 
   function showErr(t) { errEl.textContent = t || ""; errEl.hidden = !t; }
   var lastFocus = null;
@@ -4179,6 +4265,7 @@ function closeAddToHome() {
   }
   btn.addEventListener("click", openBag);
   document.getElementById("cbView").addEventListener("click", openBag);
+  document.getElementById("rail-view").addEventListener("click", openBag);
   document.getElementById("bag-close").addEventListener("click", closeBag);
   backdrop.addEventListener("click", closeBag);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawer.classList.contains("open")) closeBag(); });
@@ -4351,6 +4438,7 @@ function closeAddToHome() {
   })();
 
   syncBtn();
+  renderRail();
   if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
 })();
 </script>
