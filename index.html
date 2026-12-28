@@ -832,7 +832,38 @@ body.dark .filter-count { background: #f5f5f7; color: #111; }
 .sort-text { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 8px 4px; color: #1c1c1e; font-size: 14.5px; font-weight: 500; cursor: pointer; white-space: nowrap; }
 body.dark .sort-text { color: #f5f5f7; }
 .sort-text .sort-chev { width: 13px; height: 13px; opacity: 0.55; }
-.sort-text select#sort { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; background: none; box-shadow: none; border-radius: 0; }
+.sort-text select#sort { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; margin: 0; }
+.sort-wrap { position: relative; display: inline-flex; align-items: center; }
+.sort-text { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.sort-text[aria-expanded="true"] .sort-chev { transform: rotate(180deg); }
+.sort-text .sort-chev { transition: transform .2s ease; }
+.sort-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 2600; min-width: 210px; padding: 6px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  transform-origin: top right; opacity: 0; transform: translateY(-6px) scale(0.96); visibility: hidden; pointer-events: none;
+  transition: opacity .18s ease, transform .2s cubic-bezier(.22, .8, .3, 1), visibility 0s linear .2s; }
+.sort-menu.open { opacity: 1; transform: translateY(0) scale(1); visibility: visible; pointer-events: auto;
+  transition: opacity .18s ease, transform .2s cubic-bezier(.22, .8, .3, 1), visibility 0s linear 0s; }
+body.dark .sort-menu { background: rgba(34, 34, 36, 0.88); border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.sort-opt { appearance: none; -webkit-appearance: none; width: 100%; border: 0; background: transparent; color: #1c1c1e;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  font-size: 14px; font-weight: 500; text-align: left; padding: 9px 11px; border-radius: 10px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; -webkit-tap-highlight-color: transparent;
+  transition: background-color .14s ease, color .14s ease; }
+.sort-opt:hover, .sort-opt:active { background: rgba(0, 0, 0, 0.055); }
+.sort-opt.active { font-weight: 600; background: rgba(0, 0, 0, 0.06); }
+.sort-opt .sort-chk { width: 14px; height: 14px; opacity: 0; flex: none; }
+.sort-opt.active .sort-chk { opacity: 1; }
+body.dark .sort-opt { color: #f5f5f7; }
+body.dark .sort-opt:hover, body.dark .sort-opt:active { background: rgba(255, 255, 255, 0.08); }
+body.dark .sort-opt.active { background: rgba(255, 255, 255, 0.10); }
+.sort-sep { height: 1px; background: rgba(0, 0, 0, 0.08); margin: 5px 8px; }
+body.dark .sort-sep { background: rgba(255, 255, 255, 0.10); }
+.sort-opt.sort-special { font-weight: 600; }
+body.section-travel .sort-sep, body.section-travel .sort-opt.sort-special,
+body.section-special .sort-sep, body.section-special .sort-opt.sort-special { display: none; }
 .util-search { position: static; display: inline-flex; align-items: center; }
 .util-search-btn { appearance: none; -webkit-appearance: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: #1c1c1e; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .18s ease; }
 .util-search-btn:hover { background: rgba(0, 0, 0, 0.05); }
@@ -1950,13 +1981,24 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     </button>
   </div>
   <div class="util-right">
-    <label class="sort-text"><span id="sort-label">Featured</span><svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="sort" aria-label="Sort">
-    <option value="default">Featured</option>
-    <option value="price-asc">Price: Low to High</option>
-    <option value="price-desc">Price: High to Low</option>
-    <option value="alpha">A-Z</option>
-    <option value="upon-request">Special Request</option>
-  </select></label>
+    <div class="sort-wrap" id="sort-wrap">
+      <button type="button" class="sort-text" id="sort-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="sort-menu"><span id="sort-label">Featured</span><svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="sort-menu" id="sort-menu" role="menu" aria-label="Sort options">
+        <button type="button" class="sort-opt active" role="menuitemradio" aria-checked="true" data-sort="default"><span>Featured</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button type="button" class="sort-opt" role="menuitemradio" aria-checked="false" data-sort="price-asc"><span>Price: Low to High</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button type="button" class="sort-opt" role="menuitemradio" aria-checked="false" data-sort="price-desc"><span>Price: High to Low</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button type="button" class="sort-opt" role="menuitemradio" aria-checked="false" data-sort="alpha"><span>A-Z</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <div class="sort-sep" aria-hidden="true"></div>
+        <button type="button" class="sort-opt sort-special" role="menuitemradio" aria-checked="false" data-sort="upon-request"><span>Special Request</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      </div>
+      <select id="sort" aria-hidden="true" tabindex="-1">
+        <option value="default">Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="alpha">A-Z</option>
+        <option value="upon-request">Special Request</option>
+      </select>
+    </div>
   </div>
 </div>
 <div class="filter-chips" id="filter-chips" hidden></div>
@@ -6067,6 +6109,58 @@ requestAnimationFrame(function () {
     .then(function (r) { return r.json(); })
     .then(function (d) { if (d && d.promo) applyPromoMeta(d.promo); })
     .catch(function () {});
+})();
+</script>
+<script>
+(function () {
+  var wrap = document.getElementById("sort-wrap");
+  var btn = document.getElementById("sort-btn");
+  var menu = document.getElementById("sort-menu");
+  var sel = document.getElementById("sort");
+  var lbl = document.getElementById("sort-label");
+  if (!wrap || !btn || !menu || !sel) return;
+  function syncMenu() {
+    var val = sel.value || "default";
+    menu.querySelectorAll(".sort-opt").forEach(function (o) {
+      var on = o.dataset.sort === val;
+      o.classList.toggle("active", on);
+      o.setAttribute("aria-checked", on ? "true" : "false");
+      if (on && lbl) {
+        var sp = o.querySelector("span");
+        if (sp) lbl.textContent = sp.textContent;
+      }
+    });
+  }
+  function closeMenu() {
+    menu.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+  }
+  function openMenu() {
+    syncMenu();
+    menu.classList.add("open");
+    btn.setAttribute("aria-expanded", "true");
+  }
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (menu.classList.contains("open")) closeMenu();
+    else openMenu();
+  });
+  menu.addEventListener("click", function (e) {
+    var opt = e.target.closest && e.target.closest(".sort-opt");
+    if (!opt) return;
+    sel.value = opt.dataset.sort;
+    syncMenu();
+    closeMenu();
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  sel.addEventListener("change", syncMenu);
+  document.addEventListener("click", function (e) {
+    if (!wrap.contains(e.target)) closeMenu();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && menu.classList.contains("open")) closeMenu();
+  });
+  syncMenu();
 })();
 </script>
 </body>
