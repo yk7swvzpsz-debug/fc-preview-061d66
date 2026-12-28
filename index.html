@@ -1192,6 +1192,11 @@ body.dark .req10-check { background: #f5f5f7; color: #111; box-shadow: 0 0 0 6px
 }
 
 
+@media (max-width: 768px) {
+  /* Keep every mobile sort label clear of the centered grid-view pill. */
+  #controls .sort-text { padding-left: 0; padding-right: 0; gap: 2px; letter-spacing: -0.15px; }
+  #controls .mob-view-toggle button { padding-left: 4px; padding-right: 4px; }
+}
 .bag-btn svg { width: 20px; height: 20px; }
 .bag-btn:active { transform: scale(0.95); }
 .bag-btn:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.4); outline-offset: 2px; }
@@ -4139,7 +4144,12 @@ function fltUpdateUtil() {
   if (badge) { badge.hidden = k === 0; badge.textContent = String(k); }
   const sel = document.getElementById("sort");
   const lab = document.getElementById("sort-label");
-  if (sel && lab) lab.textContent = sel.value === "default" ? "Featured" : sel.options[sel.selectedIndex].textContent.replace(/^Price: /, "Price ");
+  if (sel && lab) {
+    const mobileSort = window.matchMedia("(max-width: 768px)").matches;
+    if (mobileSort && sel.value === "price-asc") lab.textContent = "Low to High";
+    else if (mobileSort && sel.value === "price-desc") lab.textContent = "High to Low";
+    else lab.textContent = sel.value === "default" ? "Featured" : sel.options[sel.selectedIndex].textContent.replace(/^Price: /, "Price ");
+  }
   const sb = document.getElementById("util-search-btn");
   const inp = document.getElementById("search");
   if (sb && inp) sb.classList.toggle("has-query", inp.value.trim().length > 0);
@@ -4293,6 +4303,7 @@ function closeUtilSearch(clear) {
     const d = sel.querySelector('option[value="default"]');
     if (d) d.textContent = "Featured";
     sel.addEventListener("change", function () { setTimeout(fltUpdateUtil, 0); });
+    window.addEventListener("resize", function () { fltUpdateUtil(); });
   }
 })();
 
