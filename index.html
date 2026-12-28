@@ -1939,9 +1939,58 @@ function cardImageUrl(url) {
   return raw;
 }
 
+const gridWarm = new Map();
+let gridShownKey = null;
+function gridWarmKey() {
+  const grid = document.getElementById("grid");
+  const search = (document.getElementById("search")?.value || "");
+  const sort = (document.getElementById("sort")?.value || "");
+  const travelSig = (typeof travelItems !== "undefined" && travelItems) ? travelItems.map(function (it) { return [it.brand, it.name, it.img, it.travelPrice, it.qty].join("~"); }).join("|") : "";
+  const invSig = (typeof inventory !== "undefined" && inventory) ? inventory.length + ":" + inventory.map(function (it) { return (it.qty === 0 ? "0" : "1") + (it.sale || "") + (it.img || ""); }).join("|").length : 0;
+  return JSON.stringify({
+    section: typeof currentSection !== "undefined" ? currentSection : "",
+    filter: typeof currentFilter !== "undefined" ? currentFilter : "",
+    search: search,
+    sort: sort,
+    genders: typeof fltGenders !== "undefined" ? fltGenders : [],
+    brands: typeof fltBrands !== "undefined" ? fltBrands : [],
+    conc: typeof fltConc !== "undefined" ? fltConc : [],
+    price: typeof fltPrice !== "undefined" ? fltPrice : null,
+    brandFilter: typeof brandFilter !== "undefined" ? brandFilter : "",
+    view: grid ? grid.className : "",
+    travelSig: travelSig,
+    invSig: invSig,
+    loaded: typeof inventoryLoaded !== "undefined" ? inventoryLoaded : false
+  });
+}
+function gridWarmSave(grid) {
+  if (!gridShownKey || !grid || !grid.childNodes.length) return;
+  const frag = document.createDocumentFragment();
+  while (grid.firstChild) frag.appendChild(grid.firstChild);
+  gridWarm.set(gridShownKey, frag);
+  if (gridWarm.size > 8) {
+    const first = gridWarm.keys().next().value;
+    gridWarm.delete(first);
+  }
+}
 function render() {
   const grid = document.getElementById("grid");
+  const nextKey = gridWarmKey();
+  if (gridShownKey && gridShownKey !== nextKey) gridWarmSave(grid);
+  if (gridWarm.has(nextKey)) {
+    const frag = gridWarm.get(nextKey);
+    gridWarm.delete(nextKey);
+    grid.innerHTML = "";
+    grid.appendChild(frag);
+    gridShownKey = nextKey;
+    if (typeof fltAfterRender === "function") fltAfterRender();
+    if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
+    if (typeof watchDuoStages === "function") watchDuoStages();
+    layoutDuoCards();
+    return;
+  }
   grid.innerHTML = "";
+  gridShownKey = nextKey;
   let filtered = getFiltered();
   renderedList = [];
   // Move sold items to the bottom
@@ -2012,10 +2061,31 @@ const DUO_MAX_PAIR = 0.92;        // the visible pair never takes more than this
 const DUO_ALPHA_MIN = 64;         // alpha above this counts as visible glass (ignores soft floor shadows, like the PDM reference)
 const duoBoundsCache = {};
 const DUO_SCAN_MAX = 150;          // coarse pass on a small copy (~100x fewer pixels), then exact edge refinement at full resolution
+// Baked visible-glass bounds for the current 10ml Travel bottles (same alpha threshold as the runtime scan).
+// Keyed by image filename so the first 10ml paint can place the atomizer with no canvas readback.
+const DUO_BAKED_BOUNDS = {
+  "creed-wild-vetiver.png": { w: 1500, h: 1500, top: 40, bottom: 1459, left: 359, right: 1137 },
+  "casamorati-mefisto.png": { w: 1500, h: 1500, top: 39, bottom: 1460, left: 302, right: 1198 },
+  "bvlgari-le-gemme-tygar-extrait.png": { w: 1500, h: 1500, top: 40, bottom: 1458, left: 488, right: 1008 },
+  "valentino-uomo-born-in-roma-green-stravaganza.png": { w: 1500, h: 1500, top: 40, bottom: 1460, left: 324, right: 1175 },
+  "bvlgari-le-gemme-empyr.png": { w: 1500, h: 1500, top: 40, bottom: 1457, left: 492, right: 1007 },
+  "percival-perfume-125-pack1-1x1_centered_1.png": { w: 808, h: 808, top: 25, bottom: 766, left: 200, right: 584 },
+  "althair-perfume-125-pack1-1x1_centered_1_04b177cf-0bde-4900-8332-7f56ec21ad6f.png": { w: 812, h: 812, top: 26, bottom: 761, left: 202, right: 579 }
+};
+function duoBakedBounds(img) {
+  const src = (img && (img.currentSrc || img.src || img.getAttribute("src"))) || "";
+  const file = decodeURIComponent(String(src).split("?")[0].split("/").pop() || "").toLowerCase();
+  const baked = DUO_BAKED_BOUNDS[file];
+  if (!baked) return null;
+  if (img.naturalWidth && (img.naturalWidth !== baked.w || img.naturalHeight !== baked.h)) return null;
+  return baked;
+}
 function duoAlphaBounds(img) {
   if (!img || !img.naturalWidth || !img.naturalHeight) return null;
   const key = img.currentSrc || img.src;
   if (duoBoundsCache[key]) return duoBoundsCache[key];
+  const baked = duoBakedBounds(img);
+  if (baked) { duoBoundsCache[key] = baked; return baked; }
   // The Segbeauty atomizer never changes: use its known geometry instead of scanning pixels.
   if (/atomizer-10ml\.png(?:[?#]|$)/i.test(key) || /atomizer-10ml\.png(?:[?#]|$)/i.test(img.getAttribute("src") || "")) {
     duoBoundsCache[key] = DUO_ATOM_FALLBACK;
@@ -2123,9 +2193,13 @@ function duoCompute(stageW, bottleBox, imgW, imgH, bb, atomBox, ab, gapRatio) {
 function duoBottleBox(bottle, stage) {
   // element box relative to the stage, without the pair transform
   const prev = bottle.style.transform;
+  const prevTransition = bottle.style.transition;
+  // A transform transition would leave the previous shift in the measured box and snap the pair later.
+  bottle.style.transition = "none";
   bottle.style.transform = "";
   const sr = stage.getBoundingClientRect(), br = bottle.getBoundingClientRect();
   bottle.style.transform = prev;
+  bottle.style.transition = prevTransition;
   const cs = getComputedStyle(bottle);
   const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
   const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
@@ -3240,7 +3314,13 @@ function preloadTravelImages() {
     const urls = ["images/atomizer-10ml.png"];
     travelItems.forEach(function (it) { if (it && it.img) urls.push(corsImageUrl(it.img)); });
     urls.forEach(function (u) {
-      try { const im = new Image(); im.decoding = "async"; im.crossOrigin = "anonymous"; im.src = u; } catch (e) {}
+      try {
+        const im = new Image();
+        im.decoding = "async";
+        im.crossOrigin = "anonymous";
+        im.src = u;
+        if (im.decode) im.decode().catch(function () {});
+      } catch (e) {}
     });
   };
   if (window.requestIdleCallback) requestIdleCallback(function () { setTimeout(run, 300); }, { timeout: 1500 });
@@ -4224,7 +4304,7 @@ function closeAddToHome() {
       bar.classList.toggle("show", n > 0);
       bar.setAttribute("aria-hidden", n > 0 ? "false" : "true");
       document.body.classList.toggle("has-cart", n > 0);
-      if (typeof layoutDuoCards === "function") {
+      if (typeof layoutDuoCards === "function" && document.body.classList.contains("section-travel")) {
         layoutDuoCards();
         requestAnimationFrame(function () { layoutDuoCards(); });
         setTimeout(layoutDuoCards, 340);
