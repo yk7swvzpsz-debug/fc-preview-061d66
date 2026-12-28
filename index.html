@@ -1248,6 +1248,9 @@ body:has(#pv-banner).has-cart .to-top { bottom: 138px; }
   .cart-rail.show { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.22, .8, .3, 1), visibility 0s; }
   body.dark .cart-rail { background: rgba(28, 28, 30, 0.92); border-left-color: rgba(255, 255, 255, 0.1); color: #f5f5f7; box-shadow: -8px 0 28px rgba(0, 0, 0, 0.4); }
   body.has-cart { padding-right: 176px; transition: padding-right .3s cubic-bezier(.22, .8, .3, 1); }
+  /* Keep 4 columns beside the rail, but give the cards a little more width via tighter outer padding and gaps. */
+  body.has-cart .grid { padding-left: 16px; padding-right: 16px; column-gap: 12px; }
+  body.has-cart .grid.view-2, body.has-cart .grid.view-3 { column-gap: 12px; }
   body.has-cart .to-top { right: calc(176px + 28px + env(safe-area-inset-right, 0px)); }
   .rail-head { flex: none; padding: 22px 14px 14px; text-align: center; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
   body.dark .rail-head { border-bottom-color: rgba(255, 255, 255, 0.1); }
@@ -1262,10 +1265,10 @@ body:has(#pv-banner).has-cart .to-top { bottom: 138px; }
   .rail-item { padding: 14px 0 12px; border-bottom: 1px solid rgba(0, 0, 0, 0.06); text-align: center; }
   .rail-item:last-child { border-bottom: 0; }
   body.dark .rail-item { border-bottom-color: rgba(255, 255, 255, 0.08); }
-  .rail-thumb { position: relative; width: 118px; height: 104px; margin: 0 auto 8px; }
-  .rail-thumb img { position: absolute; bottom: 0; object-fit: contain; }
-  .rail-thumb .rail-bottle { left: 4px; height: 100%; width: 70px; }
-  .rail-thumb .rail-atom { right: 8px; height: 62%; width: 26px; }
+  .rail-thumb { position: relative; width: 118px; height: 104px; margin: 0 auto 8px; overflow: hidden; }
+  .rail-thumb img { position: absolute; object-fit: contain; }
+  .rail-thumb .rail-bottle { left: 0; top: 0; width: 100%; height: 100%; }
+  .rail-thumb .rail-atom { left: 0; top: 0; width: auto; height: auto; }
   .rail-name { font-size: 12.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
   .rail-price { margin-top: 2px; font-size: 12.5px; color: #3a3a3c; font-variant-numeric: tabular-nums; }
   body.dark .rail-price { color: #d1d1d6; }
@@ -2167,6 +2170,27 @@ function layoutDuoCards() {
 }
 window.addEventListener("resize", function () { layoutDuoCards(); });
 window.addEventListener("load", function () { layoutDuoCards(); });
+// The side rail changes card width without a window resize. Re-run the pair alignment
+// whenever a duo stage changes size, including during the padding transition.
+if (window.ResizeObserver) {
+  const duoStageObserver = new ResizeObserver(function (entries) {
+    for (const entry of entries) {
+      const duo = entry.target.closest && entry.target.closest(".duo");
+      if (duo) layoutDuoCard(duo);
+    }
+  });
+  const watchDuoStages = function () {
+    document.querySelectorAll("#grid .duo-stage").forEach(function (stage) {
+      if (stage._duoObserved) return;
+      stage._duoObserved = true;
+      duoStageObserver.observe(stage);
+    });
+  };
+  window.watchDuoStages = watchDuoStages;
+  const gridEl = document.getElementById("grid");
+  if (gridEl) new MutationObserver(watchDuoStages).observe(gridEl, { childList: true, subtree: true });
+  watchDuoStages();
+}
 
 let currentIndex = -1;
 let renderedList = [];
@@ -4200,6 +4224,12 @@ function closeAddToHome() {
       bar.classList.toggle("show", n > 0);
       bar.setAttribute("aria-hidden", n > 0 ? "false" : "true");
       document.body.classList.toggle("has-cart", n > 0);
+      if (typeof layoutDuoCards === "function") {
+        layoutDuoCards();
+        requestAnimationFrame(function () { layoutDuoCards(); });
+        setTimeout(layoutDuoCards, 340);
+      }
+      if (typeof watchDuoStages === "function") watchDuoStages();
       document.getElementById("cbCnt").textContent = String(n);
       document.getElementById("cbTot").textContent = money(subtotalCents());
       var cb = document.getElementById("cbView");
@@ -4256,6 +4286,44 @@ function closeAddToHome() {
   // Desktop mini-cart side rail (>= 1024px)
   var railList = document.getElementById("rail-list");
   var TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>';
+  function layoutRailThumb(th) {
+    var bottle = th.querySelector(".rail-bottle");
+    var atom = th.querySelector(".rail-atom");
+    if (!atom) return;
+    if (!bottle) return;
+    if (!bottle.complete || !bottle.naturalWidth || !atom.complete || !atom.naturalWidth) {
+      if (!bottle._railWait) { bottle._railWait = true; bottle.addEventListener("load", function () { layoutRailThumb(th); }); }
+      if (!atom._railWait) { atom._railWait = true; atom.addEventListener("load", function () { layoutRailThumb(th); }); }
+      return;
+    }
+    if (typeof duoCompute !== "function") return;
+    var stageW = th.clientWidth, stageH = th.clientHeight;
+    if (!stageW || !stageH) {
+      if (!th._railSizeWait) {
+        th._railSizeWait = true;
+        requestAnimationFrame(function () { th._railSizeWait = false; layoutRailThumb(th); });
+      }
+      return;
+    }
+    var box = { x: 0, y: 0, w: stageW, h: stageH };
+    var bb = (typeof duoAlphaBounds === "function" && duoAlphaBounds(bottle)) || (typeof duoFallbackBottle === "function" ? duoFallbackBottle(bottle) : null);
+    var ab = (typeof duoAlphaBounds === "function" && duoAlphaBounds(atom)) || DUO_ATOM_FALLBACK;
+    if (!bb) return;
+    var bodyRatio = (bb.right - bb.left) / Math.max(1, bb.bottom - bb.top);
+    var gapRatio = (bodyRatio >= 0.53 && bodyRatio <= 0.62) ? DUO_WIDE_GRID_GAP : DUO_GAP_RATIO;
+    var g = duoCompute(stageW, box, bottle.naturalWidth, bottle.naturalHeight, bb, null, ab, gapRatio);
+    if (g.k < 1) {
+      bottle.style.transformOrigin = g.bottleCx.toFixed(1) + "px " + g.bottleBottom.toFixed(1) + "px";
+      bottle.style.transform = "translateX(" + g.shift.toFixed(1) + "px) scale(" + g.k.toFixed(4) + ")";
+    } else {
+      bottle.style.transformOrigin = "";
+      bottle.style.transform = "translateX(" + g.shift.toFixed(1) + "px)";
+    }
+    atom.style.width = g.atomW.toFixed(1) + "px";
+    atom.style.height = g.atomH.toFixed(1) + "px";
+    atom.style.left = g.atomLeft.toFixed(1) + "px";
+    atom.style.top = g.atomTop.toFixed(1) + "px";
+  }
   function renderRail() {
     var rail = document.getElementById("cart-rail");
     if (!rail || !railList) return;
@@ -4268,7 +4336,8 @@ function closeAddToHome() {
       var it = document.createElement("div"); it.className = "rail-item";
       var th = document.createElement("div"); th.className = "rail-thumb";
       if (x.img) {
-        var b = document.createElement("img"); b.className = "rail-bottle"; b.alt = ""; b.decoding = "async"; b.src = thumbSrc(x.img);
+        var b = document.createElement("img"); b.className = "rail-bottle"; b.alt = ""; b.decoding = "async"; b.crossOrigin = "anonymous";
+        b.src = (typeof corsImageUrl === "function") ? corsImageUrl(x.img) : thumbSrc(x.img);
         th.appendChild(b);
       }
       var a = document.createElement("img"); a.className = "rail-atom"; a.alt = ""; a.decoding = "async"; a.src = "images/atomizer-10ml.png";
@@ -4287,6 +4356,7 @@ function closeAddToHome() {
       st.appendChild(left); st.appendChild(q); st.appendChild(plus);
       it.appendChild(th); it.appendChild(nm); it.appendChild(pr); it.appendChild(st);
       railList.appendChild(it);
+      layoutRailThumb(th);
     });
   }
 
