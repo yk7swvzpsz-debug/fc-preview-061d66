@@ -121,6 +121,12 @@ html.dark .fstat.shipped, html.dark .fstat.packed { background: rgba(255,255,255
 .saved { font-size: 12.5px; color: var(--muted); margin-top: 6px; min-height: 16px; }
 .saved.err { color: var(--danger); }
 @media (max-width: 420px) { .fulfil { grid-template-columns: 1fr 1fr; } .fulfil .save-wrap { grid-column: 1 / -1; } .fulfil .save-wrap .btn { width: 100%; justify-content: center; } }
+/* Mobile: center the status filter pills on their own row, with Refresh centered beneath, on both tabs. */
+@media (max-width: 768px) {
+  .bar, #pane-orders .bar { flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .bar .pills, #pane-orders .bar .pills { margin: 0 auto; }
+  .bar > .btn, #pane-orders .bar > .btn { margin-left: 0; }
+}
 </style>
 </head>
 <body>
