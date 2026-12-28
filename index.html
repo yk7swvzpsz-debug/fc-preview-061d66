@@ -1109,7 +1109,9 @@ body.dark .bag-badge { background: #f5f5f7; color: #111; box-shadow: 0 0 0 2px #
 .bag-add { appearance: none; -webkit-appearance: none; display: block; width: 100%; margin-top: 10px; padding: 8px 10px; border-radius: 999px; cursor: pointer;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em;
   background: transparent; color: #111; border: 1px solid rgba(0, 0, 0, 0.22); transition: background-color .15s ease, color .15s ease, transform .12s ease; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
-.bag-add:active { transform: scale(0.97); }
+.bag-add:hover, .bag-add:active, .bag-add-popup:hover, .bag-add-popup:active { transform: none; }
+.bag-add-popup:hover, .bag-add-popup:active { padding: 11px 16px; border-width: 1px; font-size: 14.5px; line-height: normal; }
+@media (max-width: 700px) { .bag-add-popup:hover, .bag-add-popup:active { padding: 10px 14px; font-size: 14px; } }
 .bag-add.added { background: #111; color: #fff; border-color: #111; }
 body.dark .bag-add { color: #f5f5f7; border-color: rgba(255, 255, 255, 0.28); }
 body.dark .bag-add.added { background: #f5f5f7; color: #111; border-color: #f5f5f7; }
