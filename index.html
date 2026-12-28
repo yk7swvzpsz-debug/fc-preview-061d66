@@ -4557,7 +4557,15 @@ function closeAddToHome() {
     document.getElementById("bag-shipping").textContent = money(SHIP_CENTS);
     document.getElementById("bag-total").textContent = money(sub + SHIP_CENTS);
   }
-  function changed() { saveBag(); syncBtn(); renderDrawer(); renderRail(); refreshPopupButtons(); }
+  var lastBagCount = count();
+  function changed() {
+    var prevCount = lastBagCount;
+    saveBag(); syncBtn(); renderDrawer(); renderRail(); refreshPopupButtons();
+    lastBagCount = count();
+    // If the open bag just became empty (Remove, trash, or a quantity drop to 0), close it the same way × does.
+    // Opening an already-empty bag does not go through here, so the empty state can still be viewed.
+    if (prevCount > 0 && lastBagCount === 0 && drawer.classList.contains("open")) closeBag();
+  }
 
   // Desktop mini-cart side rail (>= 1024px)
   var railList = document.getElementById("rail-list");
