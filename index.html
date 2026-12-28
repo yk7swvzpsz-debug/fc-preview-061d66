@@ -797,7 +797,8 @@ body.dark .mode-pill:hover { color: #fff; }
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); animation: none; }
 @media (max-width: 768px) { .mode-pill[data-mode="travel"] .new-pill { top: -7px; right: -5px; font-size: 7.5px; padding: 3px 5px 2.5px; letter-spacing: 0.08em; } }
 @media (max-width: 360px) { .mode-pill[data-mode="travel"] .new-pill { right: -4px; } }
-@media (max-width: 768px) { .mode-switch-row { padding: 0 12px 14px; } .mode-switch { width: auto; max-width: 276px; margin-left: auto; margin-right: auto; } .mode-pill { flex: 1 1 0; min-width: 124px; padding: 7px 14px; font-size: 13px; } }
+@media (max-width: 768px) { .mode-switch-row { padding: 0 12px 14px; } .mode-switch { width: 100%; max-width: 392px; margin-left: auto; margin-right: auto; } .mode-pill { flex: 1 1 0; min-width: 0; padding: 7.5px 8px; font-size: 12px; gap: 4px; } }
+@media (max-width: 360px) { .mode-pill { font-size: 11px; padding: 7px 6px; } }
 @media (max-width: 700px) { header { padding-bottom: 16px; } }
 
 .editorial-nav { margin-top: 0; }
@@ -1880,6 +1881,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Catalog mode">
     <button type="button" class="mode-pill active" data-mode="travel" role="tab" aria-selected="true">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
     <button type="button" class="mode-pill" data-mode="full" role="tab" aria-selected="false">Full Bottles</button>
+    <button type="button" class="mode-pill" data-mode="special" role="tab" aria-selected="false">Special Request</button>
   </div>
 </div>
 <nav class="editorial-nav" aria-label="Catalog filters">
@@ -1895,7 +1897,6 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
         <div class="brand-mega-cols" id="brand-mega-cols"></div>
       </div>
     </div>
-    <button type="button" class="ed-link ed-special" data-section="special">Special Request</button>
     <button type="button" class="ed-link ed-sold" data-section="sold">Sold</button>
   </div>
 </nav>
@@ -3898,7 +3899,7 @@ function syncSectionUI() {
   document.body.classList.toggle("section-sold", currentSection === "sold");
   document.body.classList.toggle("section-special", currentSection === "special");
   document.body.classList.toggle("section-full", currentSection === "full" || currentSection === "special");
-  const mode = currentSection === "travel" ? "travel" : "full";
+  const mode = currentSection === "travel" ? "travel" : (currentSection === "special" ? "special" : "full");
   document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
     const on = b.dataset.mode === mode;
     b.classList.toggle("active", on);
@@ -4210,7 +4211,7 @@ document.querySelectorAll(".tab").forEach(tab => {
 
 // ===== Preview v5: mode switcher + dynamic gender/brand nav =====
 (function () {
-  const modeOf = function () { return currentSection === "travel" ? "travel" : "full"; };
+  const modeOf = function () { return currentSection === "travel" ? "travel" : (currentSection === "special" ? "special" : "full"); };
   function setGender(g) {
     if (currentSection === "sold" || currentSection === "special") currentSection = "full";
     fltGenders = (g === "men" || g === "women" || g === "unisex") ? [g] : [];
@@ -4229,7 +4230,7 @@ document.querySelectorAll(".tab").forEach(tab => {
   });
   document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
     b.addEventListener("click", function () {
-      if (modeOf() === b.dataset.mode && currentSection !== "sold" && currentSection !== "special") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      if (modeOf() === b.dataset.mode && currentSection !== "sold") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       setSection(b.dataset.mode);
     });
   });
