@@ -16,7 +16,7 @@
   .spin { display: inline-block; animation: spin 1.2s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { background: #fff; transition: background-color 0.3s ease-out; }
+  html { background: #fff; transition: background-color 0.3s ease-out; scrollbar-gutter: stable; overflow-y: scroll; }
   html:has(body.dark) { background: #111; }
   body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; background: #fff; color: #111; transition: background 0.3s ease-out, color 0.3s; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .search-field.is-stuck { top: calc(8px + env(safe-area-inset-top)) !important; }
@@ -2870,12 +2870,35 @@ const pcCarousel = (function () {
 
   // Long notes: a clearly vertical drag on the centered card's text scrolls the notes.
   // Anything sideways is left to the carousel's native horizontal scrolling.
+  // .pc-info is overflow:clip, so scrolling is a translateY on its children.
+  // Measure the real content bottom (scrollHeight shrinks once children are translated,
+  // and can under-count padding), so the notes can reach the very bottom.
+  function notesScrollMax(info) {
+    const shifted = info._ntop || 0;
+    const ir = info.getBoundingClientRect();
+    let bottom = ir.top;
+    for (const ch of info.children) {
+      if (ch.hidden) continue;
+      const r = ch.getBoundingClientRect();
+      if (r.height === 0 && r.width === 0) continue;
+      bottom = Math.max(bottom, r.bottom + shifted);
+    }
+    const pad = parseFloat(getComputedStyle(info).paddingBottom) || 0;
+    return Math.max(0, Math.ceil(bottom + pad - ir.bottom - 0.5));
+  }
+  function setNotesScroll(info, top) {
+    const max = notesScrollMax(info);
+    top = Math.max(0, Math.min(max, top));
+    info._ntop = top;
+    for (const ch of info.children) ch.style.transform = top ? "translateY(" + (-top).toFixed(1) + "px)" : "";
+    return top;
+  }
   let nInfo = null, nX = 0, nY = 0, nTop = 0, nDir = null;
   scroller.addEventListener("touchstart", function (e) {
     nInfo = null; nDir = null;
     if (e.touches.length !== 1) return;
     const info = e.target.closest && e.target.closest(".pc-card.is-center .pc-info");
-    if (!info || info.scrollHeight <= info.clientHeight + 1) return;
+    if (!info || notesScrollMax(info) <= 1) return;
     nInfo = info; nX = e.touches[0].clientX; nY = e.touches[0].clientY; nTop = info._ntop || 0;
   }, { passive: true });
   scroller.addEventListener("touchmove", function (e) {
@@ -2883,13 +2906,29 @@ const pcCarousel = (function () {
     const dx = e.touches[0].clientX - nX, dy = e.touches[0].clientY - nY;
     if (!nDir && Math.max(Math.abs(dx), Math.abs(dy)) > 8) nDir = Math.abs(dy) > Math.abs(dx) * 1.5 ? "v" : "h";
     if (nDir !== "v") return;
-    const max = Math.max(0, nInfo.scrollHeight - nInfo.clientHeight);
-    const top = Math.max(0, Math.min(max, nTop - dy));
-    nInfo._ntop = top;
-    for (const ch of nInfo.children) ch.style.transform = top ? "translateY(" + (-top).toFixed(1) + "px)" : "";
+    setNotesScroll(nInfo, nTop - dy);
     if (e.cancelable) e.preventDefault();
   }, { passive: false });
   scroller.addEventListener("touchend", function () { nInfo = null; nDir = null; }, { passive: true });
+  // Desktop wheel / trackpad: scroll the centered card's notes. There was no wheel handler,
+  // so overflow:clip left the rest of the notes unreachable with a mouse.
+  lb.addEventListener("wheel", function (e) {
+    if (lb.hidden) return;
+    const zoom = document.getElementById("lightbox");
+    if (zoom && zoom.style.display === "flex") return;
+    const card = lb.querySelector(".pc-card.is-center");
+    const info = card && card.querySelector(".pc-info");
+    if (!info) return;
+    if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    const max = notesScrollMax(info);
+    if (max <= 1) return;
+    let dy = e.deltaY;
+    if (e.deltaMode === 1) dy *= 16;
+    else if (e.deltaMode === 2) dy *= info.clientHeight;
+    const before = info._ntop || 0;
+    const next = setNotesScroll(info, before + dy);
+    if (next !== before || (dy > 0 && before < max) || (dy < 0 && before > 0)) e.preventDefault();
+  }, { passive: false });
 
   prevBtn.addEventListener("click", function () { go(index - 1); });
   nextBtn.addEventListener("click", function () { go(index + 1); });
