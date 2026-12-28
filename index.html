@@ -954,11 +954,11 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
 
 /* Full Bottles / 10ml Travel switcher: the glossy active pill becomes one highlight that slides between the two */
 /* Equal-width columns so each half is exactly one button, even though "10ml Travel NEW" is wider than "Full Bottles". */
-.mode-switch { position: relative; display: inline-grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-@media (min-width: 769px) { .mode-switch .mode-pill { min-width: 168px; } }
+.mode-switch { position: relative; display: inline-grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 769px) { .mode-switch .mode-pill { min-width: 152px; } }
 .mode-switch::before, .mode-switch::after {
   content: ""; position: absolute; z-index: 0; pointer-events: none; box-sizing: border-box;
-  top: 5px; bottom: 5px; left: 5px; width: calc((100% - 14px) / 2); border-radius: 13px;
+  top: 4px; bottom: 4px; left: 4px; width: calc((100% - 14px) / 3); border-radius: 13px;
   transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
 }
 .mode-switch::before {
@@ -972,7 +972,9 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
   border-radius: 12px;
 }
 .mode-switch:has(.mode-pill[data-mode="full"].active)::before,
-.mode-switch:has(.mode-pill[data-mode="full"].active)::after { transform: translateX(calc(100% + 4px)); }
+.mode-switch:has(.mode-pill[data-mode="full"].active)::after { transform: translateX(calc(100% + 3px)); }
+.mode-switch:has(.mode-pill[data-mode="special"].active)::before,
+.mode-switch:has(.mode-pill[data-mode="special"].active)::after { transform: translateX(calc(200% + 6px)); }
 
 .mode-pill { z-index: 1; transition: color 200ms var(--ease-out), transform 150ms var(--ease-out); }
 .mode-pill.active, body.dark .mode-pill.active { background: transparent; border-color: transparent; box-shadow: none; }
@@ -1488,19 +1490,36 @@ body:has(#pv-banner).has-cart .to-top { bottom: 138px; }
 
 /* Paint the saved Full Bottles / 10ml Travel pill before body scripts run. */
 html[data-tab="full"] .mode-switch::before,
-html[data-tab="full"] .mode-switch::after { transform: translateX(calc(100% + 4px)); }
-html[data-tab="full"] .mode-pill[data-mode="travel"] { color: #3a3a3c !important; }
+html[data-tab="full"] .mode-switch::after { transform: translateX(calc(100% + 3px)); }
+html[data-tab="special"] .mode-switch::before,
+html[data-tab="special"] .mode-switch::after { transform: translateX(calc(200% + 6px)); }
+html[data-tab="full"] .mode-pill[data-mode="travel"],
+html[data-tab="full"] .mode-pill[data-mode="special"] { color: #3a3a3c !important; }
 html[data-tab="full"] .mode-pill[data-mode="full"] { color: #fff !important; }
 html[data-tab="full"] body.dark .mode-pill[data-mode="travel"],
-body.dark html[data-tab="full"] .mode-pill[data-mode="travel"] { color: #c7c7cc !important; }
+html[data-tab="full"] body.dark .mode-pill[data-mode="special"],
+body.dark html[data-tab="full"] .mode-pill[data-mode="travel"],
+body.dark html[data-tab="full"] .mode-pill[data-mode="special"] { color: #c7c7cc !important; }
 html[data-tab="full"] body.dark .mode-pill[data-mode="full"],
 body.dark html[data-tab="full"] .mode-pill[data-mode="full"] { color: #111 !important; }
-html[data-tab="travel"] .mode-pill[data-mode="full"] { color: #3a3a3c !important; }
+html[data-tab="travel"] .mode-pill[data-mode="full"],
+html[data-tab="travel"] .mode-pill[data-mode="special"] { color: #3a3a3c !important; }
 html[data-tab="travel"] .mode-pill[data-mode="travel"] { color: #fff !important; }
 html[data-tab="travel"] body.dark .mode-pill[data-mode="full"],
-body.dark html[data-tab="travel"] .mode-pill[data-mode="full"] { color: #c7c7cc !important; }
+html[data-tab="travel"] body.dark .mode-pill[data-mode="special"],
+body.dark html[data-tab="travel"] .mode-pill[data-mode="full"],
+body.dark html[data-tab="travel"] .mode-pill[data-mode="special"] { color: #c7c7cc !important; }
 html[data-tab="travel"] body.dark .mode-pill[data-mode="travel"],
 body.dark html[data-tab="travel"] .mode-pill[data-mode="travel"] { color: #111 !important; }
+html[data-tab="special"] .mode-pill[data-mode="travel"],
+html[data-tab="special"] .mode-pill[data-mode="full"] { color: #3a3a3c !important; }
+html[data-tab="special"] .mode-pill[data-mode="special"] { color: #fff !important; }
+html[data-tab="special"] body.dark .mode-pill[data-mode="travel"],
+html[data-tab="special"] body.dark .mode-pill[data-mode="full"],
+body.dark html[data-tab="special"] .mode-pill[data-mode="travel"],
+body.dark html[data-tab="special"] .mode-pill[data-mode="full"] { color: #c7c7cc !important; }
+html[data-tab="special"] body.dark .mode-pill[data-mode="special"],
+body.dark html[data-tab="special"] .mode-pill[data-mode="special"] { color: #111 !important; }
 html.tab-boot .mode-switch::before,
 html.tab-boot .mode-switch::after,
 html.tab-boot .mode-pill { transition: none !important; }
@@ -3895,7 +3914,7 @@ function genderLabel(g) {
 function syncSectionUI() {
   if (typeof window.fcBagSync === "function") setTimeout(window.fcBagSync, 0);
   document.body.classList.toggle("section-travel", currentSection === "travel");
-  document.documentElement.dataset.tab = currentSection === "travel" ? "travel" : "full";
+  document.documentElement.dataset.tab = currentSection === "travel" ? "travel" : (currentSection === "special" ? "special" : "full");
   document.body.classList.toggle("section-sold", currentSection === "sold");
   document.body.classList.toggle("section-special", currentSection === "special");
   document.body.classList.toggle("section-full", currentSection === "full" || currentSection === "special");
