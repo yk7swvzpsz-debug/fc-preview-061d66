@@ -1599,14 +1599,13 @@ body.dark .search-cancel:focus-visible { outline-color: rgba(255, 255, 255, 0.6)
 #controls.search-open .search-cancel { display: inline-flex; opacity: 1; }
 #controls #search-clear { display: none !important; }
 #controls.search-open #search,
-#controls.search-open .search-field.has-text #search { padding-right: 16px; }
+#controls.search-open .search-field.has-text #search { padding-right: 48px; }
 @media (min-width: 769px) {
-  /* Wide tinted pill from just right of Filter to just left of the close button. */
-  #controls .search-slot, #controls.search-open .search-slot { left: var(--search-pill-left, 146px); right: 90px; width: auto; }
+  /* Centered tinted pill; Filter and Sort fade out while search is open. */
+  #controls .search-slot, #controls.search-open .search-slot { left: 14px; right: 14px; width: calc(100% - 28px); max-width: 520px; margin: 0 auto; }
 }
 @media (max-width: 768px) {
-  #controls .search-slot, #controls.search-open .search-slot { left: 14px; right: 64px; width: auto; }
-  .search-cancel { right: 14px; }
+  #controls .search-slot, #controls.search-open .search-slot { left: 14px; right: 14px; width: auto; max-width: none; margin: 0; }
   #controls.search-open .util-left .search-cancel { visibility: visible; }
 }
 #controls #search,
@@ -1641,8 +1640,8 @@ body.dark .search-dim { background: rgba(0, 0, 0, 0.48); }
 /* Smooth search opening and closing: fixed geometry, animated opacity and transform. */
 #controls .search-slot {
   width: auto; overflow: visible; opacity: 0;
-  transform: translateY(-50%) translateX(10px) scale(.97);
-  transform-origin: right center;
+  transform: translateY(-50%) scale(.97);
+  transform-origin: center center;
   visibility: hidden; pointer-events: none;
   transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 0s linear 180ms;
 }
@@ -1651,18 +1650,48 @@ body.dark .search-dim { background: rgba(0, 0, 0, 0.48); }
   visibility: visible; pointer-events: auto;
   transition: opacity 220ms cubic-bezier(.22,.61,.36,1), transform 220ms cubic-bezier(.22,.61,.36,1), visibility 0s linear 0s;
 }
-#controls .search-cancel {
+#controls .search-field .search-cancel {
   display: inline-flex; opacity: 0;
-  transform: translateY(-50%) translateX(6px) scale(.9);
+  left: auto; right: 0; top: 50%;
+  width: 40px; height: 40px;
+  background: transparent; color: #3a3a3c;
+  transform: translateY(-50%) scale(.9);
   visibility: hidden; pointer-events: none;
   transition: opacity 180ms ease-out, transform 180ms ease-out, background-color 150ms ease, visibility 0s linear 180ms;
 }
-#controls.search-open .search-cancel {
+#controls.search-open .search-field .search-cancel {
   opacity: 1; transform: translateY(-50%) translateX(0) scale(1);
   visibility: visible; pointer-events: auto;
   transition: opacity 220ms cubic-bezier(.22,.61,.36,1), transform 220ms cubic-bezier(.22,.61,.36,1), background-color 150ms ease, visibility 0s linear 0s;
 }
-#controls #search, #controls .search-field.has-text #search { padding-right: 16px; }
+#controls #search, #controls .search-field.has-text #search { padding-right: 48px; }
+body.dark #controls .search-field .search-cancel { background: transparent; color: #f5f5f7; }
+#controls .search-field .search-cancel svg {
+  position: static; left: auto; top: auto; display: block;
+  width: 16px; height: 16px; margin: 0; transform: none;
+  color: inherit; pointer-events: none;
+}
+#controls .search-field .search-cancel::before {
+  content: ""; position: absolute; inset: 6px; border-radius: 50%;
+  background: transparent; pointer-events: none;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+#controls .search-field .search-cancel svg { position: relative; z-index: 1; }
+@media (hover: hover) {
+  #controls .search-field .search-cancel:hover,
+  body.dark #controls .search-field .search-cancel:hover { background: transparent; }
+  #controls .search-field .search-cancel:hover::before { background: rgba(60, 60, 67, .12); }
+  body.dark #controls .search-field .search-cancel:hover::before { background: rgba(235, 235, 245, .14); }
+}
+#controls .search-field .search-cancel:active,
+body.dark #controls .search-field .search-cancel:active { background: transparent; }
+#controls .search-field .search-cancel:active::before { background: rgba(60, 60, 67, .22); transform: scale(.92); }
+body.dark #controls .search-field .search-cancel:active::before { background: rgba(235, 235, 245, .24); }
+#controls .search-field .search-cancel:focus-visible { outline-offset: -5px; }
+#controls #search, #controls .search-field.has-text #search {
+  display: block; box-sizing: border-box; padding-left: 40px; padding-right: 48px;
+}
+#controls .search-field > svg { left: 14px; width: 17px; height: 17px; }
 #controls .filter-btn,
 #controls .util-center,
 #controls .util-right > .sort-text,
@@ -1681,7 +1710,7 @@ body.dark .search-dim { background: rgba(0, 0, 0, 0.48); }
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 0s linear 180ms;
 }
-@media (max-width: 768px) {
+@media all {
   #controls.search-open .filter-btn {
     opacity: 0; visibility: hidden; pointer-events: none;
     transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 0s linear 180ms;
@@ -1695,12 +1724,9 @@ body.dark .search-dim { background: rgba(0, 0, 0, 0.48); }
 }
 @media (hover: hover) and (pointer: fine) {
   #controls:not(.search-open) .sort-text:hover,
-  #controls:not(.search-open) .filter-btn:hover,
-  #controls.search-open .filter-btn:hover { opacity: .72; }
+  #controls:not(.search-open) .filter-btn:hover { opacity: .72; }
 }
-@media (max-width: 768px) {
-  #controls.search-open .filter-btn:hover { opacity: 0; }
-}
+#controls.search-open .filter-btn:hover { opacity: 0; }
 .search-dim {
   visibility: hidden;
   transition: opacity 180ms ease-out, visibility 0s linear 180ms;
@@ -1711,7 +1737,7 @@ body.dark .search-dim { background: rgba(0, 0, 0, 0.48); }
 }
 @media (prefers-reduced-motion: reduce) {
   #controls .search-slot, #controls.search-open .search-slot,
-  #controls .search-cancel, #controls.search-open .search-cancel {
+  #controls .search-field .search-cancel, #controls.search-open .search-field .search-cancel {
     transform: translateY(-50%);
     transition: none;
   }
@@ -1883,10 +1909,10 @@ body.dark .search-dim { background: rgba(0, 0, 0, 0.48); }
       <svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <input type="text" id="search" placeholder="Search" style="width: 100%; border-radius: 999px; font-size: 16px; outline: none;">
       <button type="button" id="search-clear" class="search-clear" aria-label="Clear search"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.2 2.2l7.6 7.6M9.8 2.2L2.2 9.8"/></svg></button>
+      <button type="button" class="search-cancel" id="search-cancel" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </div>
     </div>
-      <button type="button" class="search-cancel" id="search-cancel" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 <div class="req10-row" id="req10-row">
   <button type="button" class="req10-btn" data-req10-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Request a 10ml</button>
@@ -4497,13 +4523,6 @@ function updateSearchDim() {
   if (!dim || !c || !inp) return;
   const open = c.classList.contains("search-open");
   const empty = !inp.value.trim();
-  if (open && window.innerWidth > 768) {
-    const fb = document.getElementById("filter-btn");
-    if (fb && getComputedStyle(fb).visibility !== "hidden") {
-      const left = Math.round(fb.getBoundingClientRect().right - c.getBoundingClientRect().left + 18);
-      c.style.setProperty("--search-pill-left", Math.max(146, left) + "px");
-    }
-  }
   if (open) {
     const r = c.getBoundingClientRect();
     dim.style.top = Math.max(0, Math.round(r.bottom)) + "px";
