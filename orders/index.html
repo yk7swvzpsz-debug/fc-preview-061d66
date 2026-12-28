@@ -85,7 +85,9 @@ html.dark .bo-tab .n { background: rgba(255,255,255,0.12); }
 html.dark .bo-tab.on .n { background: rgba(0,0,0,0.08); }
 .pills { flex-wrap: wrap; }
 .pill { padding: 6px 11px; }
-#pane-orders .pills { flex-wrap: nowrap; }
+#pane-orders .bar { flex-wrap: wrap; }
+#pane-orders .pills { flex-wrap: nowrap; max-width: 100%; }
+#pane-orders .bar > .btn { margin-left: auto; }
 #pane-orders .pill { padding: 6px 9px; white-space: nowrap; }
 @media (max-width: 380px) { #pane-orders .pill { padding: 6px 7px; font-size: 12.5px; } }
 
