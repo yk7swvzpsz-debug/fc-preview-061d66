@@ -1322,12 +1322,35 @@ body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 body:has(#pv-banner) .cartbar { bottom: 40px; padding-bottom: 10px; }
 body:has(#pv-banner).has-cart { padding-bottom: 124px; }
 body:has(#pv-banner).has-cart .to-top { bottom: 138px; }
-/* Mobile only: desktop (> 768px) keeps just the header bag button, with no bottom bar, padding, or back-to-top offset. */
+/* Desktop (> 768px): floating View bag pill replaces the right-side mini-cart rail. Mobile (<= 768px) stays the full-width bottom pill. */
 @media (min-width: 769px) {
-  .cartbar, .cartbar.show { display: none !important; }
-  body.has-cart, body:has(#pv-banner).has-cart { padding-bottom: 0; }
-  body.has-cart .to-top, body:has(#pv-banner).has-cart .to-top { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .cartbar {
+    left: 50%;
+    right: auto;
+    bottom: 20px;
+    width: min(400px, calc(100vw - 48px));
+    padding: 0;
+    background: transparent;
+    border-top: 0;
+    transform: translate(-50%, calc(100% + 28px));
+  }
+  .cartbar.show { transform: translate(-50%, 0); }
+  .cartbar button { width: 100%; max-width: 400px; min-height: 52px; }
+  body.has-cart { padding-bottom: 96px; }
+  body.has-cart .to-top { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  /* Preview only: sit above the PREVIEW ONLY banner. Live has no banner, so bottom stays 20px. */
+  body:has(#pv-banner) .cartbar { bottom: 52px; padding-bottom: 0; }
+  body:has(#pv-banner).has-cart { padding-bottom: 120px; }
+  body:has(#bag-drawer.open) .cartbar,
+  body:has(#bag-drawer.open) .cartbar.show {
+    transform: translate(-50%, calc(100% + 36px));
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
+/* Desktop rail disabled so the 4-column grid stays wide and centered. */
+.cart-rail, .cart-rail.show { display: none !important; }
+
 
 /* ===== Preview: desktop mini-cart side rail (Amazon-style, matte-black palette) ===== */
 .cart-rail { display: none; }
@@ -1371,6 +1394,12 @@ body:has(#pv-banner).has-cart .to-top { bottom: 138px; }
   .rail-step button svg { width: 15px; height: 15px; }
   .rail-step .rail-q { min-width: 24px; text-align: center; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { .cart-rail, .cart-rail.show, body.has-cart { transition: none; } }
+}
+@media (min-width: 1024px) {
+  body.has-cart { padding-right: 0 !important; }
+  body.has-cart .grid { padding-left: 40px; padding-right: 40px; column-gap: 24px; }
+  body.has-cart .grid.view-2, body.has-cart .grid.view-3 { column-gap: 12px; }
+  body.has-cart .to-top { right: calc(28px + env(safe-area-inset-right, 0px)); }
 }
 
 .card img.travel-composite { padding: 8px; object-fit: contain; }
