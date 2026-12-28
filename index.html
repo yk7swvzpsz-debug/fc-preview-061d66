@@ -832,7 +832,7 @@ body.dark .filter-count { background: #f5f5f7; color: #111; }
 .sort-text { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 8px 4px; color: #1c1c1e; font-size: 14.5px; font-weight: 500; cursor: pointer; white-space: nowrap; }
 body.dark .sort-text { color: #f5f5f7; }
 .sort-text .sort-chev { width: 13px; height: 13px; opacity: 0.55; }
-.sort-text select#sort { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; margin: 0; }
+.sort-wrap select#sort { display: none !important; }
 .sort-wrap { position: relative; display: inline-flex; align-items: center; }
 .sort-text { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font-family: inherit; -webkit-tap-highlight-color: transparent; }
 .sort-text[aria-expanded="true"] .sort-chev { transform: rotate(180deg); }
@@ -1988,8 +1988,6 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
         <button type="button" class="sort-opt" role="menuitemradio" aria-checked="false" data-sort="price-asc"><span>Price: Low to High</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
         <button type="button" class="sort-opt" role="menuitemradio" aria-checked="false" data-sort="price-desc"><span>Price: High to Low</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
         <button type="button" class="sort-opt" role="menuitemradio" aria-checked="false" data-sort="alpha"><span>A-Z</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-        <div class="sort-sep" aria-hidden="true"></div>
-        <button type="button" class="sort-opt sort-special" role="menuitemradio" aria-checked="false" data-sort="upon-request"><span>Special Request</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
       </div>
       <select id="sort" aria-hidden="true" tabindex="-1">
         <option value="default">Featured</option>
