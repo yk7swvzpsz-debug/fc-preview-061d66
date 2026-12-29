@@ -73,12 +73,8 @@ function shortConc(c) {
 function bottleType(item) {
   return /^retail/i.test(String(item.type || '').trim()) ? 'Retail' : 'Tester';
 }
-function bottleCap(item) {
-  const t = String(item.cap || '').trim().toLowerCase();
-  if (/^(no|n|false|0|no cap)$/.test(t)) return 'no';
-  if (/^(yes|y|true|1)$/.test(t)) return 'yes';
-  return 'unknown';
-}
+// Contiguous US plus Washington, D.C.; excludes Alaska, Hawaii and US territories.
+const SHIPPING_REGIONS = 'AL AZ AR CA CO CT DE DC FL GA ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 function bottleSlug(item) {
   return [slugify(item.brand), slugify(item.name), slugify(item.concentration), slugify(item.size)].filter(Boolean).join('-');
 }
@@ -296,10 +292,9 @@ function priceHtml(item) {
 function bottleDescription(item) {
   const core = bottleTitleCore(item);
   const tp = bottleType(item);
-  const cap = bottleCap(item);
   const cond = tp === 'Retail'
-    ? 'Brand-new, unused authentic retail bottle.' + (cap === 'no' ? ' Ships without a decorative cap.' : '')
-    : 'Brand-new, unused authentic manufacturer tester. Ships in a plain tester box or unboxed' + (cap === 'no' ? ', without a decorative cap' : (cap === 'yes' ? ', with decorative cap' : '')) + '.';
+    ? 'Brand-new, unused authentic retail bottle.'
+    : 'Brand-new, unused authentic manufacturer tester. Ships in a plain tester box or unboxed.';
   const notes = notesList(item);
   const noteStr = notes.length ? ' Notes: ' + notes.map((x) => x[0].toLowerCase() + ' ' + x[1]).join('; ') + '.' : '';
   return core + '. ' + cond + noteStr + ' 14-day returns if unopened with our inner tamper-evident seal intact.';
@@ -331,7 +326,6 @@ function pageFor(item, slug, allAvailable) {
   const brand = String(item.brand).trim();
   const core = bottleTitleCore(item);
   const tp = bottleType(item);
-  const cap = bottleCap(item);
   const url = SITE + '/bottles/' + slug + '/';
   const img = imageFor(item);
   const imgSrc = img.rel ? (root + img.rel.split('/').map(encodeURIComponent).join('/')) : img.abs;
@@ -360,8 +354,7 @@ function pageFor(item, slug, allAvailable) {
       shippingDetails: {
         '@type': 'OfferShippingDetails',
         shippingRate: { '@type': 'MonetaryAmount', value: '5.00', currency: 'USD' },
-        freeShippingThreshold: { '@type': 'MonetaryAmount', value: '49.00', currency: 'USD' },
-        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US', addressRegion: SHIPPING_REGIONS },
         deliveryTime: {
           '@type': 'ShippingDeliveryTime',
           handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },
@@ -382,12 +375,12 @@ function pageFor(item, slug, allAvailable) {
 
   const others = allAvailable.filter((x) => x.slug !== slug && x.item.brand === brand);
   const more = others.concat(allAvailable.filter((x) => x.slug !== slug && x.item.brand !== brand)).slice(0, 8);
-  const kind = [genderText(item.gender), item.concentration, item.size, tp === 'Retail' ? 'Retail Bottle' : 'New Tester', cap === 'no' ? 'No Cap' : ''].filter(Boolean).join(' · ');
+  const kind = [genderText(item.gender), item.concentration, item.size, tp === 'Retail' ? 'Retail Bottle' : 'New Tester'].filter(Boolean).join(' · ');
   const shopItem = root + '?tab=full&bottle=' + encodeURIComponent(slug);
 
   const trustFoot = tp === 'Retail'
     ? 'Brand-new, unused authentic retail bottle. Not affiliated with or endorsed by any brand.'
-    : 'Brand-new, unused authentic manufacturer tester. Ships in a plain tester box or unboxed' + (cap === 'no' ? ', without a decorative cap' : '') + '. Not affiliated with or endorsed by any brand.';
+    : 'Brand-new, unused authentic manufacturer tester. Ships in a plain tester box or unboxed. Not affiliated with or endorsed by any brand.';
 
   const body = headerMarkup(root) + '\n'
     + '<main class="dp">\n'
