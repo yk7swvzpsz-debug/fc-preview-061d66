@@ -434,6 +434,7 @@ function pageFor(item, slug, allAvailable) {
     + (IS_PREVIEW ? bannerMarkup() + '\n' : '')
     + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>\n'
     + THEME_JS
+    + '<script src="../../reviews.js?v=1" defer><\/script>\n' // VERIFIED-BUYER REVIEWS (MB-94)
     + "<script>\n(function () {\n  try {\n    var test = new URLSearchParams(location.search).get(\"ptr\") === \"1\";\n    if (!test && !((window.matchMedia && window.matchMedia(\"(display-mode: standalone)\").matches) || navigator.standalone === true)) return;\n    var s = document.createElement(\"script\");\n    s.src = \"" + root + "\" + \"pull-to-refresh.js?v=1\";\n    s.async = true;\n    document.body.appendChild(s);\n  } catch (e) {}\n})();\n</script>\n"
     + '</body>\n</html>\n';
   return headCommon(root, title, desc, url, img.abs, isSold) + body;

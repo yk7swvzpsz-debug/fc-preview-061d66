@@ -292,6 +292,24 @@ html.dark .payment-badge { background: #3d3018; color: #f5d58f; }
     <div class="p-sec-head"><h2 class="p-sec-title">Customer Profiles</h2></div>
     <div class="list" id="p-prof-list"></div>
   </section>
+
+  <!-- BEGIN VERIFIED-BUYER REVIEWS (MB-94) -->
+  <section id="rv-admin" aria-labelledby="rv-admin-title" style="margin-top:28px">
+    <div class="bar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <h2 id="rv-admin-title" style="font-size:18px;margin:0">Reviews <span class="n" id="rv-admin-count"></span></h2>
+      <button type="button" class="btn" id="rv-admin-refresh">Refresh</button>
+    </div>
+    <div class="pills" role="tablist" aria-label="Review status" id="rv-admin-pills" style="margin-top:10px">
+      <button type="button" class="pill on" data-rvfilter="pending">Pending</button>
+      <button type="button" class="pill" data-rvfilter="approved">Approved</button>
+      <button type="button" class="pill" data-rvfilter="removed">Removed</button>
+      <button type="button" class="pill" data-rvfilter="all">All</button>
+    </div>
+    <p class="note" id="rv-admin-note" hidden></p>
+    <div class="list" id="rv-admin-list"></div>
+    <details id="rv-admin-requests" style="margin-top:14px"><summary style="cursor:pointer;font-size:14px;font-weight:600">Review request emails</summary><div class="list" id="rv-admin-req-list" style="margin-top:8px"></div></details>
+  </section>
+  <!-- END VERIFIED-BUYER REVIEWS (MB-94) -->
 </main>
 
 <script>
@@ -1099,6 +1117,123 @@ html.dark .payment-badge { background: #3d3018; color: #f5d58f; }
   var saved = ss(true);
   if (saved) { token = saved; load(true); } else { showGate(false); }
 })();
+</script>
+<script>
+/* BEGIN VERIFIED-BUYER REVIEWS (MB-94) — review moderation in the back office.
+   Talks only to the preview checkout worker. Uses the same owner sign-in token as the rest of the page. */
+(function () {
+  "use strict";
+  var RV_API = "https://ambrette-checkout-preview.5csw8mhymb.workers.dev";
+  var RV_KEY = "bo-requests-auth";
+  var app = document.getElementById("app");
+  var list = document.getElementById("rv-admin-list"), note = document.getElementById("rv-admin-note");
+  var reqList = document.getElementById("rv-admin-req-list"), countEl = document.getElementById("rv-admin-count");
+  if (!app || !list) return;
+  var reviews = [], requests = [], filter = "pending";
+  var css = '#rv-admin{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif}'
+    + '.rv-card{border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:14px;margin-top:10px;background:#fff}'
+    + '.rv-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}'
+    + '.rv-stars{color:#1d1d1f;font-size:17px;letter-spacing:1px}.rv-stars .off{color:#d2d2d7}'
+    + '.rv-item{font-weight:600;font-size:14.5px;margin-top:6px}'
+    + '.rv-comment{font-size:14.5px;line-height:1.5;margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere}'
+    + '.rv-meta{font-size:12.5px;color:#6e6e73;margin-top:6px}'
+    + '.rv-status{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.06)}'
+    + '.rv-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}'
+    + 'html.dark .rv-card{background:#1c1c1e;border-color:rgba(255,255,255,.1)}html.dark .rv-stars{color:#f2f2f2}html.dark .rv-stars .off{color:#48484a}html.dark .rv-status{background:rgba(255,255,255,.1)}';
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+  function tok() { try { return sessionStorage.getItem(RV_KEY); } catch (e) { return null; } }
+  function setNote(t) { note.hidden = !t; note.textContent = t || ""; }
+  function fmt(iso) { if (!iso) return ""; var d = new Date(iso); return isFinite(d) ? d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : ""; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ "Authorization": "Bearer " + (tok() || "") }, opts.headers || {});
+    return fetch(RV_API + path, opts).then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); });
+  }
+  function render() {
+    var pending = reviews.filter(function (r) { return r.status === "pending"; }).length;
+    countEl.textContent = pending ? "(" + pending + " pending)" : "";
+    list.textContent = "";
+    var shown = reviews.filter(function (r) { return filter === "all" || r.status === filter; });
+    if (!shown.length) { list.appendChild(el("p", "note", filter === "pending" ? "No reviews waiting for approval." : "No reviews here.")); }
+    shown.forEach(function (r) {
+      var c = el("div", "rv-card"); c.setAttribute("data-review-id", r.id);
+      var top = el("div", "rv-top");
+      var s = el("span", "rv-stars");
+      for (var i = 1; i <= 5; i++) { var sp = el("span", i <= r.rating ? "" : "off", "\u2605"); s.appendChild(sp); }
+      s.setAttribute("aria-label", r.rating + " out of 5 stars");
+      top.appendChild(s);
+      top.appendChild(el("span", "rv-status", r.status.charAt(0).toUpperCase() + r.status.slice(1)));
+      c.appendChild(top);
+      c.appendChild(el("div", "rv-item", r.item_title || ""));
+      if (r.comment) c.appendChild(el("p", "rv-comment", r.comment));
+      var meta = "Verified Buyer \u00b7 " + fmt(r.submitted_at) + (r.order_number ? " \u00b7 Order " + r.order_number : "") + (r.product_key ? " \u00b7 " + r.product_key.replace(":", " /") : "");
+      c.appendChild(el("div", "rv-meta", meta));
+      var acts = el("div", "rv-actions");
+      function btn(label, action, primary) {
+        var b = el("button", "btn" + (primary ? " primary" : ""), label); b.type = "button";
+        b.addEventListener("click", function () {
+          b.disabled = true;
+          api("/reviews/admin/moderate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id, action: action }) })
+            .then(function (x) { if (!x.d || !x.d.ok) throw new Error("bad"); r.status = x.d.review.status; render(); })
+            .catch(function () { setNote("Couldn't update that review. Please try again."); b.disabled = false; });
+        });
+        acts.appendChild(b);
+      }
+      if (r.status !== "approved") btn("Approve", "approve", true);
+      if (r.status !== "removed") btn("Remove", "remove", false);
+      if (r.status !== "pending") btn("Move back to pending", "pending", false);
+      c.appendChild(acts);
+      list.appendChild(c);
+    });
+    reqList.textContent = "";
+    if (!requests.length) reqList.appendChild(el("p", "note", "No orders are scheduled for a review request yet."));
+    requests.forEach(function (q) {
+      var c = el("div", "rv-card");
+      c.appendChild(el("div", "rv-item", (q.order_number ? "Order " + q.order_number : "Order " + String(q.order_id).slice(0, 10) + "\u2026") + " \u00b7 " + q.fulfillment_status));
+      var line;
+      if (q.review_submitted_at) line = "Review submitted " + fmt(q.review_submitted_at);
+      else if (q.review_email_sent) line = "Review email sent " + fmt(q.review_email_sent_at);
+      else if (q.review_email_error) line = "Review email failed: " + q.review_email_error;
+      else if (q.review_due_at) line = "Review email scheduled for " + fmt(q.review_due_at);
+      else line = "Not scheduled (mark the order shipped or delivered)";
+      c.appendChild(el("div", "rv-meta", line));
+      if (!q.review_submitted_at && q.fulfillment_status !== "refunded") {
+        var b = el("button", "btn", q.review_email_sent ? "Resend review email" : "Send review email now"); b.type = "button";
+        b.style.marginTop = "8px";
+        b.addEventListener("click", function () {
+          b.disabled = true;
+          api("/reviews/admin/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_id: q.order_id }) })
+            .then(function (x) { if (!x.d || !x.d.ok) throw new Error((x.d && x.d.error) || "bad"); load(); })
+            .catch(function (e) { setNote("Couldn't send the review email (" + e.message + ")."); b.disabled = false; });
+        });
+        c.appendChild(b);
+      }
+      reqList.appendChild(c);
+    });
+  }
+  function load() {
+    if (app.hidden || !tok()) return;
+    setNote("");
+    api("/reviews/admin").then(function (x) {
+      if (x.status === 401) { setNote("Reviews: not authorized for the preview checkout."); return; }
+      if (!x.d || !x.d.ok) throw new Error("bad");
+      reviews = x.d.reviews || []; requests = x.d.requests || []; render();
+    }).catch(function () { setNote("Couldn't load reviews."); });
+  }
+  document.getElementById("rv-admin-refresh").addEventListener("click", load);
+  document.querySelectorAll("#rv-admin-pills .pill").forEach(function (b) {
+    b.addEventListener("click", function () {
+      filter = b.dataset.rvfilter;
+      document.querySelectorAll("#rv-admin-pills .pill").forEach(function (x) { x.classList.toggle("on", x === b); });
+      render();
+    });
+  });
+  new MutationObserver(load).observe(app, { attributes: true, attributeFilter: ["hidden"] });
+  document.getElementById("o-refresh") && document.getElementById("o-refresh").addEventListener("click", load);
+  load();
+})();
+/* END VERIFIED-BUYER REVIEWS (MB-94) */
 </script>
 </body>
 </html>
