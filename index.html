@@ -5992,7 +5992,7 @@ function closeAddToHome() {
     wrap.hidden = false;
   }
 
-  // Full-bottle request popup button (available Full Bottles and Special Order bottles; NEVER adds Add to Bag)
+  // Full-bottle request popup button: Special Order bottles and other bottles without Add to Bag.
   window.fcSpecialReqSyncPopup = function (cardEl, item) {
     if (!cardEl) return;
     syncTesterPills(cardEl, item);
@@ -6015,7 +6015,9 @@ function closeAddToHome() {
       returnNote.hidden = true;
     }
     var b = cardEl.querySelector(".sr-req-popup");
-    var show = !!(item && !item.travel && item.qty > 0);
+    // Same eligibility as canBuyBottle, including bottles held in checkout or just sold there.
+    var hasBag = !!(item && !item.travel && item.qty > 0 && !item.uponRequest && Number(item.sale) > 0);
+    var show = !!(item && !item.travel && item.qty > 0) && !hasBag;
     if (!show) { if (b) { b.hidden = true; b._item = null; } return; }
     if (!b) {
       b = document.createElement("button");
@@ -6030,6 +6032,7 @@ function closeAddToHome() {
         e.stopPropagation();
         var it = b._item;
         if (!it || it.travel || !(it.qty > 0)) return;
+        if (!it.uponRequest && Number(it.sale) > 0) return;
         var title = it.concentration ? (it.name + " " + it.concentration) : (it.name || "");
         var imgSrc = it.image || it.img || "";
         if (!imgSrc && cardEl) {
