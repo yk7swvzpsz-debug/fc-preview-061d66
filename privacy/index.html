@@ -159,5 +159,17 @@
   </nav>
   <p class="footer-support">Help with an order: <a href="mailto:support@ambrette.store">support@ambrette.store</a></p>
 </footer>
+<script>
+(function () {
+  try {
+    var test = new URLSearchParams(location.search).get("ptr") === "1";
+    if (!test && !((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true)) return;
+    var s = document.createElement("script");
+    s.src = "../" + "pull-to-refresh.js?v=1";
+    s.async = true;
+    document.body.appendChild(s);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
