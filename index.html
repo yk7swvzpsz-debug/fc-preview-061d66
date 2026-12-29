@@ -1273,10 +1273,6 @@ body.dark .req10-pill.sourced, body.dark .req10-pill.notified { background: rgba
 body.dark .sr-req-popup { background: #f5f5f7; color: #111; border-color: #f5f5f7; }
 @media (max-width: 700px) { .sr-req-popup { margin-top: 9px; padding: 10px 14px; font-size: 14px; } }
 /* Full-bottle tester labels */
-.tester-banner { display: none; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 13px; line-height: 1.45; padding: 8px 40px; margin: -6px 0 16px; background: #f4f4f4; color: #333; text-align: center; }
-body.section-full .tester-banner, body.section-sold .tester-banner { display: block; }
-body.section-travel .tester-banner, .tester-banner[hidden] { display: none; }
-body.dark .tester-banner { background: #1c1c1c; color: #ccc; }
 .tester-tag, .pc-nocap-pill { display: inline-block; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 10px; line-height: 1.4; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; color: #444; background: #efefef; padding: 2px 6px; border-radius: 2px; margin-left: 8px; vertical-align: 1px; }
 body.dark .tester-tag, body.dark .pc-nocap-pill { background: rgba(255,255,255,.12); color: #ddd; }
 .tester-tag:first-child { margin-left: 0; }
@@ -1284,8 +1280,6 @@ body.dark .tester-tag, body.dark .pc-nocap-pill { background: rgba(255,255,255,.
 body.dark .tester-note { color: #aaa; }
 .tester-note[hidden] { display: none; }
 .tester-note .tester-tag, .tester-note .pc-nocap-pill { margin: 0 6px 0 0; vertical-align: 1px; }
-.grid.view-3 .tester-tag { font-size: 8px; padding: 1px 4px; margin-left: 4px; }
-@media (max-width: 700px) { .tester-banner { padding: 8px 16px; font-size: 12px; margin-bottom: 14px; } .price .tester-tag { margin-left: 5px; } .grid.view-3 .price .tester-tag { margin-left: 3px; } }
 
   /* Muted site footer: independent decant disclaimer + legal links */
   .site-footer { text-align: center; padding: 4px 24px 64px; font-size: 12px; line-height: 1.5; color: #86868b; }
@@ -2017,7 +2011,6 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     <button type="button" class="mode-pill" data-mode="special" role="tab" aria-selected="false">Special Order</button>
   </div>
 </div>
-<div class="tester-banner" id="tester-banner">All full-size bottles are authentic testers: full juice, plain or no box, cap may not be included.</div>
 <nav class="editorial-nav" aria-label="Catalog filters">
   <div class="editorial-inner">
     <button type="button" class="ed-link active" data-gender="all">All</button>
@@ -2653,26 +2646,7 @@ function isTesterItem(item) {
 function isNoCapItem(item) {
   return isFullBottleItem(item) && /^(no|false|no cap)$/i.test(String(item.cap || "").trim());
 }
-function syncTesterBanner() {
-  const banner = document.getElementById("tester-banner");
-  if (!banner) return;
-  const full = Array.isArray(inventory) ? inventory.filter(isFullBottleItem) : [];
-  const testers = full.filter(isTesterItem).length;
-  banner.hidden = !!(inventoryLoaded && testers === 0);
-  const text = testers > 0 && testers < full.length
-    ? "Bottles marked Tester are authentic testers: full-size, full juice, plain or no box, cap may not be included."
-    : "All full-size bottles are authentic testers: full juice, plain or no box, cap may not be included.";
-  if (banner.textContent !== text) banner.textContent = text;
-}
-function fullBottlePriceHtml(item) {
-  const tag = isTesterItem(item) ? '<span class="tester-tag">Tester</span>' : "";
-  if (item.retail) return '<div class="price"><span class="retail">$' + item.retail + '</span>' + (item.sale ? '<span class="sale">$' + item.sale + '</span>' : "") + tag + '</div>';
-  if (item.sale || tag) return '<div class="price">' + (item.sale ? '<span class="sale">$' + item.sale + '</span>' : "") + tag + '</div>';
-  return "";
-}
-
 function render() {
-  syncTesterBanner();
   const grid = document.getElementById("grid");
   const nextKey = gridWarmKey();
   if (gridShownKey && gridShownKey !== nextKey) gridWarmSave(grid);
@@ -2748,7 +2722,7 @@ function render() {
       <div class="card-info">
         <div class="brand">${item.brand}</div>
         <div class="name">${item.name}</div>
-        <div class="card-meta">${item.size ? `<div class="size" style="font-size:12px;color:#666;margin-top:2px;">${item.size}</div>` : ""}${fullBottlePriceHtml(item)}</div>
+        <div class="card-meta">${item.size ? `<div class="size" style="font-size:12px;color:#666;margin-top:2px;">${item.size}</div>` : ""}${item.retail ? `<div class="price"><span class="retail">$${item.retail}</span>${item.sale ? `<span class="sale">$${item.sale}</span>` : ""}</div>` : ""}</div>
       </div>
     `;
     grid.appendChild(card);
