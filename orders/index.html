@@ -164,6 +164,21 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
 .prof-row { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .prof-email { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
 .prof-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+/* order numbers and payment details */
+.order-search { width: 100%; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); color: var(--text); font: inherit; font-size: 16px; }
+.order-session { overflow-wrap: anywhere; }
+.payment-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.payment-none { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.payment-badge { display: inline-block; padding: 4px 9px; border-radius: 10px; background: #fff3d6; color: #714800; font-size: 12.5px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+html.dark .payment-badge { background: #3d3018; color: #f5d58f; }
+.order-extra { margin-top: 9px; font-size: 12.5px; line-height: 1.45; }
+.order-extra summary { cursor: pointer; color: var(--muted); font-weight: 500; }
+.order-extra h3 { margin: 12px 0 5px; font-size: 13px; }
+.order-extra dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 10px; margin: 0; }
+.order-extra dt { color: var(--muted); }
+.order-extra dd { margin: 0; overflow-wrap: anywhere; }
+.payment-events { margin: 0; padding-left: 18px; }
+.payment-events li + li { margin-top: 5px; }
 </style>
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
@@ -320,7 +335,7 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
     token = v;
     load(true).then(function (ok) { signin.disabled = false; if (ok) { ss(false, v); pw.value = ""; } });
   });
-  document.getElementById("signout").addEventListener("click", function () { ss(false, null); token = null; items = []; orders = []; pProfiles = []; pRequests = []; showGate(false); });
+  document.getElementById("signout").addEventListener("click", function () { ss(false, null); token = null; items = []; orders = []; pProfiles = []; pRequests = []; if (orderSearch) { orderSearch.remove(); orderSearch = null; } orderQuery = ""; showGate(false); });
   refreshBtn.addEventListener("click", function () { load(false); });
   document.querySelectorAll(".pill").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -480,10 +495,139 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
     if (copyText) line.appendChild(copyBtn(copyText));
     return line;
   }
+  var orderQuery = "";
+  var orderSearch = null;
+  var extraOrderFields = ["order_number", "order_number_collision", "order_number_reserved", "confirmation_email_sent", "confirmation_email_id", "confirmation_email_error", "confirmation_email_attempted_at", "payment_issue_status", "refund_status", "amount_refunded_cents", "refunded_at", "dispute_id", "dispute_status", "dispute_reason", "dispute_amount_cents", "dispute_evidence_due_by", "dispute_opened_at", "dispute_closed_at", "dispute_outcome", "fraud_warning", "fraud_warning_id", "fraud_type", "fraud_warning_at", "payment_events"];
+  function hasValue(v) { return v !== null && v !== undefined && v !== ""; }
+  function hasOrderExtras(o) {
+    return !!o && extraOrderFields.some(function (k) { return Object.prototype.hasOwnProperty.call(o, k); });
+  }
+  function orderNumberOf(o) { return o && typeof o.order_number === "string" ? o.order_number.trim() : ""; }
+  function ptTime(v) {
+    if (!hasValue(v)) return "—";
+    var d = new Date(v);
+    if (!isFinite(d.getTime())) return "—";
+    return d.toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  }
+  var issueLabels = {
+    refunded: "Refunded", partially_refunded: "Partial refund", disputed: "Dispute open",
+    dispute_won: "Dispute won", dispute_lost: "Dispute lost", dispute_closed: "Dispute closed",
+    fraud_warning: "Fraud warning — review before shipping"
+  };
+  function issueLabel(v) {
+    if (!hasValue(v)) return "—";
+    return Object.prototype.hasOwnProperty.call(issueLabels, v) ? issueLabels[v] : String(v).replace(/_/g, " ");
+  }
+  function displayValue(v) { return hasValue(v) ? String(v) : "—"; }
+  function words(v) { return hasValue(v) ? String(v).replace(/_/g, " ") : "—"; }
+  function centsValue(v) { return hasValue(v) && isFinite(Number(v)) ? money(Number(v)) : "—"; }
+
+  function syncOrderSearch(enabled) {
+    if (!enabled) {
+      orderQuery = "";
+      if (orderSearch) { orderSearch.remove(); orderSearch = null; }
+      return;
+    }
+    if (orderSearch) return;
+    orderSearch = el("input", "order-search");
+    orderSearch.type = "search";
+    orderSearch.id = "o-search";
+    orderSearch.placeholder = "Search order number, Stripe ID, or customer";
+    orderSearch.setAttribute("aria-label", "Search orders");
+    orderSearch.addEventListener("input", function () { orderQuery = orderSearch.value.trim().toLowerCase(); renderOrders(); });
+    oList.parentNode.insertBefore(orderSearch, oNote);
+  }
+
+  function addOrderExtras(card, o) {
+    var payment = el("div", "payment-summary");
+    var status = o.payment_issue_status;
+    if (hasValue(status)) {
+      var text = issueLabel(status);
+      if (status === "disputed" && hasValue(o.dispute_evidence_due_by)) text += " — evidence due " + ptTime(o.dispute_evidence_due_by);
+      payment.appendChild(el("span", "payment-badge", text));
+    } else {
+      payment.appendChild(el("span", "payment-none", "Payment issue: —"));
+    }
+    if (o.fraud_warning === true && status !== "fraud_warning") {
+      payment.appendChild(el("span", "payment-badge", issueLabels.fraud_warning));
+    }
+    if (o.order_number_collision === true) {
+      payment.appendChild(el("span", "payment-badge", "Order number changed after a duplicate reservation"));
+    }
+    card.appendChild(payment);
+
+    var details = el("details", "order-extra");
+    details.appendChild(el("summary", "", "Email, payment, and order details"));
+    function section(title, rows) {
+      details.appendChild(el("h3", "", title));
+      var dl = el("dl", "");
+      rows.forEach(function (r) {
+        dl.appendChild(el("dt", "", r[0]));
+        dl.appendChild(el("dd", "", displayValue(r[1])));
+      });
+      details.appendChild(dl);
+    }
+    section("Order", [
+      ["Order number", orderNumberOf(o)],
+      ["Stripe session ID", String(oid(o))],
+      ["Number collision", o.order_number_collision === true ? "Yes, repaired" : (o.order_number_collision === false ? "No" : "—")]
+    ].concat(o.order_number_collision === true || hasValue(o.order_number_reserved) ? [["Originally reserved number", o.order_number_reserved]] : []));
+    section("Confirmation email", [
+      ["Status", o.confirmation_email_sent === true ? "Sent" : (o.confirmation_email_sent === false ? "Not sent" : "—")],
+      ["Attempted", ptTime(o.confirmation_email_attempted_at)],
+      ["Email ID", o.confirmation_email_id],
+      ["Error", o.confirmation_email_error]
+    ]);
+    section("Refund", [
+      ["Payment issue", issueLabel(status)],
+      ["Refund status", issueLabel(o.refund_status)],
+      ["Amount refunded", centsValue(o.amount_refunded_cents)],
+      ["Refunded at", ptTime(o.refunded_at)]
+    ]);
+    section("Dispute", [
+      ["Dispute ID", o.dispute_id],
+      ["Status", words(o.dispute_status)],
+      ["Reason", words(o.dispute_reason)],
+      ["Amount", centsValue(o.dispute_amount_cents)],
+      ["Evidence due", ptTime(o.dispute_evidence_due_by)],
+      ["Opened", ptTime(o.dispute_opened_at)],
+      ["Closed", ptTime(o.dispute_closed_at)],
+      ["Outcome", issueLabel(o.dispute_outcome)]
+    ]);
+    section("Fraud warning", [
+      ["Warning", o.fraud_warning === true ? "Yes" : (o.fraud_warning === false ? "No" : "—")],
+      ["Warning ID", o.fraud_warning_id],
+      ["Type", words(o.fraud_type)],
+      ["Received", ptTime(o.fraud_warning_at)]
+    ]);
+    details.appendChild(el("h3", "", "Payment events"));
+    var events = Array.isArray(o.payment_events) ? o.payment_events : [];
+    if (!events.length) details.appendChild(el("div", "payment-none", "—"));
+    else {
+      var ul = el("ul", "payment-events");
+      events.forEach(function (ev) {
+        if (!ev || typeof ev !== "object") return;
+        var li = el("li");
+        li.appendChild(el("div", "", issueLabel(ev.status) + " · " + ptTime(ev.at)));
+        li.appendChild(el("div", "payment-none", displayValue(ev.type) + " · " + displayValue(ev.event_id)));
+        ul.appendChild(li);
+      });
+      details.appendChild(ul);
+    }
+    card.appendChild(details);
+  }
+
   function renderOrders() {
     var fresh = orders.filter(function (o) { return fstatus(o) === "new"; }).length;
     document.getElementById("n-orders").textContent = fresh;
-    var shown = orders.filter(function (o) { return ofilter === "all" || fstatus(o) === ofilter; });
+    var extended = orders.some(hasOrderExtras);
+    syncOrderSearch(extended);
+    var shown = orders.filter(function (o) {
+      if (ofilter !== "all" && fstatus(o) !== ofilter) return false;
+      if (!extended || !orderQuery) return true;
+      return [orderNumberOf(o), o.id, o.order_id, o.order_number_reserved, o.customer_name, o.customer_email, o.tracking_number]
+        .some(function (v) { return hasValue(v) && String(v).toLowerCase().indexOf(orderQuery) !== -1; });
+    });
     oList.innerHTML = "";
     if (!shown.length) {
       oList.appendChild(el("div", "empty", orders.length ? "No orders in this view." : "No paid orders yet."));
@@ -494,10 +638,16 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
       var card = el("article", "order");
       var head = el("div", "order-head");
       var hl = el("div");
-      var idl = el("div", "oid", "Order " + shortId(o)); idl.title = String(oid(o));
+      var number = orderNumberOf(o);
+      var idl = el("div", "oid", "Order " + (number || shortId(o))); idl.title = number || String(oid(o));
       if (o.livemode === false) idl.appendChild(el("span", "test-tag", "Test"));
       hl.appendChild(idl);
       hl.appendChild(el("div", "odate", fmtTime(o.paid_at || o.created)));
+      if (number) {
+        hl.appendChild(el("div", "odate order-session", "Stripe session: " + String(oid(o))));
+      } else if (extended) {
+        hl.appendChild(el("div", "odate", "Order number: —"));
+      }
       head.appendChild(hl);
       var pill = el("span", "fstat " + st, st.charAt(0).toUpperCase() + st.slice(1));
       head.appendChild(pill);
@@ -533,6 +683,7 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
       var s2 = el("div", "osum"); s2.appendChild(el("span", "", "Shipping")); s2.appendChild(el("span", "", money(o.shipping_cents))); sums.appendChild(s2);
       var s3 = el("div", "osum total"); s3.appendChild(el("span", "", "Total paid")); s3.appendChild(el("span", "", money(o.total_cents))); sums.appendChild(s3);
       card.appendChild(sums);
+      if (extended) addOrderExtras(card, o);
 
       var f = el("div", "fulfil");
       var safe = String(oid(o)).replace(/[^a-zA-Z0-9_-]/g, "");

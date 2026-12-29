@@ -1889,6 +1889,27 @@ body.dark .policy-note { color: #a1a1a6; }
 .site-footer .footer-support a { text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 body:not(.dark) .site-footer, body:not(.dark) .site-footer a,
 body:not(.dark) .bag-disclaimer { color: #6e6e73; }
+
+.order-number { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: #f5f5f7; font-size: 14px; }
+body.dark .order-number { background: #2c2c2e; }
+.order-number-text { -webkit-user-select: text; user-select: text; overflow-wrap: anywhere; }
+.order-number-copy { appearance: none; border: 1px solid rgba(0,0,0,.14); background: transparent; color: inherit; border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+body.dark .order-number-copy { border-color: rgba(255,255,255,.22); }
+.profile-delete { margin: -4px 0 12px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; text-align: right; }
+.profile-delete[hidden] { display: none !important; }
+.profile-delete .profile-delete-link { font-size: 12px; color: #6e6e73; }
+body.dark .profile-delete .profile-delete-link { color: #a1a1a6; }
+.profile-delete-panel { text-align: left; padding: 14px; border: 1px solid rgba(0,0,0,.12); border-radius: 12px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+body.dark .profile-delete-panel { border-color: rgba(255,255,255,.16); }
+.profile-delete-panel h3 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+.profile-delete-panel p { margin: 0 0 10px; color: #3a3a3c; }
+body.dark .profile-delete-panel p { color: #c7c7cc; }
+.profile-delete-panel p:last-child { margin-bottom: 0; }
+.profile-delete-panel .profile-delete-status { color: #c00; }
+.profile-delete-panel .profile-delete-status:empty { display: none; }
+body.dark .profile-delete-panel .profile-delete-status { color: #ff6961; }
+.profile-delete-panel .req10-text-btn { display: inline-block; margin: 12px 16px 0 0; }
+.profile-delete-panel .profile-delete-confirm { background: #b00000; color: #fff; }
 </style>
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
@@ -2001,7 +2022,7 @@ body:not(.dark) .bag-disclaimer { color: #6e6e73; }
   else done();
 })();
 </script>
-<button type="button" class="promo-bar" id="promo-bar"><span class="promo-bar-stack"><span class="promo-bar-msg" id="promo-bar-sale">The New Year Event! · 15% off 10ml decants through Jan&nbsp;7!</span><span class="promo-bar-msg is-inactive" id="promo-bar-ship" aria-hidden="true">Free US shipping on orders of $49 or more after discounts</span></span></button>
+<button type="button" class="promo-bar" id="promo-bar"><span class="promo-bar-stack"><span class="promo-bar-msg" id="promo-bar-sale">The New Year Event! · 15% off 10ml decants through Jan&nbsp;7!</span><span class="promo-bar-msg is-inactive" id="promo-bar-ship" aria-hidden="true">Free US shipping on orders of $49 or more</span></span></button>
 <script>
 (function () {
   if (document.documentElement.classList.contains("promo-off")) {
@@ -5353,6 +5374,7 @@ function closeAddToHome() {
     alertsStatus.textContent = "";
     setContactMethod(contactMethod, false);
     renderSavedRequests(savedWrap, savedList, savedRequests);
+    if (typeof profileDeleteRender === "function") profileDeleteRender("closed");
   }
   function applySignedOutUI() {
     signedInProfile = null;
@@ -5362,12 +5384,193 @@ function closeAddToHome() {
     setContactMethod(contactMethod, false);
     savedWrap.hidden = true;
     savedList.innerHTML = "";
+    if (typeof profileDeleteRender === "function") profileDeleteRender("closed");
   }
   function parseJsonSafe(r) {
     return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, ok: r.ok, data: d || {} }; });
   }
+  // Signed-in customer profile deletion, confirmed with a separate email code.
+  var profileDeleteBox = document.createElement("div");
+  profileDeleteBox.className = "profile-delete";
+  profileDeleteBox.hidden = true;
+  signedBar.parentNode.insertBefore(profileDeleteBox, signedBar.nextSibling);
+  var profileDeleteUnavailable = false;
+  var profileDeleteBusy = false;
+  var profileDeleteToken = "";
+  var profileDeleteEmail = "";
+  var profileDeleteGeneration = 0;
+
+  function deleteEl(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function deleteButton(text, cls, parent, fn) {
+    var b = deleteEl("button", cls, text, parent);
+    b.type = "button";
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function profileDeleteRequest(path, body) {
+    var headers = { "Content-Type": "application/json" };
+    var tok = getToken();
+    if (tok) headers.Authorization = "Bearer " + tok;
+    return fetch(PROFILES_API + path, {
+      method: "POST", headers: headers, body: JSON.stringify(body), cache: "no-store"
+    }).then(parseJsonSafe);
+  }
+  function profileDeleteNotice(text, note) {
+    profileDeleteBox.textContent = "";
+    profileDeleteBox.hidden = false;
+    var box = deleteEl("div", "profile-delete-panel", null, profileDeleteBox);
+    box.setAttribute("role", "status");
+    deleteEl("p", "", text, box);
+    if (note) deleteEl("p", "", note, box);
+  }
+  function profileDeleteError(res, fallback) {
+    var d = res && res.data || {};
+    if (d.code === "code_expired") return "That deletion code has expired. Please request a new one.";
+    if (d.code === "incorrect_code") {
+      var n = Number(d.attempts_remaining);
+      return "Incorrect code." + (isFinite(n) && d.attempts_remaining != null ? " " + n + (n === 1 ? " attempt" : " attempts") + " remaining." : " Please try again.");
+    }
+    if (d.code === "too_many_attempts") return "Too many incorrect attempts. Please request a new deletion code.";
+    if (res && res.status === 429) {
+      var wait = Number(d.retry_after_seconds);
+      return "Please wait " + (wait > 0 ? Math.ceil(wait) + " seconds" : "a moment") + " before trying again.";
+    }
+    return fallback;
+  }
+  function profileDeleteMissing(res) {
+    if (res.status !== 404 && res.status !== 405 && res.status !== 501) return false;
+    profileDeleteUnavailable = true;
+    profileDeleteRender("closed");
+    return true;
+  }
+  function profileDeleteRender(state) {
+    profileDeleteGeneration++;
+    profileDeleteBox.textContent = "";
+    if (!signedInProfile || !signedInProfile.email || profileDeleteUnavailable) {
+      profileDeleteBox.hidden = true;
+      return;
+    }
+    profileDeleteBox.hidden = false;
+    if (state === "closed") {
+      deleteButton("Delete my profile", "req10-text-btn profile-delete-link", profileDeleteBox, function () {
+        profileDeleteRender("start");
+      });
+      return;
+    }
+    var panel = deleteEl("div", "profile-delete-panel", null, profileDeleteBox);
+    deleteEl("h3", "", "Delete my profile", panel);
+    deleteEl("p", "", "This permanently deletes your profile, saved scent requests, and drop-alert subscription. Order and payment records may be kept separately where needed.", panel);
+    var email = signedInProfile.email;
+    var status = deleteEl("p", "profile-delete-status", "", panel);
+    status.setAttribute("role", "status");
+    var input = null;
+    if (state === "code") {
+      deleteEl("p", "", "If we have a profile for " + email + ", we sent a deletion code. The code expires in 10 minutes.", panel);
+      var field = deleteEl("label", "req10-field", null, panel);
+      deleteEl("span", "", "Deletion code", field);
+      input = deleteEl("input", "", null, field);
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.autocomplete = "one-time-code";
+      input.maxLength = 6;
+      input.pattern = "[0-9]*";
+      input.id = "profile-delete-code";
+    }
+    var controls = [];
+    function busy(on) {
+      profileDeleteBusy = on;
+      controls.forEach(function (c) { c.disabled = on; });
+      if (input) input.disabled = on;
+    }
+    function sendCode() {
+      if (profileDeleteBusy) return;
+      var generation = profileDeleteGeneration;
+      var tok = getToken();
+      profileDeleteToken = tok;
+      profileDeleteEmail = email;
+      status.textContent = "";
+      busy(true);
+      profileDeleteRequest("/profile/delete/request", { email: email }).then(function (res) {
+        busy(false);
+        if (generation !== profileDeleteGeneration) return;
+        if (profileDeleteMissing(res)) return;
+        if (res.ok && res.data.ok) {
+          profileDeleteRender("code");
+          var code = document.getElementById("profile-delete-code");
+          if (code) code.focus({ preventScroll: true });
+        } else {
+          status.textContent = profileDeleteError(res, "We couldn't send a deletion code. Please try again in a moment.");
+        }
+      }).catch(function () {
+        busy(false);
+        if (generation === profileDeleteGeneration) status.textContent = "We couldn't send a deletion code. Please try again in a moment.";
+      });
+    }
+    function confirmDelete() {
+      if (profileDeleteBusy || !input) return;
+      var code = input.value.trim();
+      if (!/^\d{6}$/.test(code)) {
+        status.textContent = "Please enter the 6-digit deletion code.";
+        input.focus();
+        return;
+      }
+      if (getToken() !== profileDeleteToken) {
+        profileDeleteRender("closed");
+        return;
+      }
+      var generation = profileDeleteGeneration;
+      var tok = profileDeleteToken;
+      status.textContent = "";
+      busy(true);
+      profileDeleteRequest("/profile/delete/confirm", { email: profileDeleteEmail, code: code }).then(function (res) {
+        busy(false);
+        if (res.ok && res.data.ok && res.data.deleted === true) {
+          try {
+            if (!localStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) === tok) localStorage.removeItem(TOKEN_KEY);
+          } catch (e) {}
+          applySignedOutUI();
+          [phoneIn, emailIn, nameIn].forEach(function (e) { if (e) e.value = ""; });
+          var successSaved = document.getElementById("req10-success-saved");
+          var successList = document.getElementById("req10-success-saved-list");
+          if (successSaved) successSaved.hidden = true;
+          if (successList) successList.textContent = "";
+          profileDeleteNotice(
+            res.data.message || "Your profile, saved requests, and drop-alert subscription have been deleted.",
+            res.data.note || ""
+          );
+          return;
+        }
+        if (generation !== profileDeleteGeneration) return;
+        if (profileDeleteMissing(res)) return;
+        status.textContent = profileDeleteError(res, "We couldn't delete your profile. Please try again in a moment.");
+      }).catch(function () {
+        busy(false);
+        if (generation === profileDeleteGeneration) status.textContent = "We couldn't delete your profile. Please try again in a moment.";
+      });
+    }
+    if (state === "start") {
+      controls.push(deleteButton("Send deletion code", "req10-send", panel, sendCode));
+    } else {
+      controls.push(deleteButton("Permanently delete profile", "req10-send profile-delete-confirm", panel, confirmDelete));
+      controls.push(deleteButton("Send a new code", "req10-text-btn", panel, sendCode));
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); confirmDelete(); }
+      });
+    }
+    controls.push(deleteButton("Cancel", "req10-text-btn profile-delete-cancel", panel, function () {
+      profileDeleteRender("closed");
+    }));
+  }
+  // Hide the deletion panel when the request form is reopened.
   function openReq(opts) {
     var o = typeof opts === "string" ? { type: "decant_10ml", fragrance: opts } : (opts || {});
+    profileDeleteRender("closed");
     currentType = o.type === "special_request" ? "special_request" : "decant_10ml";
     lastFocus = document.activeElement;
     stopResendTimer();
@@ -6218,9 +6421,11 @@ function closeAddToHome() {
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d || {} }; });
     }).then(function (res) {
-      if (res.status === 200 && res.d.ok && res.d.url) { window.location.href = res.d.url; return; }
+      var consentUnavailable = res.d.code === "terms_consent_unavailable" || res.d.terms_consent === "unavailable";
+      if (!consentUnavailable && res.status === 200 && res.d.ok && res.d.url) { window.location.href = res.d.url; return; }
       var msg;
-      if (res.status === 409) msg = "One of the items in your bag just sold out or is no longer available. Please remove it and try again.";
+      if (consentUnavailable) msg = "Checkout is temporarily unavailable. Please try again in a moment.";
+      else if (res.status === 409) msg = "One of the items in your bag just sold out or is no longer available. Please remove it and try again.";
       else if (res.status === 400) msg = "We couldn't start checkout for this bag. Please review your items and try again.";
       else msg = "Checkout is temporarily unavailable. Please try again in a moment.";
       showErr(msg);
@@ -6262,6 +6467,50 @@ function closeAddToHome() {
     document.getElementById("order-subtotal").textContent = sub != null ? money(sub) : "";
     document.getElementById("order-shipping").textContent = ship === 0 ? "Free" : money(ship);
     document.getElementById("order-total").textContent = total != null ? money(total) : "";
+    var previousNumber = document.getElementById("order-number");
+    if (previousNumber) previousNumber.remove();
+    var number = typeof d.order_number === "string" ? d.order_number.trim() : "";
+    if (number && (d.paid === true || d.payment_status === "paid")) {
+      var row = document.createElement("div");
+      row.className = "order-number";
+      row.id = "order-number";
+      var label = document.createElement("span");
+      label.className = "order-number-text";
+      label.textContent = "Order number: ";
+      var value = document.createElement("strong");
+      value.textContent = number;
+      label.appendChild(value);
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "order-number-copy";
+      copy.textContent = "Copy";
+      copy.setAttribute("aria-label", "Copy order number " + number);
+      var selectNumber = function () {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(value);
+          var selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          return document.execCommand("copy");
+        } catch (e) { return false; }
+      };
+      var doneCopy = function (ok) {
+        copy.textContent = ok ? "Copied" : "Select to copy";
+        setTimeout(function () { copy.textContent = "Copy"; }, 1600);
+      };
+      copy.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(number).then(function () { doneCopy(true); }, function () { doneCopy(selectNumber()); });
+        } else {
+          doneCopy(selectNumber());
+        }
+      });
+      row.appendChild(label);
+      row.appendChild(copy);
+      var lead = orderModal.querySelector(".order-lead");
+      lead.parentNode.insertBefore(row, lead.nextSibling);
+    }
     orderModal.hidden = false;
   }
   var toast = document.getElementById("checkout-toast"), toastTimer = null;
