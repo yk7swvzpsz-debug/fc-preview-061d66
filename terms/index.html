@@ -56,6 +56,9 @@
   .legal-footer a { color: inherit; text-decoration: none; }
   .legal-footer a[aria-current="page"] { text-decoration: underline; text-underline-offset: 3px; }
   @media (hover: hover) and (pointer: fine) { .legal-footer a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+  .legal-footer .footer-support { margin-top: 8px; }
+  .legal-footer .footer-support a { text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+  body:not(.dark) .legal-footer, body:not(.dark) .legal-footer a { color: #6e6e73; }
 </style>
 <script>
 (function () {
@@ -70,6 +73,10 @@
   if (dark) document.documentElement.classList.add("dark-boot");
 })();
 </script>
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="../favicon-512x512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 </head>
 <body>
 <script>
@@ -179,6 +186,7 @@
     <span aria-hidden="true">·</span>
     <a href="../privacy/">Privacy</a>
   </nav>
+  <p class="footer-support">Help with an order: <a href="mailto:support@ambrette.store">support@ambrette.store</a></p>
 </footer>
 </body>
 </html>
