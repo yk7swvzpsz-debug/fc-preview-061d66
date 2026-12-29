@@ -269,9 +269,29 @@ const PAGE_CSS = ''
 + '.dp-aka { margin-top: 8px; font-size: 13px; color: #8e8e93; }\n'
 + '.dp-policy { margin-top: 8px; font-size: 13.5px; line-height: 1.5; color: #6e6e73; }\n'
 + '.dp-policy a { color: inherit; }\n'
-+ '.dp-more { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 18px; }\n'
-+ '.dp-more a { color: inherit; text-decoration: none; font-size: 14px; }\n'
-+ '.dp-more a:hover { text-decoration: underline; }\n'
++ ".dc-more { margin-top: 8px; }\n"
++ ".dc-grid, .dc-grid * { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif; }\n"
++ ".dc-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; align-items: stretch; }\n"
++ ".dc-grid > li { min-width: 0; }\n"
++ ".dc-card { display: flex; flex-direction: column; height: 100%; border: 1px solid #eee; border-radius: 4px; overflow: hidden; background: #fff; color: #111; text-decoration: none; transition: box-shadow 220ms ease, border-color 220ms ease, transform 220ms ease; }\n"
++ ".dc-card:focus-visible { outline: 2px solid rgba(0,0,0,0.35); outline-offset: 2px; }\n"
++ ".dc-photo { display: block; flex-shrink: 0; background: #fafafa; }\n"
++ ".dc-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; padding: 8px; background: #fafafa; transition: transform 220ms ease; }\n"
++ ".dc-photo { overflow: hidden; aspect-ratio: 1 / 1; }\n"
++ ".dc-info { display: flex; flex-direction: column; flex: 1; padding: 16px; }\n"
++ ".dc-brand { display: block; font-size: 12px; color: #333; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }\n"
++ ".dc-name { display: block; font-size: 16px; font-weight: 400; line-height: 1.3; margin: 4px 0 8px; overflow-wrap: anywhere; }\n"
++ ".dc-price { display: block; margin-top: auto; padding-top: 6px; font-size: 15px; font-variant-numeric: tabular-nums; }\n"
++ ".dc-price .retail { text-decoration: line-through; color: #888; margin-right: 8px; font-weight: 500; }\n"
++ ".dc-price .sale { color: #c00; font-weight: 600; }\n"
++ ".dc-price .now { font-weight: 700; }\n"
++ "body.dark .dc-card { border-color: #333; background: #1a1a1a; color: #eee; }\n"
++ "body.dark .dc-brand { color: #aaa; }\n"
++ "body.dark .dc-price .retail { color: #8e8e93; }\n"
++ "body.dark .dc-card:focus-visible { outline-color: rgba(255,255,255,0.55); }\n"
++ "@media (hover: hover) { .dc-card:hover { transform: translateY(-2px); border-color: #dcdce0; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.09), 0 2px 6px rgba(0, 0, 0, 0.04); } body.dark .dc-card:hover { border-color: #4a4a4f; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3); } .dc-card:hover img { transform: scale(1.03); } }\n"
++ "@media (max-width: 760px) { .dc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .dc-info { padding: 12px; } .dc-brand { font-size: 11px; } .dc-name { font-size: 15px; } }\n"
++ "@media (prefers-reduced-motion: reduce) { .dc-card, .dc-photo img { transition: none; } }\n"
 + '@media (max-width: 760px) { .dp { padding: 4px 16px 32px; } .dp-grid { grid-template-columns: 1fr; gap: 18px; } .dp h1 { font-size: 25px; } .dp-photo { border-radius: 18px; } }\n'
 + '.site-footer { text-align: center; padding: 24px 24px 64px; font-size: 12px; line-height: 1.5; color: #86868b; }\n'
 + '.site-footer p { max-width: 34em; margin: 0 auto; }\n'
@@ -390,6 +410,7 @@ function pageFor(item, slug, all) {
   if (aliases.length) ld.alternateName = aliases.map((a) => (a.inName ? a.text : a.text + ' ' + pname) + ' 10ml decant');
 
   const others = all.filter((x) => x.slug !== slug && x.item.brand === brand);
+  const more = others.concat(all.filter((x) => x.slug !== slug && x.item.brand !== brand));
   const kind = [genderText(item.gender), concentrationOf(item), '10ml decant'].filter(Boolean).join(' · ');
   const shopItem = root + '?tab=travel&decant=' + encodeURIComponent(slug);
 
@@ -419,8 +440,7 @@ function pageFor(item, slug, all) {
     + '<section>\n<h2>Shipping &amp; returns</h2>\n'
     + '<p class="dp-policy">Free US Ground shipping on orders of $49 or more after discounts; orders under $49 pay $5.00 flat-rate US Ground shipping. United States shipping only. Because each decant is freshly filled, decants are final sale except for items that arrive damaged, leaking, missing or incorrect. See our <a href="' + root + 'terms/">Terms</a>.</p>\n'
     + '</section>\n'
-    + (others.length ? '<section>\n<h2>More ' + esc(brand) + ' 10ml decants</h2>\n<ul class="dp-more">' + others.map((x) => '<li><a href="../' + x.slug + '/">' + esc(productName(x.item)) + ' 10ml Decant</a></li>').join('') + '</ul>\n</section>\n' : '')
-    + '<section>\n<h2>All decants</h2>\n<ul class="dp-more">' + all.filter((x) => x.slug !== slug).map((x) => '<li><a href="../' + x.slug + '/">' + esc(x.item.brand + ' ' + productName(x.item)) + ' 10ml Decant</a></li>').join('') + '</ul>\n</section>\n'
+    + (more.length ? "<section class=\"dc-more\" id=\"more-decants\"><h2>More decants</h2>" + cardGrid(more, root) + "</section>\n" : "")
     + '</main>\n'
     + footerMarkup(root)
     + (IS_PREVIEW ? bannerMarkup() + '\n' : '')
@@ -428,6 +448,30 @@ function pageFor(item, slug, all) {
     + THEME_JS
     + '</body>\n</html>\n';
   return headCommon(root, title, desc, url, img.abs) + body;
+}
+
+function cardGrid(entries, root) {
+  const base = root + 'decants/';
+  return '<ul class="dc-grid">' + entries.map((x) => {
+    const item = x.item;
+    const im = imageFor(item);
+    let src = im.rel;
+    if (im.composite) {
+      const file = im.rel.split('/').pop().replace(/\.[^.]+$/, '');
+      const thumb = 'images/10ml/thumbs/' + file + '.webp';
+      if (fs.existsSync(path.join(ROOT, thumb))) src = thumb;
+    }
+    const pname = productName(item);
+    const image = src
+      ? '<img src="' + esc(root + src.split('/').map(encodeURIComponent).join('/')) + '" alt="' + esc(item.brand + ' ' + pname + ' 10ml decant') + '" width="600" height="600" loading="lazy" decoding="async">'
+      : '';
+    return '<li><a class="dc-card" href="' + esc(base + x.slug + '/') + '">'
+      + '<div class="dc-photo">' + image + '</div>'
+      + '<div class="dc-info"><div class="dc-brand">' + esc(item.brand) + '</div>'
+      + '<div class="dc-name">' + esc(pname) + '</div>'
+      + '<div class="dc-price">' + priceHtml(item) + '</div></div>'
+      + '</a></li>';
+  }).join('') + '</ul>';
 }
 
 function indexPage(all) {
@@ -444,7 +488,7 @@ function indexPage(all) {
     + '<main class="dp">\n'
     + '<a class="dp-back" href="' + root + '?tab=travel">‹ Back to the shop</a>\n'
     + '<h1>All 10ml Decants</h1>\n'
-    + '<ul class="dp-more" style="margin-top:18px">' + all.map((x) => '<li><a href="./' + x.slug + '/">' + esc(x.item.brand + ' ' + productName(x.item)) + ' 10ml Decant</a></li>').join('') + '</ul>\n'
+    + "<div style=\"margin-top:18px\">" + cardGrid(all, root) + "</div>\n"
     + '</main>\n'
     + footerMarkup(root)
     + (IS_PREVIEW ? bannerMarkup() + '\n' : '')
