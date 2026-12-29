@@ -1985,7 +1985,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
 })();
 </script>
 <header>
-  <h1 id="logo-home" role="button" tabindex="0" aria-label="Fragrance Catalog, back to 10ml Travel">Fragrance Catalog</h1>
+  <h1 id="logo-home" role="button" tabindex="0" aria-label="Ambrette, back to 10ml Travel">Ambrette</h1>
   <div class="header-actions">
     <div class="view-toggle">
     <button id="view-1" type="button" onclick="setView(1)" title="1 column" aria-label="1 column">
@@ -2333,7 +2333,7 @@ function applySettings(settings) {
   const title = safe.siteTitle || DEFAULT_SETTINGS.siteTitle;
   document.title = title;
   const heading = document.querySelector('header h1');
-  if (heading) heading.textContent = title;
+  if (heading) heading.textContent = 'Ambrette';
   const og = document.querySelector('meta[property="og:title"]');
   if (og) og.setAttribute('content', title);
   document.querySelectorAll('.tab[data-filter]').forEach(function (tab) {
