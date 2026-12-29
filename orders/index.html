@@ -1230,6 +1230,9 @@ html.dark .payment-badge { background: #3d3018; color: #f5d58f; }
     });
   });
   new MutationObserver(load).observe(app, { attributes: true, attributeFilter: ["hidden"] });
+  // The sign-in stores the token just after the app is shown, so retry briefly until it is there.
+  var tries = 0;
+  (function waitToken() { if (app.hidden) return; if (tok()) { load(); return; } if (++tries < 20) setTimeout(waitToken, 250); })();
   document.getElementById("o-refresh") && document.getElementById("o-refresh").addEventListener("click", load);
   load();
 })();
