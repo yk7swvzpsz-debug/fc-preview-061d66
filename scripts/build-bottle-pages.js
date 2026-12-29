@@ -73,6 +73,10 @@ function shortConc(c) {
 function bottleType(item) {
   return /^retail/i.test(String(item.type || '').trim()) ? 'Retail' : 'Tester';
 }
+function isNoCap(item) {
+  const t = String(item.cap || '').trim().toLowerCase();
+  return /^(no|n|false|0|no cap)$/.test(t);
+}
 // Contiguous US plus Washington, D.C.; excludes Alaska, Hawaii and US territories.
 const SHIPPING_REGIONS = 'AL AZ AR CA CO CT DE DC FL GA ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 function bottleSlug(item) {
@@ -209,6 +213,8 @@ function baseCss(root) {
 + 'body.dark .dp-add { background: #f5f5f7; color: #111; }\n'
 + '.dp-shop { display: block; width: 100%; text-align: center; border: 1px solid #ddd; color: inherit; text-decoration: none; font-size: 14px; font-weight: 500; padding: 11px 16px; border-radius: 10px; margin-bottom: 16px; }\n'
 + 'body.dark .dp-shop { border-color: #333; }\n'
++ '.dp-tester-note { font-family: ' + FONT + '; font-size: 13px; line-height: 1.5; color: #555; margin: 0 0 16px; }\n'
++ 'body.dark .dp-tester-note { color: #aaa; }\n'
 + '.dp-trust { background: #f5f5f7; border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: 13px; line-height: 1.45; }\n'
 + 'body.dark .dp-trust { background: #1c1c1e; }\n'
 + '.dp-trust-line { display: flex; flex-wrap: wrap; gap: 6px; font-weight: 600; margin-bottom: 5px; }\n'
@@ -289,15 +295,31 @@ function priceHtml(item) {
   return '<span class="sale">$' + money(sale || retail) + '</span>';
 }
 
+function bottleCondition(item, short) {
+  let cond;
+  if (bottleType(item) === 'Retail') {
+    cond = 'Brand-new, unused authentic retail bottle.';
+  } else if (short) {
+    cond = 'Authentic, brand-new, unused tester; same fragrance as retail. Ships in a plain tester box or unboxed.';
+  } else {
+    cond = "Authentic, brand-new, unused manufacturer tester. Contains the same fragrance as the brand's standard retail bottles. Ships in a plain tester box or unboxed.";
+  }
+  if (isNoCap(item)) cond += short ? ' No Cap.' : ' No Cap: ships without a decorative cap.';
+  return cond;
+}
+
 function bottleDescription(item) {
   const core = bottleTitleCore(item);
-  const tp = bottleType(item);
-  const cond = tp === 'Retail'
-    ? 'Brand-new, unused authentic retail bottle.'
-    : 'Brand-new, unused authentic manufacturer tester. Ships in a plain tester box or unboxed.';
+  const cond = bottleCondition(item);
   const notes = notesList(item);
   const noteStr = notes.length ? ' Notes: ' + notes.map((x) => x[0].toLowerCase() + ' ' + x[1]).join('; ') + '.' : '';
   return core + '. ' + cond + noteStr + ' 14-day returns if unopened with our inner tamper-evident seal intact.';
+}
+
+function bottleFeedDescription(item) {
+  const notes = notesList(item);
+  const noteStr = notes.length ? ' Notes: ' + notes.map((x) => x[0].toLowerCase() + ' ' + x[1]).join('; ') + '.' : '';
+  return bottleTitleCore(item) + '. ' + bottleCondition(item, true) + noteStr;
 }
 
 function cardGrid(entries, root) {
@@ -378,9 +400,7 @@ function pageFor(item, slug, allAvailable) {
   const kind = [genderText(item.gender), item.concentration, item.size, tp === 'Retail' ? 'Retail Bottle' : 'New Tester'].filter(Boolean).join(' · ');
   const shopItem = root + '?tab=full&bottle=' + encodeURIComponent(slug);
 
-  const trustFoot = tp === 'Retail'
-    ? 'Brand-new, unused authentic retail bottle. Not affiliated with or endorsed by any brand.'
-    : 'Brand-new, unused authentic manufacturer tester. Ships in a plain tester box or unboxed. Not affiliated with or endorsed by any brand.';
+  const trustFoot = 'Not affiliated with or endorsed by any brand.';
 
   const body = headerMarkup(root) + '\n'
     + '<main class="dp">\n'
@@ -393,6 +413,7 @@ function pageFor(item, slug, allAvailable) {
     + '<div class="dp-kind">' + esc(kind) + '</div>\n'
     + (isSold ? '<div class="dp-sold-badge">Sold — No Longer Available</div>\n' : '')
     + '<div class="dp-price">' + priceHtml(item) + '</div>\n'
+    + '<p class="dp-tester-note">' + esc(bottleCondition(item)) + '</p>\n'
     + (!isSold
       ? '<a class="dp-add" id="dp-add" href="' + esc(shopItem + '&add=1') + '" rel="nofollow">Add to Bag — $' + money(price) + '</a>\n'
       : '<a class="dp-add" href="' + root + 'bottles/">Browse Available Full Bottles</a>\n')
@@ -481,7 +502,7 @@ function buildMerchantFeed(availableBottles, decantEntries) {
       '    <item>',
       '      <g:id>' + xmlEsc('fb-' + x.slug) + '</g:id>',
       '      <g:title>' + xmlEsc(bottleTitleCore(it)) + '</g:title>',
-      '      <g:description>' + xmlEsc(bottleDescription(it)) + '</g:description>',
+      '      <g:description>' + xmlEsc(bottleFeedDescription(it)) + '</g:description>',
       '      <g:link>' + xmlEsc(SITE + '/bottles/' + x.slug + '/') + '</g:link>',
       '      <g:image_link>' + xmlEsc(img.abs) + '</g:image_link>',
       '      <g:availability>in_stock</g:availability>',
