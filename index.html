@@ -6477,34 +6477,7 @@ function closeAddToHome() {
       var value = document.createElement("strong");
       value.textContent = number;
       label.appendChild(value);
-      var copy = document.createElement("button");
-      copy.type = "button";
-      copy.className = "order-number-copy";
-      copy.textContent = "Copy";
-      copy.setAttribute("aria-label", "Copy order number " + number);
-      var selectNumber = function () {
-        try {
-          var range = document.createRange();
-          range.selectNodeContents(value);
-          var selection = window.getSelection();
-          selection.removeAllRanges();
-          selection.addRange(range);
-          return document.execCommand("copy");
-        } catch (e) { return false; }
-      };
-      var doneCopy = function (ok) {
-        copy.textContent = ok ? "Copied" : "Select to copy";
-        setTimeout(function () { copy.textContent = "Copy"; }, 1600);
-      };
-      copy.addEventListener("click", function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(number).then(function () { doneCopy(true); }, function () { doneCopy(selectNumber()); });
-        } else {
-          doneCopy(selectNumber());
-        }
-      });
       row.appendChild(label);
-      row.appendChild(copy);
       var lead = orderModal.querySelector(".order-lead");
       lead.parentNode.insertBefore(row, lead.nextSibling);
     }
