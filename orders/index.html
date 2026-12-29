@@ -1471,9 +1471,11 @@ html.dark .payment-badge { background: #3d3018; color: #f5d58f; }
   }
   document.getElementById("ld-refresh").addEventListener("click", loadAll);
   new MutationObserver(function () { if (!app.hidden && !loaded) loadAll(); if (app.hidden) loaded = false; }).observe(app, { attributes: true, attributeFilter: ["hidden"] });
-  loadAll();
+  // The sign-in stores the token just after the app is shown, so keep checking briefly until it is there.
+  var ldTries = 0;
+  (function ldWait() { if (loaded) return; if (!app.hidden && tok()) { loadAll(); return; } if (++ldTries < 60) setTimeout(ldWait, 250); })();
 })();
 /* END LOCAL DELIVERY (friends-only) */
-<\/script>
+</script>
 </body>
 </html>
