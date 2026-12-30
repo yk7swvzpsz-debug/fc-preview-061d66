@@ -2112,6 +2112,101 @@ body.dark .profile-delete-panel p { color: #c7c7cc; }
 body.dark .profile-delete-panel .profile-delete-status { color: #ff6961; }
 .profile-delete-panel .req10-text-btn { display: inline-block; margin: 12px 16px 0 0; }
 .profile-delete-panel .profile-delete-confirm { background: #b00000; color: #fff; }
+
+/* BEGIN PREVIEW ENGRAVING MOCKUP */
+#eng-hero, #eng-hero *, .eng-option, .eng-option *, .eng-bag {
+ font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
+ box-sizing: border-box;
+}
+#eng-hero {
+ position: relative; overflow: hidden; isolation: isolate;
+ max-width: 1120px; margin: 4px auto 16px; width: calc(100% - 24px);
+ padding: 16px 16px 14px; border-radius: 20px;
+ color: #29231c; border: 1px solid #e5d8c3;
+ background: radial-gradient(ellipse at 70% 48%, #fffdf7 0%, rgba(255,253,247,0) 62%), linear-gradient(135deg,#f7f0e4 0%,#efe3d0 100%);
+}
+#eng-hero .eng-eyebrow { font-size: 10px; line-height: 1.2; letter-spacing: 1.8px; text-transform: uppercase; font-weight: 600; color: #80643d; margin-bottom: 5px; }
+#eng-hero .eng-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+#eng-hero h2 { margin: 0; font-size: 32px; line-height: 1.05; font-weight: 500; letter-spacing: -1px; color: inherit; }
+#eng-hero .eng-copy { margin: 6px 0 0; font-size: 13px; line-height: 1.35; color: #625546; }
+#eng-hero .eng-cta { flex: none; border: 0; border-radius: 999px; background: #29231c; color: #fffaf0; padding: 0 14px; height: 36px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+#eng-hero .eng-stage { position: relative; height: 112px; margin: 0; }
+#eng-hero .eng-stage::before { content: ""; position: absolute; inset: 8px 8% 4px; border-radius: 50%; background: radial-gradient(ellipse,rgba(139,105,61,.18),rgba(139,105,61,0) 70%); }
+#eng-hero .eng-bottle { position: absolute; left: 50%; top: 50%; height: 326px; width: 111px; transform: translate(-50%,-50%) rotate(-86deg); }
+#eng-hero .eng-bottle img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(3px 2px 5px rgba(58,40,20,.22)); }
+#eng-hero .eng-hero-etch { position: absolute; left: 47%; top: 65%; transform: translate(-50%,-50%) rotate(86deg); width: 154px; height: 54px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; pointer-events: none; }
+#eng-hero .eng-hero-etch::before, #eng-hero .eng-hero-etch::after { content: ""; width: 24px; border-top: 1px solid currentColor; opacity: .55; }
+.eng-etch-text { display: block; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; line-height: 1.3; max-width: 100%; overflow-wrap: anywhere; }
+#eng-hero .eng-hero-etch .eng-etch-text { margin: 2px 0; font-size: 17px; }
+.eng-gold { color: #8a6116 !important; }
+.eng-silver { color: #555b62 !important; }
+.eng-frosted { color: #77736c !important; }
+.eng-etch-text, #eng-hero .eng-hero-etch { }
+.eng-etch-text { text-shadow: 0 1px 0 rgba(255,255,255,.95), 0 -1px 0 rgba(60,45,25,.22); }
+#eng-hero .eng-controls { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+#eng-hero input, .eng-option input {
+ display: block; width: 100%; min-width: 0; height: 40px; padding: 0 12px;
+ border: 1px solid #d8cbb8; border-radius: 10px; background: rgba(255,255,255,.88);
+ color: #222; font-size: 16px; font-weight: 400; outline: none;
+ -webkit-user-select: text; user-select: text;
+}
+#eng-hero input::placeholder, .eng-option input::placeholder { color: #756b5e; opacity: 1; }
+#eng-hero input:focus-visible, .eng-option input:focus-visible, #eng-hero button:focus-visible, .eng-option button:focus-visible { outline: 2px solid #9a7436; outline-offset: 2px; }
+.eng-finishes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#eng-hero .eng-chip, .eng-option .eng-chip {
+ display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+ flex: 1 1 auto; min-height: 32px; padding: 4px 7px; margin: 0;
+ border: 1px solid #d8cbb8; border-radius: 999px; background: transparent;
+ color: inherit; font-size: 12px; font-weight: 500; white-space: nowrap; cursor: pointer; line-height: 1.2;
+}
+#eng-hero .eng-chip[aria-pressed="true"], .eng-option .eng-chip[aria-pressed="true"] { background: #29231c; border-color: #29231c; color: #fffaf0; }
+.eng-swatch { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 1px solid rgba(80,65,45,.3); display: inline-block; }
+.eng-swatch-gold { background: linear-gradient(135deg,#f3dfa5,#b98d35 55%,#e6cc8b); }
+.eng-swatch-silver { background: linear-gradient(135deg,#fff,#a7acb1 55%,#eceef0); }
+.eng-swatch-frosted { background: repeating-linear-gradient(45deg,#f8f7f3 0 2px,#dedbd4 2px 4px); }
+.eng-option { margin: 14px 0 4px; padding: 0 12px; border: 1px solid #e2d6c3; border-radius: 14px; background: #faf6ef; color: #29231c; text-align: left; cursor: default; }
+.eng-option[hidden], .eng-panel[hidden], #eng-hero[hidden] { display: none !important; }
+.eng-option .eng-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; padding: 10px 0; margin: 0; border: 0; background: none; color: inherit; text-align: left; font-size: 14px; font-weight: 600; cursor: pointer; }
+.eng-option .eng-price { margin-left: auto; font-size: 13px; font-weight: 500; margin-right: 8px; }
+.eng-option .eng-plus { font-size: 18px; font-weight: 400; width: 14px; text-align: center; }
+.eng-panel { padding: 0 0 12px; display: grid; gap: 8px; }
+.eng-label-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #665a4b; }
+.eng-popup-preview { min-height: 64px; padding: 10px; border-radius: 10px; background: linear-gradient(110deg,#e9e3d8,#fffdf8 30%,#f4efe6 65%,#e6dfd3); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; }
+.eng-popup-preview .eng-etch-text { font-size: 19px; }
+.eng-popup-preview .eng-finish-label { font-size: 11px; color: #665e53; }
+.eng-option .eng-note { margin: 0; font-size: 11px; line-height: 1.35; color: #706454; }
+.eng-bag { margin: 6px 0; padding: 7px 9px; border-radius: 8px; background: #f5eee2; color: #493a27; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+body.dark #eng-hero { color: #f8f1e5; border-color: #494034; background: radial-gradient(ellipse at 65% 48%,#514333 0%,rgba(81,67,51,0) 65%),linear-gradient(135deg,#211c17,#171411); }
+body.dark #eng-hero .eng-eyebrow { color: #d7b982; }
+body.dark #eng-hero .eng-copy { color: #d2c6b5; }
+body.dark #eng-hero .eng-cta { background: #ead8b8; color: #211b14; }
+body.dark #eng-hero input, body.dark .eng-option input { background: #211d18; color: #fff; border-color: #5c5040; }
+body.dark #eng-hero input::placeholder, body.dark .eng-option input::placeholder { color: #b8ac9c; }
+body.dark #eng-hero .eng-chip, body.dark .eng-option .eng-chip { border-color: #625544; }
+body.dark #eng-hero .eng-chip[aria-pressed="true"], body.dark .eng-option .eng-chip[aria-pressed="true"] { background: #ead8b8; border-color: #ead8b8; color: #211b14; }
+body.dark .eng-option { background: #211d18; border-color: #494034; color: #f8f1e5; }
+body.dark .eng-label-row, body.dark .eng-option .eng-note { color: #c2b5a3; }
+body.dark .eng-bag { background: #30281e; color: #f0dfc3; }
+@media (max-width: 360px) {
+ #eng-hero { padding: 13px 11px; }
+ #eng-hero h2 { font-size: 28px; }
+ #eng-hero .eng-bottle { height: 270px; width: 92px; }
+ #eng-hero .eng-hero-etch { width: 126px; }
+ #eng-hero .eng-chip, .eng-option .eng-chip { font-size: 11px; padding: 4px 5px; gap: 3px; }
+}
+@media (min-width: 700px) {
+ #eng-hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 28px; padding: 28px 34px; }
+ #eng-hero .eng-intro { grid-column: 1; grid-row: 1; align-self: end; }
+ #eng-hero .eng-stage { grid-column: 2; grid-row: 1 / 3; height: 190px; }
+ #eng-hero .eng-bottle { height: 490px; width: 167px; }
+ #eng-hero .eng-hero-etch { width: 230px; }
+ #eng-hero .eng-hero-etch .eng-etch-text { font-size: 26px; }
+ #eng-hero .eng-controls { grid-column: 1; grid-row: 2; margin-top: 20px; align-self: start; }
+ #eng-hero h2 { font-size: 44px; }
+ #eng-hero .eng-copy { font-size: 15px; }
+}
+.mode-switch-row.eng-target { scroll-margin-top: 12px; }
+/* END PREVIEW ENGRAVING MOCKUP */
 </style>
 <meta name="apple-mobile-web-app-title" content="Ambrette">
 <title>Ambrette | 10ml Fragrance Decants &amp; Authentic Designer Perfume</title>
@@ -2295,6 +2390,25 @@ body.dark .profile-delete-panel .profile-delete-status { color: #ff6961; }
     <button class="theme-toggle" onclick="toggleTheme()"><span class="knob"></span><span class="icon moon">🌙</span><span class="icon sun">☀️</span></button>
   </div>
 </header>
+<!-- BEGIN PREVIEW ENGRAVING HERO MOCKUP -->
+<section id="eng-hero" aria-labelledby="eng-hero-title">
+ <div class="eng-intro">
+  <div class="eng-eyebrow">Custom laser engraving</div>
+  <div class="eng-heading"><h2 id="eng-hero-title">Make it yours</h2><button type="button" class="eng-cta" id="eng-hero-cta">Shop decants <span aria-hidden="true">↓</span></button></div>
+  <p class="eng-copy">Add a name or a short message to your 10ml decant, hand-finished in gold, silver, or a frosted etch.</p>
+ </div>
+ <div class="eng-stage">
+  <div class="eng-bottle">
+   <img src="images/atomizer-10ml.png" alt="10ml glass decant bottle with a custom engraving preview" width="745" height="2189">
+   <div class="eng-hero-etch eng-gold" id="eng-hero-etch"><span class="eng-etch-text eng-gold" id="eng-hero-text">Your name</span></div>
+  </div>
+ </div>
+ <div class="eng-controls">
+  <input id="eng-hero-input" type="text" maxlength="18" placeholder="Try your name or a short message" aria-label="Preview your engraving, up to 18 characters" autocomplete="off" enterkeyhint="done">
+  <div class="eng-finishes" id="eng-hero-finishes" role="group" aria-label="Engraving finish"></div>
+ </div>
+</section>
+<!-- END PREVIEW ENGRAVING HERO MOCKUP -->
 <div class="mode-switch-row">
   <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Catalog mode">
     <button type="button" class="mode-pill" data-mode="full" role="tab" aria-selected="false">Full Bottles</button>
@@ -3565,6 +3679,7 @@ const pcCarousel = (function () {
     card.notes.hidden = rows.length === 0;
     if (typeof window.fcBagSyncPopup === "function") window.fcBagSyncPopup(card.el, item);
     if (typeof window.fcSpecialReqSyncPopup === "function") window.fcSpecialReqSyncPopup(card.el, item);
+    if (typeof window.fcEngravingSyncPopup === "function") window.fcEngravingSyncPopup(card.el, item);
     card.info.scrollTop = 0;
   }
   function buildSlots() {
@@ -6658,6 +6773,7 @@ function closeAddToHome() {
       row.appendChild(th); row.appendChild(info);
       body.appendChild(row);
     });
+    if (typeof window.fcEngravingRenderBag === "function") window.fcEngravingRenderBag(bag, body);
     var sub = subtotalCents();
     var disc = promoDiscountCents();
     var pay = payableSubtotalCents();
@@ -6973,6 +7089,7 @@ function closeAddToHome() {
           return;
         }
         if (addItem(it)) {
+          if (typeof window.fcEngravingAdded === "function") window.fcEngravingAdded(cardEl, it);
           flash(b, "Added \u2713", function (x) { var i2 = x._item; x.textContent = "Add to Bag \u2014 $" + (i2 ? promoPriceText(i2.travelPrice || i2.sale || 0) : ""); });
           clearTimeout(b._closeT);
           b._closeT = setTimeout(function () {
@@ -7699,6 +7816,7 @@ function closeAddToHome() {
     }
   })();
 
+  window.fcEngravingRefreshBag = function () { if (drawer.classList.contains("open")) { renderDrawer(); } };
   window.fcBagRefreshPromo = function () { if (drawer.classList.contains("open")) renderDrawer(); };
   syncBtn();
   renderRail();
@@ -8098,5 +8216,183 @@ requestAnimationFrame(function () {
   } catch (e) {}
 })();
 </script>
+<!-- BEGIN PREVIEW ENGRAVING MOCKUP SCRIPT -->
+<script>
+(function () {
+  var finishes = { gold: "Gold Leaf", silver: "Silver Leaf", frosted: "Frosted" };
+  var drafts = new Map(), committed = new Set(), existing = new Set();
+  var hero = { text: "", finish: "gold" };
+  var heroInput = document.getElementById("eng-hero-input");
+  function key(item) { return (String(item.brand || "") + "||" + String(item.name || "")).toLowerCase(); }
+  function limit(v) { return String(v || "").slice(0, 18); }
+  function node(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function showEtch(el, text, finish, fallback) {
+    el.textContent = text.trim() || fallback;
+    el.className = "eng-etch-text eng-" + finish;
+    el.setAttribute("data-length", String(text.length));
+  }
+  function chips(container, get, set) {
+    var buttons = [];
+    Object.keys(finishes).forEach(function (f) {
+      var b = node("button", "eng-chip");
+      b.type = "button";
+      b.setAttribute("data-finish", f);
+      var sw = node("span", "eng-swatch eng-swatch-" + f);
+      sw.setAttribute("aria-hidden", "true");
+      b.appendChild(sw);
+      b.appendChild(document.createTextNode(finishes[f]));
+      b.addEventListener("click", function (e) { e.stopPropagation(); set(f); });
+      container.appendChild(b);
+      buttons.push(b);
+    });
+    return function () {
+      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-finish") === get())); });
+    };
+  }
+  var syncHero = chips(document.getElementById("eng-hero-finishes"), function () { return hero.finish; }, function (f) { hero.finish = f; renderHero(); });
+  function renderHero() {
+    var t = document.getElementById("eng-hero-text");
+    showEtch(t, hero.text, hero.finish, "Your name");
+    document.getElementById("eng-hero-etch").className = "eng-hero-etch eng-" + hero.finish;
+    var wide = window.matchMedia("(min-width: 700px)").matches;
+    var small = window.matchMedia("(max-width: 360px)").matches;
+    var base = wide ? 26 : small ? 13 : 17;
+    var len = (hero.text.trim() || "Your name").length;
+    t.style.fontSize = (len > 11 ? base * Math.max(.62, 11 / len) : base) + "px";
+    t.style.letterSpacing = len > 11 ? ".5px" : "";
+    syncHero();
+  }
+  heroInput.addEventListener("input", function () {
+    hero.text = limit(heroInput.value);
+    heroInput.value = hero.text;
+    renderHero();
+  });
+  heroInput.addEventListener("keydown", function (e) { if (e.key === "Enter") heroInput.blur(); });
+  document.getElementById("eng-hero-cta").addEventListener("click", function () {
+    if (currentSection !== "travel") document.querySelector('.mode-pill[data-mode="travel"]').click();
+    var target = document.querySelector(".mode-switch-row");
+    target.classList.add("eng-target");
+    setTimeout(function () {
+      target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }, 50);
+  });
+
+  function refreshBags() {
+    if (typeof window.fcEngravingRefreshBag === "function") window.fcEngravingRefreshBag();
+  }
+  var uid = 0;
+  window.fcEngravingSyncPopup = function (cardEl, item) {
+    var info = cardEl.querySelector(".pc-info");
+    if (!info) return;
+    var old = info.querySelector(".eng-option");
+    if (old) old.remove();
+    if (!item || !item.travel) return;
+    var add = info.querySelector(".bag-add-popup");
+    if (add && add.hidden) return;
+    var k = key(item);
+    var state = drafts.get(k);
+    if (!state) {
+      state = { open: false, text: "", finish: "gold" };
+      drafts.set(k, state);
+    }
+    var box = node("div", "eng-option");
+    var id = "eng-panel-" + (++uid);
+    var toggle = node("button", "eng-toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-controls", id);
+    var price = node("span", "eng-price", "+$—");
+    price.setAttribute("aria-label", "Price to be announced");
+    var plus = node("span", "eng-plus");
+    plus.setAttribute("aria-hidden", "true");
+    toggle.append(node("span", "", "Add engraving"), price, plus);
+    var panel = node("div", "eng-panel");
+    panel.id = id;
+    var labelRow = node("div", "eng-label-row");
+    var label = node("label", "", "Your engraving");
+    label.htmlFor = id + "-input";
+    var counter = node("span", "eng-counter");
+    labelRow.append(label, counter);
+    var input = node("input");
+    input.type = "text"; input.id = id + "-input"; input.maxLength = 18;
+    input.placeholder = "Name, initials, or a short message";
+    input.autocomplete = "off"; input.setAttribute("enterkeyhint", "done");
+    input.value = state.text;
+    var finishBox = node("div", "eng-finishes");
+    finishBox.setAttribute("role", "group"); finishBox.setAttribute("aria-label", "Engraving finish");
+    var preview = node("div", "eng-popup-preview");
+    preview.setAttribute("aria-live", "polite");
+    var etch = node("span", "eng-etch-text");
+    var finishLabel = node("span", "eng-finish-label");
+    preview.append(etch, finishLabel);
+    var note = node("p", "eng-note", "Preview mockup. Engraving price hasn't been set, and engraving isn't included in checkout yet.");
+    var syncChips = chips(finishBox, function () { return state.finish; }, function (f) { state.finish = f; update(); });
+    function update() {
+      toggle.setAttribute("aria-expanded", String(state.open));
+      panel.hidden = !state.open;
+      plus.textContent = state.open ? "−" : "+";
+      counter.textContent = state.text.length + "/18";
+      showEtch(etch, state.text, state.finish, "Your text");
+      etch.style.fontSize = state.text.length > 13 ? "15px" : "";
+      finishLabel.textContent = finishes[state.finish];
+      syncChips();
+      refreshBags();
+    }
+    toggle.addEventListener("click", function () {
+      state.open = !state.open;
+      if (state.open && !state.text && hero.text.trim()) {
+        state.text = hero.text; state.finish = hero.finish; input.value = state.text;
+      }
+      update();
+    });
+    input.addEventListener("input", function () {
+      state.text = limit(input.value);
+      input.value = state.text;
+      update();
+    });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") input.blur(); });
+    ["pointerdown","mousedown","touchstart","touchmove","touchend","click","dblclick","keydown","keyup"].forEach(function (type) {
+      box.addEventListener(type, function (e) { e.stopPropagation(); });
+    });
+    panel.append(labelRow, input, finishBox, preview, note);
+    box.append(toggle, panel);
+    info.insertBefore(box, add || info.querySelector(".pc-trust") || null);
+    update();
+  };
+  window.fcEngravingAdded = function (cardEl, item) {
+    if (!item || !item.travel) return;
+    var k = key(item);
+    committed.add(k);
+    refreshBags();
+  };
+  window.fcEngravingRenderBag = function (bag, body) {
+    var now = new Set();
+    bag.forEach(function (x, i) {
+      if (x.kind === "full_bottle") return;
+      var k = key(x);
+      now.add(k);
+      var d = drafts.get(k);
+      if (!committed.has(k) || !d || !d.open || !d.text.trim()) return;
+      var row = body.children[i];
+      if (!row) return;
+      var sub = row.querySelector(".bag-sub");
+      if (!sub) return;
+      var el = node("div", "eng-bag");
+      el.textContent = "Engraving: “" + d.text.trim() + "” · " + finishes[d.finish] + " · +$— (preview only)";
+      sub.insertAdjacentElement("afterend", el);
+    });
+    committed.forEach(function (k) {
+      if (existing.has(k) && !now.has(k)) committed.delete(k);
+    });
+    existing = now;
+  };
+  renderHero();
+})();
+</script>
+<!-- END PREVIEW ENGRAVING MOCKUP SCRIPT -->
 </body>
 </html>
