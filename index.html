@@ -125,6 +125,31 @@
 .grid.view-3 .card-badges { top: 2px; left: 2px; gap: 2px; max-width: calc(100% - 4px); }
 .grid.view-3 .card-info { padding: 8px 6px 10px; }
 .grid.view-3 .brand { font-size: 10px; letter-spacing: 0.3px; }
+
+/* Site-wide search: grouped results and tab match counts */
+.search-group-head {
+  grid-column: 1 / -1;
+  margin: 6px 2px 0;
+  padding: 8px 2px 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #8e8e93;
+}
+.search-group-head:first-child { margin-top: 0; padding-top: 2px; }
+body.dark .search-group-head { color: #98989d; }
+.mode-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 16px; height: 16px; padding: 0 5px; margin-left: 2px;
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  font-size: 10px; font-weight: 600; line-height: 1;
+  color: #6e6e73; background: rgba(60, 60, 67, 0.10);
+}
+.mode-count[hidden] { display: none !important; }
+body.dark .mode-count { color: #d1d1d6; background: rgba(235, 235, 245, 0.16); }
+.mode-pill.active .mode-count { color: #0b1a2b; background: rgba(255, 255, 255, 0.62); }
 .grid.view-3 .name { font-size: 12px; line-height: 1.25; margin: 2px 0 4px; overflow-wrap: anywhere; }
 .grid.view-3 .size { font-size: 10px !important; }
 .grid.view-3 .price { font-size: 12px; margin-top: 4px; }
@@ -2867,7 +2892,7 @@ function render() {
     return;
   }
   renderedList = filtered.slice();
-  filtered.forEach((item, index) => {
+  const appendCard = (item, index) => {
     const card = document.createElement("div");
     card.className = "card";
     card._item = item;
@@ -2907,7 +2932,19 @@ function render() {
       </div>
     `;
     grid.appendChild(card);
-  });
+  };
+  if (searchQueryText()) {
+    let index = 0;
+    siteSearchGroups().forEach(function (g) {
+      const head = document.createElement("div");
+      head.className = "search-group-head";
+      head.textContent = g.label;
+      grid.appendChild(head);
+      g.items.forEach(function (item) { appendCard(item, index++); });
+    });
+  } else {
+    filtered.forEach(appendCard);
+  }
   if (typeof fltAfterRender === "function") fltAfterRender();
   if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
   layoutDuoCards();
@@ -3133,8 +3170,72 @@ let renderedList = [];
 function navModal(dir) {
   if (window.pcCarousel) window.pcCarousel.step(dir);
 }
+function searchQueryText() {
+  return (document.getElementById("search")?.value || "").toLowerCase().trim();
+}
+function itemMatchesQuery(item, query) {
+  if (!query) return true;
+  const brand = String(item.brand || "").toLowerCase();
+  const name = String(item.name || "").toLowerCase();
+  const conc = String(item.concentration || "").toLowerCase();
+  return brand.includes(query) || name.includes(query) || conc.includes(query) || (brand + " " + name).includes(query);
+}
+function sortCatalogItems(list, sortBy, travel) {
+  if (sortBy === "price-asc") list.sort((a, b) => (travel ? (a.travelPrice || 0) : (a.sale || a.retail || 9999)) - (travel ? (b.travelPrice || 0) : (b.sale || b.retail || 9999)));
+  else if (sortBy === "price-desc") list.sort((a, b) => (travel ? (b.travelPrice || 0) : (b.sale || b.retail || 0)) - (travel ? (a.travelPrice || 0) : (a.sale || a.retail || 0)));
+  else if (sortBy === "alpha") list.sort((a, b) => (a.brand + " " + a.name).localeCompare(b.brand + " " + b.name));
+  return list;
+}
+function siteSearchGroups() {
+  const query = searchQueryText();
+  if (!query) return [];
+  const sortBy = document.getElementById("sort")?.value || "default";
+  const hideSold = siteSettings && siteSettings.showSoldTab === false;
+  const travel = sortCatalogItems(travelItems.filter(function (item) {
+    return itemMatchesQuery(item, query) && fltMatches(item);
+  }), sortBy, true);
+  const full = sortCatalogItems(inventory.filter(function (item) {
+    if (hideSold && item.qty === 0) return false;
+    return !item.uponRequest && itemMatchesQuery(item, query) && fltMatches(item);
+  }), sortBy, false);
+  const special = sortCatalogItems(inventory.filter(function (item) {
+    return !!item.uponRequest && item.qty > 0 && itemMatchesQuery(item, query) && fltMatches(item);
+  }), sortBy, false);
+  const byKey = {
+    travel: { key: "travel", label: "10ml Decants", items: travel },
+    full: { key: "full", label: "Full Bottles", items: full },
+    special: { key: "special", label: "Special Order", items: special }
+  };
+  const current = currentSection === "travel" ? "travel" : (currentSection === "special" ? "special" : "full");
+  const order = [current].concat(["travel", "full", "special"].filter(function (k) { return k !== current; }));
+  return order.map(function (k) { return byKey[k]; }).filter(function (g) { return g.items.length > 0; });
+}
+function updateSearchCounts() {
+  const query = searchQueryText();
+  const groups = query ? siteSearchGroups() : [];
+  const counts = { travel: 0, full: 0, special: 0 };
+  groups.forEach(function (g) { counts[g.key] = g.items.length; });
+  document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
+    let badge = b.querySelector(".mode-count");
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.className = "mode-count";
+      badge.setAttribute("aria-hidden", "true");
+      b.appendChild(badge);
+    }
+    if (!query) { badge.hidden = true; badge.textContent = ""; return; }
+    badge.hidden = false;
+    badge.textContent = String(counts[b.dataset.mode] || 0);
+  });
+}
 function getFiltered() {
   const query = (document.getElementById("search")?.value || "").toLowerCase().trim();
+  if (query) {
+    const groups = siteSearchGroups();
+    const all = [];
+    groups.forEach(function (g) { g.items.forEach(function (it) { all.push(it); }); });
+    return all;
+  }
   const sortBy = document.getElementById("sort")?.value || "default";
   const hideSold = siteSettings && siteSettings.showSoldTab === false;
   const filter = (hideSold && currentFilter === "sold") ? "all" : currentFilter;
@@ -4705,6 +4806,7 @@ function fltUpdateUtil() {
 
 function fltAfterRender() {
   fltUpdateUtil();
+  if (typeof updateSearchCounts === "function") updateSearchCounts();
 }
 
 // Drawer open/close
