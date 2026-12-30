@@ -992,18 +992,6 @@ body.dark .flt-drawer { background: rgba(28, 28, 30, 0.86); border-right-color: 
 body.dark .flt-close { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
 .flt-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 22px 12px; }
 .flt-backdrop { touch-action: none; }
-/* Gender segmented control in the Filter drawer */
-.flt-gender { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin-top: 12px; padding: 3px; border-radius: 12px; background: rgba(118, 118, 128, 0.12); }
-.flt-gender-btn { appearance: none; -webkit-appearance: none; min-width: 0; min-height: 44px; margin: 0; padding: 5px 2px; border: 0; border-radius: 9px; background: transparent; color: #48484a; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 13.5px; font-weight: 500; line-height: 1.2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
-.flt-gender-btn .flt-gender-n { font-size: 11px; font-weight: 400; color: #6e6e73; }
-.flt-gender-btn.active { background: #fff; color: #1d1d1f; font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04); }
-.flt-gender-btn:focus-visible { outline: 2px solid #6e6e73; outline-offset: -2px; }
-body.dark .flt-gender { background: rgba(118, 118, 128, 0.22); }
-body.dark .flt-gender-btn { color: #d1d1d6; }
-body.dark .flt-gender-btn .flt-gender-n { color: #aeaeb2; }
-body.dark .flt-gender-btn.active { background: #f2f2f7; color: #1d1d1f; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
-body.dark .flt-gender-btn.active .flt-gender-n { color: #48484a; }
-@media (prefers-reduced-motion: reduce) { .flt-gender-btn { transition: none; } }
 .flt-sold-row { padding: 14px 0; border-top: 1px solid rgba(0, 0, 0, 0.08); }
 body.dark .flt-sold-row { border-top-color: rgba(255, 255, 255, 0.1); }
 .flt-sold-row .flt-opt { padding: 2px 0; font-weight: 500; }
@@ -4751,7 +4739,7 @@ function fltRenderDrawer(resetCollapsed) {
   const body = document.getElementById("flt-body");
   if (!body) return;
   const existing = body.querySelectorAll(".flt-sec");
-  const collapsed = (resetCollapsed || !existing.length) ? { conc: true, brand: true } : {};
+  const collapsed = (resetCollapsed || !existing.length) ? { gender: true, conc: true, brand: true } : {};
   if (!resetCollapsed && existing.length) {
     existing.forEach(function (s) { collapsed[s.dataset.sec] = s.classList.contains("collapsed"); });
   }
@@ -4759,22 +4747,12 @@ function fltRenderDrawer(resetCollapsed) {
   const countWhere = function (skip, pred) { return base.filter(function (it) { return fltMatches(it, skip) && pred(it); }).length; };
 
   // Gender
-  const genderQuery = typeof searchQueryText === "function" ? searchQueryText() : "";
-  let genderBase = base;
-  if (genderQuery) {
-    const hideSoldGender = siteSettings && siteSettings.showSoldTab === false;
-    genderBase = travelItems.concat(inventory.filter(function (it) {
-      return ((!hideSoldGender || it.qty !== 0) && !it.uponRequest) || (!!it.uponRequest && it.qty > 0);
-    })).filter(function (it) { return itemMatchesQuery(it, genderQuery); });
-  }
   let g = '<section class="flt-sec' + (collapsed.gender ? " collapsed" : "") + '" data-sec="gender">' + fltSectionHead("gender", "Gender")
-    + '<div class="flt-sec-body"><div class="flt-gender" role="group" aria-label="Gender">';
-  [["all", "All"], ["men", "Men"], ["women", "Women"], ["unisex", "Unisex"]].forEach(function (gp) {
-    const active = gp[0] === "all" ? fltGenders.length === 0 : fltGenders.indexOf(gp[0]) !== -1;
-    const n = genderBase.filter(function (it) {
-      return fltMatches(it, "gender") && (gp[0] === "all" || String(it.gender || "").trim().toLowerCase() === gp[0]);
-    }).length;
-    g += '<button type="button" class="flt-gender-btn' + (active ? " active" : "") + '" data-flt-gender="' + gp[0] + '" aria-pressed="' + (active ? "true" : "false") + '"><span>' + gp[1] + '</span><span class="flt-gender-n" aria-label="' + n + ' products">' + n + '</span></button>';
+    + '<div class="flt-sec-body"><div class="flt-meta"><span>' + fltGenders.length + ' selected</span><button type="button" class="flt-reset" data-reset="gender">Reset</button></div><div class="flt-opts">';
+  [["men", "Men"], ["women", "Women"], ["unisex", "Unisex"]].forEach(function (gp) {
+    const isGender = function (it) { return String(it.gender || "").toLowerCase() === gp[0]; };
+    if (!base.some(isGender)) return;
+    g += fltCheckbox("gender", gp[0], gp[1], countWhere("gender", isGender), fltGenders.indexOf(gp[0]) !== -1);
   });
   g += '</div></div></section>';
 
@@ -5064,16 +5042,6 @@ function closeUtilSearch(clear) {
   const body = document.getElementById("flt-body");
   if (body) {
     body.addEventListener("click", function (e) {
-      const gb = e.target.closest("[data-flt-gender]");
-      if (gb) {
-        const value = gb.dataset.fltGender;
-        fltGenders = (value === "men" || value === "women" || value === "unisex") ? [value] : [];
-        fltApply();
-        fltRenderDrawer();
-        const again = body.querySelector('[data-flt-gender="' + value + '"]');
-        if (again && e.detail === 0) again.focus({ preventScroll: true });
-        return;
-      }
       const t = e.target.closest("[data-toggle]");
       if (t) {
         const sec = t.closest(".flt-sec");
@@ -5084,6 +5052,7 @@ function closeUtilSearch(clear) {
       const r = e.target.closest("[data-reset]");
       if (r) {
         const k = r.dataset.reset;
+        if (k === "gender") fltGenders = [];
         if (k === "brand") fltBrands = [];
         if (k === "conc") fltConc = [];
         if (k === "price") fltPrice = null;
@@ -5101,7 +5070,7 @@ function closeUtilSearch(clear) {
         setSection(inp.checked ? "sold" : "full", { keepFilters: false, scrollTop: true });
         return;
       }
-      const list = kind === "brand" ? fltBrands : fltConc;
+      const list = kind === "gender" ? fltGenders : kind === "brand" ? fltBrands : fltConc;
       const i = list.findIndex(function (x) { return x.toLowerCase() === v.toLowerCase(); });
       if (inp.checked && i === -1) list.push(v);
       if (!inp.checked && i !== -1) list.splice(i, 1);
