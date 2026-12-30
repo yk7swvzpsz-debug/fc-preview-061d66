@@ -129,16 +129,25 @@
 /* Site-wide search: grouped results and tab match counts */
 .search-group-head {
   grid-column: 1 / -1;
-  margin: 6px 2px 0;
-  padding: 8px 2px 0;
+  margin: 14px 2px 0;
+  padding: 14px 2px 0;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #8e8e93;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #1d1d1f;
 }
-.search-group-head:first-child { margin-top: 0; padding-top: 2px; }
-body.dark .search-group-head { color: #98989d; }
+.search-group-head:first-child { margin-top: 0; padding-top: 10px; }
+body.dark .search-group-head { color: #ffffff; }
+.search-group-count {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #8e8e93;
+  white-space: nowrap;
+}
+body.dark .search-group-count { color: #98989d; }
 .mode-count {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 16px; height: 16px; padding: 0 5px; margin-left: 2px;
@@ -2939,6 +2948,10 @@ function render() {
       const head = document.createElement("div");
       head.className = "search-group-head";
       head.textContent = g.label;
+      const headCount = document.createElement("span");
+      headCount.className = "search-group-count";
+      headCount.textContent = " · " + g.items.length;
+      head.appendChild(headCount);
       grid.appendChild(head);
       g.items.forEach(function (item) { appendCard(item, index++); });
     });
