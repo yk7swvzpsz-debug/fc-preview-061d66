@@ -4841,7 +4841,7 @@ function openUtilSearch() {
   const c = document.getElementById("controls");
   c.classList.add("search-open");
   const inp = document.getElementById("search");
-  setTimeout(function () { if (c.classList.contains("search-open")) inp.focus({ preventScroll: true }); }, 80);
+  inp.focus({ preventScroll: true });
   updateSearchDim();
 }
 
