@@ -6440,15 +6440,18 @@ function closeAddToHome() {
       }
       var r = document.createElement("div"); r.className = "bag-row";
       var st = document.createElement("div"); st.className = "bag-step";
-      var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "\u2212"; minus.setAttribute("aria-label", "Decrease quantity"); minus.disabled = isBottle || x.qty <= 1;
+      var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "\u2212"; minus.setAttribute("aria-label", "Decrease quantity"); minus.disabled = isBottle;
       var q = document.createElement("span"); q.className = "bag-q"; q.textContent = String(x.qty);
       var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", isBottle ? "Only 1 available" : "Increase quantity"); plus.disabled = isBottle || x.qty >= MAX_PER || n >= MAX_TOTAL;
       var rm = document.createElement("button"); rm.type = "button"; rm.className = "bag-remove"; rm.textContent = "Remove";
       if (!isBottle) {
-        minus.addEventListener("click", function () { if (x.qty > 1) { x.qty--; changed(); } });
+        minus.addEventListener("click", function () {
+          if (x.qty > 1) { x.qty--; changed(); }
+          else removeByShopper(x);
+        });
         plus.addEventListener("click", function () { if (x.qty < MAX_PER && count() < MAX_TOTAL) { x.qty++; changed(); } });
       }
-      rm.addEventListener("click", function () { bag.splice(i, 1); changed(); });
+      rm.addEventListener("click", function () { removeByShopper(x); });
       st.appendChild(minus); st.appendChild(q); st.appendChild(plus);
       r.appendChild(st); r.appendChild(rm);
       info.appendChild(b); info.appendChild(nm); info.appendChild(sb); info.appendChild(r);
@@ -6561,7 +6564,25 @@ function closeAddToHome() {
   }
 
   var lastFocus = null, bagScrollY = 0, bagScrollLocked = false;
+  var emptyBagCloseTimer = null;
+  function cancelEmptyBagClose() {
+    if (emptyBagCloseTimer) { clearTimeout(emptyBagCloseTimer); emptyBagCloseTimer = null; }
+  }
+  // Only the shopper's own Remove or minus action closes an emptied bag.
+  function removeByShopper(x) {
+    var at = bag.indexOf(x);
+    if (at < 0) return;
+    bag.splice(at, 1);
+    changed();
+    if (bag.length || !drawer.classList.contains("open")) return;
+    cancelEmptyBagClose();
+    emptyBagCloseTimer = setTimeout(function () {
+      emptyBagCloseTimer = null;
+      if (!bag.length && drawer.classList.contains("open")) closeBag();
+    }, 350);
+  }
   function openBag() {
+    cancelEmptyBagClose();
     lastFocus = document.activeElement;
     bagScrollY = window.scrollY || window.pageYOffset || 0;
     bagScrollLocked = false;
@@ -6574,6 +6595,7 @@ function closeAddToHome() {
     document.getElementById("bag-close").focus({ preventScroll: true });
   }
   function closeBag() {
+    cancelEmptyBagClose();
     var wasOpen = drawer.classList.contains("open");
     drawer.classList.remove("open"); backdrop.classList.remove("open"); drawer.setAttribute("aria-hidden", "true");
     if (lastFocus && lastFocus.isConnected && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
