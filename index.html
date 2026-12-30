@@ -2639,6 +2639,35 @@ function applySettings(settings) {
   if (inventoryLoaded) render();
 }
 
+
+// Preview: load the public catalog from the checkout worker's 60-second cache.
+// If that cache is unavailable, the existing direct Google Sheet requests still run.
+const CATALOG_CACHE_URL = "https://ambrette-checkout-preview.5csw8mhymb.workers.dev/catalog-cache";
+let catalogCachePromise = null;
+function catalogCacheSheets() {
+  if (catalogCachePromise) return catalogCachePromise;
+  catalogCachePromise = new Promise(function (resolve) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = setTimeout(function () { if (ctrl) ctrl.abort(); resolve(null); }, 4000);
+    fetch(CATALOG_CACHE_URL, { mode: "cors", cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("cache " + r.status); return r.json(); })
+      .then(function (d) {
+        clearTimeout(timer);
+        if (!d || d.ok !== true || !d.sheets) { resolve(null); return; }
+        resolve(d.sheets);
+      })
+      .catch(function () { clearTimeout(timer); resolve(null); });
+  });
+  return catalogCachePromise;
+}
+function catalogCacheTable(sheetName) {
+  return catalogCacheSheets().then(function (sheets) {
+    const data = sheets && sheets[sheetName];
+    if (!data || data.status !== "ok" || !data.table) return null;
+    return data.table;
+  });
+}
+
 function loadSheetJsonp(sheetName, handlerName, onTable, onError) {
   window[handlerName] = function (data) {
     try {
@@ -2659,10 +2688,16 @@ function loadSheetJsonp(sheetName, handlerName, onTable, onError) {
 }
 
 function loadSettingsFromSheet() {
-  loadSheetJsonp('Settings', 'handleCatalogSettings', function (table) {
-    applySettings(parseSettings(table));
-  }, function () {
-    applySettings(parseSettings(null));
+  catalogCacheTable('Settings').then(function (table) {
+    if (table) {
+      applySettings(parseSettings(table));
+      return;
+    }
+    loadSheetJsonp('Settings', 'handleCatalogSettings', function (table) {
+      applySettings(parseSettings(table));
+    }, function () {
+      applySettings(parseSettings(null));
+    });
   });
 }
 
@@ -2790,6 +2825,7 @@ function loadInventory() {
   };
 
   // Load via script tag (JSONP — no CORS issues)
+  const loadInventoryFromSheet = function () {
   const script = document.createElement('script');
   script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Inventory&t=${Date.now()}`;
   script.onerror = () => {
@@ -2803,6 +2839,14 @@ function loadInventory() {
     }
   }, 10000);
   document.head.appendChild(script);
+  };
+  catalogCacheTable('Inventory').then(function (table) {
+    if (table) {
+      window.google.visualization.Query.setResponse({ status: 'ok', table: table });
+      return;
+    }
+    loadInventoryFromSheet();
+  });
 }
 
 let initialGridTopDone = false;
@@ -4388,8 +4432,7 @@ function preloadTravelImages() {
     }
   } catch (e) {}
 })();
-function loadTravelSheet() {
-  loadSheetJsonp("10ml Travel", "handleCatalogTravel", function (table) {
+function applyTravelTable(table) {
     let next = [];
     try { next = parseTravelTable(table); } catch (e) { next = []; }
     const before = JSON.stringify(travelItems);
@@ -4400,11 +4443,19 @@ function loadTravelSheet() {
     preloadTravelImages();
     if (inventoryLoaded && (before !== after || currentSection === "travel")) render();
     else if (inventoryLoaded) render();
-  }, function () {
-    // Keep showing the cached list if the fresh fetch fails.
-    if (!travelItems.length) travelItems = [];
-    travelLoaded = true;
-    if (inventoryLoaded) render();
+  }
+function loadTravelSheet() {
+  catalogCacheTable("10ml Travel").then(function (table) {
+    if (table) {
+      applyTravelTable(table);
+      return;
+    }
+    loadSheetJsonp("10ml Travel", "handleCatalogTravel", applyTravelTable, function () {
+      // Keep showing the cached list if the fresh fetch fails.
+      if (!travelItems.length) travelItems = [];
+      travelLoaded = true;
+      if (inventoryLoaded) render();
+    });
   });
 }
 
