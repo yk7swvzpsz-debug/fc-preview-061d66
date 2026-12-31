@@ -2206,6 +2206,97 @@ body.dark .eng-bag { background: #30281e; color: #f0dfc3; }
  #eng-hero .eng-copy { font-size: 15px; }
 }
 .mode-switch-row.eng-target { scroll-margin-top: 12px; }
+
+/* V2: minimal high-contrast engraving hero */
+#eng-hero {
+ --eng-fg: #111; --eng-bg: #fff; --eng-muted: #555; --eng-line: #dcdcd8;
+ margin-top: 0; margin-bottom: 14px; padding: 14px 14px 10px;
+ border: 0; border-top: 1px solid var(--eng-line); border-bottom: 1px solid var(--eng-line);
+ border-radius: 0; width: 100%; max-width: 1120px;
+ color: var(--eng-fg); background: var(--eng-bg);
+}
+body.dark #eng-hero { --eng-fg: #fff; --eng-bg: #0c0c0c; --eng-muted: #bcbcb8; --eng-line: #393937; color: var(--eng-fg); background: var(--eng-bg); }
+#eng-hero .eng-intro { text-align: center; }
+#eng-hero h2 { margin: 0; color: var(--eng-fg); font-size: 34px; line-height: 1.05; font-weight: 750; letter-spacing: 1.4px; text-transform: uppercase; }
+#eng-hero .eng-copy { margin: 5px 0 0; color: var(--eng-muted); font-size: 12px; line-height: 1.3; }
+#eng-hero .eng-stage { height: 88px; margin: 2px 0 0; background: radial-gradient(ellipse at center, #f1f0ec 0%, var(--eng-bg) 72%); }
+body.dark #eng-hero .eng-stage { background: radial-gradient(ellipse at center, #37352f 0%, var(--eng-bg) 72%); }
+#eng-hero .eng-stage::before { display: none; }
+#eng-hero .eng-bottle { height: 252px; width: 86px; transform: translate(-50%,-50%) rotate(-90deg); }
+#eng-hero .eng-bottle img { filter: drop-shadow(0 0 5px rgba(0,0,0,.13)); }
+#eng-hero .eng-hero-etch { width: 122px; height: 44px; transform: translate(-50%,-50%) rotate(90deg); }
+#eng-hero .eng-hero-etch::before, #eng-hero .eng-hero-etch::after { display: none; }
+.eng-etch-text { text-transform: none; letter-spacing: .6px; font-weight: 650; }
+#eng-hero .eng-hero-etch .eng-etch-text { margin: 0; font-size: 16px; }
+.eng-gold { color: #805609 !important; }
+.eng-silver { color: #484e55 !important; }
+.eng-frosted { color: #68645e !important; }
+#eng-hero .eng-controls { display: grid; gap: 7px; margin: 0; }
+#eng-hero .eng-promise { margin: 0 0 1px; text-align: center; color: var(--eng-fg); font-size: 11px; line-height: 1.2; font-weight: 500; letter-spacing: .3px; }
+#eng-hero .eng-entry { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0; }
+#eng-hero input, body.dark #eng-hero input { height: 40px; border: 1px solid var(--eng-fg); border-right: 0; border-radius: 0; background: var(--eng-bg); color: var(--eng-fg); padding: 0 11px; }
+body.dark #eng-hero input::placeholder, #eng-hero input::placeholder { color: var(--eng-muted); }
+#eng-hero .eng-cta, body.dark #eng-hero .eng-cta { height: 40px; border-radius: 0; background: var(--eng-fg); color: var(--eng-bg); border: 1px solid var(--eng-fg); padding: 0 12px; font-size: 11px; letter-spacing: .7px; text-transform: uppercase; font-weight: 650; }
+#eng-hero .eng-finishes, .eng-option .eng-finishes { gap: 6px; flex-wrap: nowrap; }
+#eng-hero .eng-chip, body.dark #eng-hero .eng-chip,
+.eng-option .eng-chip, body.dark .eng-option .eng-chip {
+ flex: 1 1 0; min-height: 30px; border-radius: 0; border: 1px solid var(--eng-line,#dcdcd8);
+ background: transparent; color: inherit; padding: 3px 5px; gap: 6px; font-size: 12px;
+}
+#eng-hero .eng-chip[aria-pressed="true"], body.dark #eng-hero .eng-chip[aria-pressed="true"],
+.eng-option .eng-chip[aria-pressed="true"], body.dark .eng-option .eng-chip[aria-pressed="true"] {
+ background: var(--eng-fg,#111); border-color: var(--eng-fg,#111); color: var(--eng-bg,#fff);
+}
+#eng-hero .eng-swatch, .eng-option .eng-swatch { width: 13px; height: 13px; }
+#eng-hero .eng-steps { list-style: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 10px 0 0; padding: 9px 0 0; border-top: 1px solid var(--eng-line); }
+#eng-hero .eng-steps li { display: flex; justify-content: center; align-items: center; gap: 5px; margin: 0; padding: 0 3px; font-size: 11px; line-height: 1.15; color: var(--eng-fg); white-space: nowrap; }
+#eng-hero .eng-steps li + li { border-left: 1px solid var(--eng-line); }
+#eng-hero .eng-step-num { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 17px; height: 17px; border: 1px solid currentColor; border-radius: 50%; font-size: 10px; font-weight: 600; }
+
+.eng-option, body.dark .eng-option { --eng-fg:#111; --eng-bg:#fff; --eng-line:#dcdcd8; --eng-muted:#555; border: 1px solid #111; border-radius: 0; background:#fff; color:#111; }
+body.dark .eng-option { --eng-fg:#fff; --eng-bg:#141414; --eng-line:#414141; --eng-muted:#bcbcb8; border-color:#d6d6d6; background:#141414; color:#fff; }
+.eng-option .eng-toggle { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+.eng-option .eng-price { letter-spacing: 0; }
+.eng-option input, body.dark .eng-option input { border: 1px solid var(--eng-fg); border-radius: 0; background:var(--eng-bg); color:var(--eng-fg); }
+.eng-label-row, body.dark .eng-label-row, .eng-option .eng-note, body.dark .eng-option .eng-note { color:var(--eng-muted,#555); }
+.eng-popup-preview { border-radius:0; background:linear-gradient(110deg,#e9e7e2,#fff 35%,#f5f4f0 65%,#e8e6e1); }
+.eng-bag, body.dark .eng-bag { border-radius:0; background:#f3f3f0; color:#111; }
+body.dark .eng-bag { background:#242424; color:#fff; }
+
+@media (max-width: 360px) {
+ #eng-hero { padding-left: 8px; padding-right: 8px; }
+ #eng-hero h2 { font-size: 28px; letter-spacing: .8px; }
+ #eng-hero .eng-cta, body.dark #eng-hero .eng-cta { padding:0 8px; font-size:10px; letter-spacing:.2px; }
+ #eng-hero .eng-chip { font-size:11px; gap:3px; padding:3px 2px; }
+ #eng-hero .eng-steps li { font-size:10px; gap:3px; padding:0 1px; }
+}
+@media (min-width: 700px) {
+ #eng-hero { display:grid; grid-template-columns:1.15fr 1fr; padding:32px 36px 20px; column-gap:40px; row-gap:0; }
+ #eng-hero .eng-intro { grid-column:1; grid-row:1; text-align:left; align-self:end; }
+ #eng-hero h2 { font-size:54px; letter-spacing:2px; }
+ #eng-hero .eng-copy { font-size:15px; margin-top:12px; }
+ #eng-hero .eng-stage { grid-column:2; grid-row:1 / 3; height:240px; }
+ #eng-hero .eng-bottle { height:490px; width:167px; }
+ #eng-hero .eng-hero-etch { width:230px; height:60px; }
+ #eng-hero .eng-hero-etch .eng-etch-text { font-size:26px; }
+ #eng-hero .eng-controls { grid-column:1; grid-row:2; margin-top:24px; gap:12px; }
+ #eng-hero .eng-promise { text-align:left; font-size:13px; }
+ #eng-hero .eng-steps { grid-column:1 / 3; grid-row:3; margin-top:28px; padding-top:16px; }
+ #eng-hero .eng-steps li { font-size:13px; gap:9px; }
+}
+
+/* New Year default and larger mobile bottle */
+@media (max-width: 699px) {
+ #eng-hero .eng-stage { height: 102px; }
+ #eng-hero .eng-bottle { height: 306px; width: 104px; }
+ #eng-hero .eng-hero-etch { width: 148px; height: 44px; top: 65%; left: 33%; }
+}
+@media (max-width: 360px) {
+ #eng-hero .eng-stage { height: 92px; }
+ #eng-hero .eng-bottle { height: 270px; width: 92px; }
+ #eng-hero .eng-hero-etch { width: 126px; }
+}
+body.dark #eng-hero .eng-bottle img { filter: none; }
 /* END PREVIEW ENGRAVING MOCKUP */
 </style>
 <meta name="apple-mobile-web-app-title" content="Ambrette">
@@ -2393,20 +2484,28 @@ body.dark .eng-bag { background: #30281e; color: #f0dfc3; }
 <!-- BEGIN PREVIEW ENGRAVING HERO MOCKUP -->
 <section id="eng-hero" aria-labelledby="eng-hero-title">
  <div class="eng-intro">
-  <div class="eng-eyebrow">Custom laser engraving</div>
-  <div class="eng-heading"><h2 id="eng-hero-title">Make it yours</h2><button type="button" class="eng-cta" id="eng-hero-cta">Shop decants <span aria-hidden="true">↓</span></button></div>
-  <p class="eng-copy">Add a name or a short message to your 10ml decant, hand-finished in gold, silver, or a frosted etch.</p>
+  <h2 id="eng-hero-title">Leave your mark</h2>
+  <p class="eng-copy">Make your favorite fragrance personal for the new year.</p>
  </div>
  <div class="eng-stage">
   <div class="eng-bottle">
    <img src="images/atomizer-10ml.png" alt="10ml glass decant bottle with a custom engraving preview" width="745" height="2189">
-   <div class="eng-hero-etch eng-gold" id="eng-hero-etch"><span class="eng-etch-text eng-gold" id="eng-hero-text">Your name</span></div>
+   <div class="eng-hero-etch eng-gold" id="eng-hero-etch"><span class="eng-etch-text eng-gold" id="eng-hero-text">Hello 2027</span></div>
   </div>
  </div>
  <div class="eng-controls">
-  <input id="eng-hero-input" type="text" maxlength="18" placeholder="Try your name or a short message" aria-label="Preview your engraving, up to 18 characters" autocomplete="off" enterkeyhint="done">
+  <p class="eng-promise">What you see is what we engrave.</p>
+  <div class="eng-entry">
+   <input id="eng-hero-input" type="text" maxlength="18" placeholder="Type a name or message" aria-label="Preview your engraving, up to 18 characters" autocomplete="off" enterkeyhint="done">
+   <button type="button" class="eng-cta" id="eng-hero-cta">Shop decants <span aria-hidden="true">→</span></button>
+  </div>
   <div class="eng-finishes" id="eng-hero-finishes" role="group" aria-label="Engraving finish"></div>
  </div>
+ <ol class="eng-steps" aria-label="How engraving works">
+  <li><span class="eng-step-num">1</span><span>Pick your scent</span></li>
+  <li><span class="eng-step-num">2</span><span>Add your name</span></li>
+  <li><span class="eng-step-num">3</span><span>We engrave it</span></li>
+ </ol>
 </section>
 <!-- END PREVIEW ENGRAVING HERO MOCKUP -->
 <div class="mode-switch-row">
@@ -8257,13 +8356,13 @@ requestAnimationFrame(function () {
   var syncHero = chips(document.getElementById("eng-hero-finishes"), function () { return hero.finish; }, function (f) { hero.finish = f; renderHero(); });
   function renderHero() {
     var t = document.getElementById("eng-hero-text");
-    showEtch(t, hero.text, hero.finish, "Your name");
+    showEtch(t, hero.text, hero.finish, "Hello 2027");
     document.getElementById("eng-hero-etch").className = "eng-hero-etch eng-" + hero.finish;
     var wide = window.matchMedia("(min-width: 700px)").matches;
     var small = window.matchMedia("(max-width: 360px)").matches;
-    var base = wide ? 26 : small ? 13 : 17;
-    var len = (hero.text.trim() || "Your name").length;
-    t.style.fontSize = (len > 11 ? base * Math.max(.62, 11 / len) : base) + "px";
+    var base = wide ? 26 : small ? 15 : 17;
+    var len = (hero.text.trim() || "Hello 2027").length;
+    t.style.fontSize = (len > 10 ? base * Math.max(.62, 10 / len) : base) + "px";
     t.style.letterSpacing = len > 11 ? ".5px" : "";
     syncHero();
   }
@@ -8328,7 +8427,7 @@ requestAnimationFrame(function () {
     preview.setAttribute("aria-live", "polite");
     var etch = node("span", "eng-etch-text");
     var finishLabel = node("span", "eng-finish-label");
-    preview.append(etch, finishLabel);
+    preview.append(etch, finishLabel, node("span", "eng-finish-label", "What you see is what we engrave."));
     var note = node("p", "eng-note", "Preview mockup. Engraving price hasn't been set, and engraving isn't included in checkout yet.");
     var syncChips = chips(finishBox, function () { return state.finish; }, function (f) { state.finish = f; update(); });
     function update() {
