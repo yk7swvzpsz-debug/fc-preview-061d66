@@ -1,2 +1,6 @@
 User-agent: *
 Disallow: /
+
+# Ambrette product feeds
+# JSON: https://ambrette-checkout-preview.5csw8mhymb.workers.dev/products.json
+# XML: https://ambrette-checkout-preview.5csw8mhymb.workers.dev/feed.xml
