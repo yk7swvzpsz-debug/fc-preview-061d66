@@ -13,6 +13,7 @@
   var PASSIVE = { passive: true, capture: true };
   var ACTIVE = { passive: false, capture: true };
   var OPEN = [
+    "#ambrette-splash:not(.ambrette-splash-leaving)",
     "#modal:not([hidden])", ".pc:not([hidden])", ".modal.open",
     "#order-modal:not([hidden])", "#req10-modal:not([hidden])",
     ".bag-drawer.open", ".bag-backdrop.open",
