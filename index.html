@@ -60,7 +60,6 @@
   function targetTab(value) {
     var v=String(value||"").toLowerCase().replace(/[\s_-]/g,"");
     if(v==="full"||v==="fullbottles"||v==="bottles")return "full";
-    if(v==="special"||v==="specialorder"||v==="specialorders")return "special";
     return "travel";
   }
 
@@ -1177,9 +1176,9 @@ function draw(p,t){
     var saved = sessionStorage.getItem("fc-tab") || "";
     if (q === "10ml" || q === "travel" || q === "decants") tab = "travel";
     else if (q === "full" || q === "bottles") tab = "full";
+    else if (q === "special" || q === "special-order" || q === "specialorder" || q === "special-orders" || q === "specialorders" || q === "upon-request") tab = "travel";
     else if (params.get("item")) tab = "full";
-    else if (saved === "travel") tab = "travel";
-    else if (saved === "special") tab = "special";
+    else if (saved === "travel" || saved === "special") tab = "travel";
     else if (saved) tab = "full";
   } catch (e) {}
   document.documentElement.dataset.tab = tab;
@@ -2092,8 +2091,8 @@ body.dark .sort-opt.active { background: rgba(255, 255, 255, 0.10); }
 .sort-sep { height: 1px; background: rgba(0, 0, 0, 0.08); margin: 5px 8px; }
 body.dark .sort-sep { background: rgba(255, 255, 255, 0.10); }
 .sort-opt.sort-special { font-weight: 600; }
-body.section-travel .sort-sep, body.section-travel .sort-opt.sort-special,
-body.section-special .sort-sep, body.section-special .sort-opt.sort-special { display: none; }
+body.section-travel .sort-sep, body.section-travel .sort-opt.sort-special { display: none; }
+
 .util-search { position: static; display: inline-flex; align-items: center; }
 .util-search-btn { appearance: none; -webkit-appearance: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: #1c1c1e; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .18s ease; }
 .util-search-btn:hover { background: rgba(0, 0, 0, 0.05); }
@@ -2281,11 +2280,11 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
 
 /* Full Bottles / 10ml Travel switcher: the glossy active pill becomes one highlight that slides between the two */
 /* Equal-width columns so each half is exactly one button, even though "10ml Travel NEW" is wider than "Full Bottles". */
-.mode-switch { position: relative; display: inline-grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mode-switch { position: relative; display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 769px) { .mode-switch .mode-pill { min-width: 152px; } }
 .mode-switch::before, .mode-switch::after {
   content: ""; position: absolute; z-index: 0; pointer-events: none; box-sizing: border-box;
-  top: 4px; bottom: 4px; left: 4px; width: calc((100% - 14px) / 3); border-radius: 13px;
+  top: 4px; bottom: 4px; left: 4px; width: calc((100% - 11px) / 2); border-radius: 13px;
   transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
 }
 .mode-switch::before {
@@ -2302,8 +2301,6 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
 .mode-switch:has(.mode-pill[data-mode="travel"].active)::after { transform: translateX(0); }
 .mode-switch:has(.mode-pill[data-mode="full"].active)::before,
 .mode-switch:has(.mode-pill[data-mode="full"].active)::after { transform: translateX(calc(100% + 3px)); }
-.mode-switch:has(.mode-pill[data-mode="special"].active)::before,
-.mode-switch:has(.mode-pill[data-mode="special"].active)::after { transform: translateX(calc(200% + 6px)); }
 
 .mode-pill { z-index: 1; transition: color 200ms var(--ease-out), transform 150ms var(--ease-out); }
 .mode-pill.active, body.dark .mode-pill.active { background: transparent; border-color: transparent; box-shadow: none; }
@@ -2914,35 +2911,18 @@ html[data-tab="travel"] .mode-switch::before,
 html[data-tab="travel"] .mode-switch::after { transform: translateX(0); }
 html[data-tab="full"] .mode-switch::before,
 html[data-tab="full"] .mode-switch::after { transform: translateX(calc(100% + 3px)); }
-html[data-tab="special"] .mode-switch::before,
-html[data-tab="special"] .mode-switch::after { transform: translateX(calc(200% + 6px)); }
-html[data-tab="full"] .mode-pill[data-mode="travel"],
-html[data-tab="full"] .mode-pill[data-mode="special"] { color: #3a3a3c !important; }
+html[data-tab="full"] .mode-pill[data-mode="travel"] { color: #3a3a3c !important; }
 html[data-tab="full"] .mode-pill[data-mode="full"] { color: #fff !important; }
 html[data-tab="full"] body.dark .mode-pill[data-mode="travel"],
-html[data-tab="full"] body.dark .mode-pill[data-mode="special"],
-body.dark html[data-tab="full"] .mode-pill[data-mode="travel"],
-body.dark html[data-tab="full"] .mode-pill[data-mode="special"] { color: #c7c7cc !important; }
+body.dark html[data-tab="full"] .mode-pill[data-mode="travel"] { color: #c7c7cc !important; }
 html[data-tab="full"] body.dark .mode-pill[data-mode="full"],
 body.dark html[data-tab="full"] .mode-pill[data-mode="full"] { color: #111 !important; }
-html[data-tab="travel"] .mode-pill[data-mode="full"],
-html[data-tab="travel"] .mode-pill[data-mode="special"] { color: #3a3a3c !important; }
+html[data-tab="travel"] .mode-pill[data-mode="full"] { color: #3a3a3c !important; }
 html[data-tab="travel"] .mode-pill[data-mode="travel"] { color: #fff !important; }
 html[data-tab="travel"] body.dark .mode-pill[data-mode="full"],
-html[data-tab="travel"] body.dark .mode-pill[data-mode="special"],
-body.dark html[data-tab="travel"] .mode-pill[data-mode="full"],
-body.dark html[data-tab="travel"] .mode-pill[data-mode="special"] { color: #c7c7cc !important; }
+body.dark html[data-tab="travel"] .mode-pill[data-mode="full"] { color: #c7c7cc !important; }
 html[data-tab="travel"] body.dark .mode-pill[data-mode="travel"],
 body.dark html[data-tab="travel"] .mode-pill[data-mode="travel"] { color: #111 !important; }
-html[data-tab="special"] .mode-pill[data-mode="travel"],
-html[data-tab="special"] .mode-pill[data-mode="full"] { color: #3a3a3c !important; }
-html[data-tab="special"] .mode-pill[data-mode="special"] { color: #fff !important; }
-html[data-tab="special"] body.dark .mode-pill[data-mode="travel"],
-html[data-tab="special"] body.dark .mode-pill[data-mode="full"],
-body.dark html[data-tab="special"] .mode-pill[data-mode="travel"],
-body.dark html[data-tab="special"] .mode-pill[data-mode="full"] { color: #c7c7cc !important; }
-html[data-tab="special"] body.dark .mode-pill[data-mode="special"],
-body.dark html[data-tab="special"] .mode-pill[data-mode="special"] { color: #111 !important; }
 html.tab-boot .mode-switch::before,
 html.tab-boot .mode-switch::after,
 html.tab-boot .mode-pill { transition: none !important; }
@@ -3781,7 +3761,6 @@ html:has(body.dark) #eng-hero .eng-home-engraving .eng-home-trace-gold,html:not(
   <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Catalog mode">
     <button type="button" class="mode-pill active" data-mode="travel" role="tab" aria-selected="true">10ml Decants <span class="new-pill" aria-label="New">NEW</span></button>
     <button type="button" class="mode-pill" data-mode="full" role="tab" aria-selected="false">Full Bottles</button>
-    <button type="button" class="mode-pill" data-mode="special" role="tab" aria-selected="false">Special Order</button>
   </div>
 </div>
 <nav class="editorial-nav" aria-label="Catalog filters">
@@ -3844,7 +3823,6 @@ html:has(body.dark) #eng-hero .eng-home-engraving .eng-home-trace-gold,html:not(
         <option value="price-asc">Price: Low to High</option>
         <option value="price-desc">Price: High to Low</option>
         <option value="alpha">A-Z</option>
-        <option value="upon-request">Special Order</option>
       </select>
     </div>
   </div>
@@ -4837,22 +4815,18 @@ function siteSearchGroups() {
     if (item.qty === 0 && (hideSold || (currentSection !== "sold" && currentFilter !== "sold"))) return false;
     return !item.uponRequest && itemMatchesQuery(item, query) && fltMatches(item);
   }), sortBy, false);
-  const special = sortCatalogItems(inventory.filter(function (item) {
-    return !!item.uponRequest && item.qty > 0 && itemMatchesQuery(item, query) && fltMatches(item);
-  }), sortBy, false);
   const byKey = {
     travel: { key: "travel", label: "10ml Decants", items: travel },
-    full: { key: "full", label: "Full Bottles", items: full },
-    special: { key: "special", label: "Special Order", items: special }
+    full: { key: "full", label: "Full Bottles", items: full }
   };
-  const current = currentSection === "travel" ? "travel" : (currentSection === "special" ? "special" : "full");
-  const order = [current].concat(["travel", "full", "special"].filter(function (k) { return k !== current; }));
+  const current = currentSection === "travel" ? "travel" : "full";
+  const order = [current].concat(["travel", "full"].filter(function (k) { return k !== current; }));
   return order.map(function (k) { return byKey[k]; }).filter(function (g) { return g.items.length > 0; });
 }
 function updateSearchCounts() {
   const query = searchQueryText();
   const groups = query ? siteSearchGroups() : [];
-  const counts = { travel: 0, full: 0, special: 0 };
+  const counts = { travel: 0, full: 0 };
   groups.forEach(function (g) { counts[g.key] = g.items.length; });
   document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
     let badge = b.querySelector(".mode-count");
@@ -5672,7 +5646,10 @@ function openDeepLink() {
   if (!slug) return;
   const list = renderedList.length ? renderedList : getFiltered();
   const idx = list.findIndex(function (it) { return itemSlug(it) === slug; });
-  if (idx < 0) return;
+  if (idx < 0) {
+    if (inventory.some(function (it) { return it.uponRequest && it.qty > 0 && itemSlug(it) === slug; })) setSection("travel");
+    return;
+  }
   openModal(list[idx]);
 }
 function closeModal() {
@@ -6035,6 +6012,7 @@ function syncSectionUI() {
 
 function setSection(section, opts) {
   opts = opts || {};
+  if (section === "special") section = "travel";
   if (typeof fltGenders !== "undefined" && !opts.keepFilters) {
     if (!opts.keepGender) fltGenders = [];
     fltBrands = []; fltConc = []; fltPrice = null;
@@ -6066,12 +6044,17 @@ function setSection(section, opts) {
     var qtab = (new URLSearchParams(window.location.search).get("tab") || "").toLowerCase();
     if (qtab === "10ml" || qtab === "travel" || qtab === "decants") saved = "travel";
     else if (qtab === "full" || qtab === "bottles") saved = "full";
+    else if (["special", "special-order", "specialorder", "special-orders", "specialorders", "upon-request"].indexOf(qtab) !== -1) saved = "travel";
     else if (itemLink) saved = "full";
   } catch (e) {}
   if (!saved) saved = "travel";
   if (saved === "travel") { currentSection = "travel"; currentFilter = "all"; }
   else if (saved === "sold") { currentSection = "sold"; currentFilter = "sold"; }
-  else if (saved === "special") { currentSection = "special"; }
+  else if (saved === "special") {
+    currentSection = "travel";
+    currentFilter = "all";
+    try { sessionStorage.setItem(TAB_STORAGE_KEY, "travel"); } catch (e) {}
+  }
   else if (saved === "men" || saved === "women" || saved === "unisex") { currentSection = "full"; currentFilter = saved; fltGenders = [saved]; }
   else { currentSection = "full"; }
   syncSectionUI();
@@ -6121,7 +6104,7 @@ document.querySelectorAll(".ed-link[data-section]").forEach(function (b) {
 function catalogBrands() {
   const seen = {};
   const out = [];
-  const source = currentSection === "travel" ? travelItems : inventory.filter(function (it) { return it.qty !== 0; });
+  const source = currentSection === "travel" ? travelItems : inventory.filter(function (it) { return it.qty !== 0 && !it.uponRequest; });
   source.forEach(function (it) {
     const b = String(it.brand || "").trim();
     if (!b) return;
@@ -6316,7 +6299,7 @@ function fltBaseItems() {
   return inventory.filter(function (it) {
     if (hideSold && it.qty === 0) return false;
     if (currentSection === "sold") return it.qty === 0;
-    if (currentSection === "special") return !!it.uponRequest && it.qty > 0;
+    if (currentSection === "special") return false;
     return it.qty !== 0 && !it.uponRequest;
   });
 }
