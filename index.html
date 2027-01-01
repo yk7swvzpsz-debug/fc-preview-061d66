@@ -380,15 +380,13 @@
    canvas.className="intro-surface";
    canvas.setAttribute("aria-hidden","true");
 
-   // Geometry shared by the WebGL dome and the SVG fallback, in CSS pixels.
    function geometry(){
      var w=Math.max(1,container.clientWidth||window.innerWidth);
      var h=Math.max(1,container.clientHeight||window.innerHeight);
-     var apex=h*.505,R=w*1.55;
-     return {w:w,h:h,apex:apex,R:R,cy:apex+R};
+     return {w:w,h:h};
    }
    function palette(v){
-     var stops=[[0,38,21,10],[.18,66,35,13],[.32,106,57,17],[.46,146,86,22],[.60,182,118,31],[.74,208,146,42],[.87,224,168,56],[1,233,182,72]];
+     var stops=[[0,28,14,6],[.16,52,26,9],[.32,92,46,14],[.48,138,74,18],[.64,184,112,28],[.80,214,146,40],[1,236,176,62]];
      v=Math.max(0,Math.min(1,v));
      for(var i=1;i<stops.length;i++){
        if(v<=stops[i][0]){
@@ -396,7 +394,7 @@
          return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f];
        }
      }
-     return [233,182,72];
+     return [236,176,62];
    }
    function fallback(){
      if(stopped)return;
@@ -404,31 +402,25 @@
      raf=0;
      canvas.remove();
      if(host.querySelector(".intro-surface-fallback"))return;
-     var g=geometry(),w=g.w,h=g.h,R=g.R,cy=g.cy,cx=w/2;
-     var id="intro-dome-"+container.id;
-     var edgeY=cy-Math.sqrt(Math.max(0,R*R-cx*cx));
-     var dome="M0 "+edgeY.toFixed(2)+" A"+R+" "+R+" 0 0 1 "+w+" "+edgeY.toFixed(2)+" L"+w+" "+h+" L0 "+h+"Z";
-     var parts=[],count=460;
+     var g=geometry(),w=g.w,h=g.h;
+     var id="intro-gem-"+container.id;
+     var parts=[],count=420;
      for(var i=0;i<count;i++){
-       var t0=-1.15+i*2.3/count,t1=-1.15+(i+1)*2.3/count,th=(t0+t1)/2;
-       var u=th*R/7.0;
-       var val=.5+.15*Math.sin(u*1.7+.8)+.12*Math.sin(u*3.1+2.2)+.08*Math.sin(u*5.3+.3)+.05*Math.sin(u*8.2+1.1)
-         +.055*Math.sin(u*15+.6*Math.sin(u*2.3))+.038*Math.sin(u*23+.8*Math.sin(u*3.7))+.022*Math.sin(u*34+1.3);
+       var x0=i*w/count,x1=(i+1)*w/count+0.7;
+       var u=(x0+x1)*0.5/7.0;
+       var val=.46+.16*Math.sin(u*1.7+.8)+.12*Math.sin(u*3.1+2.2)+.08*Math.sin(u*5.3+.3)+.05*Math.sin(u*8.2+1.1)
+         +.05*Math.sin(u*16+.6*Math.sin(u*2.3))+.034*Math.sin(u*25+.8*Math.sin(u*3.7))+.02*Math.sin(u*36+1.3);
        var c=palette(val).map(Math.round);
-       var x0=cx+R*Math.sin(t0),x1=cx+R*Math.sin(t1)+0.6;
-       parts.push('<rect x="'+x0.toFixed(1)+'" y="'+(g.apex-4).toFixed(1)+'" width="'+(x1-x0).toFixed(1)+'" height="'+(h-g.apex+4).toFixed(1)+'" fill="rgb('+c.join(",")+')"/>');
+       parts.push('<rect x="'+x0.toFixed(1)+'" y="0" width="'+(x1-x0).toFixed(1)+'" height="'+h+'" fill="rgb('+c.join(",")+')"/>');
      }
      var holder=document.createElement("div");
      holder.className="intro-surface-fallback";
      holder.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>'+
-       '<clipPath id="'+id+'-clip"><path d="'+dome+'"/></clipPath>'+
-       '<radialGradient id="'+id+'-shade" gradientUnits="userSpaceOnUse" cx="'+cx+'" cy="'+(g.apex+R*.18).toFixed(1)+'" r="'+(R*.95).toFixed(1)+'"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>'+
-       '<linearGradient id="'+id+'-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd98a" stop-opacity="0"/><stop offset=".5" stop-color="#ffd98a" stop-opacity=".16"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>'+
-       '</defs><rect width="'+w+'" height="'+h+'" fill="#0b0705"/>'+
-       '<g clip-path="url(#'+id+'-clip)">'+parts.join("")+
-       '<rect width="'+w+'" height="'+h+'" fill="url(#'+id+'-sheen)"/>'+
-       '<rect width="'+w+'" height="'+h+'" fill="url(#'+id+'-shade)"/></g>'+
-       '<path d="M0 '+edgeY.toFixed(2)+' A'+R+' '+R+' 0 0 1 '+w+' '+edgeY.toFixed(2)+'" fill="none" stroke="#f2c27a" stroke-opacity=".55" stroke-width="1.6"/></svg>';
+       '<radialGradient id="'+id+'-shade" gradientUnits="userSpaceOnUse" cx="'+(w*.50).toFixed(1)+'" cy="'+(h*.40).toFixed(1)+'" r="'+(Math.max(w,h)*.78).toFixed(1)+'"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#120804" stop-opacity=".08"/><stop offset="1" stop-color="#120804" stop-opacity=".42"/></radialGradient>'+
+       '<linearGradient id="'+id+'-band" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity="0"/><stop offset=".38" stop-color="#ffe7b0" stop-opacity="0"/><stop offset=".50" stop-color="#fff1cc" stop-opacity=".28"/><stop offset=".62" stop-color="#ffe7b0" stop-opacity="0"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>'+
+       '</defs><image href="images/intro-2027/tigers-eye-gem.webp" x="0" y="0" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/>'+
+       '<rect width="'+w+'" height="'+h+'" fill="url(#'+id+'-band)"/>'+
+       '<rect width="'+w+'" height="'+h+'" fill="url(#'+id+'-shade)"/></svg>';
      layer.appendChild(holder);
      host.setAttribute("data-surface","svg");
    }
@@ -468,94 +460,39 @@
      var hp=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
      var precision=hp&&hp.precision>0?"highp":"mediump";
      var vs="attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}";
-     var fs="precision "+precision+" float;uniform vec2 resolution;uniform vec2 viewport;uniform float time;"+
-`vec3 mixColor(float v){
- vec3 c=vec3(38.,21.,10.);
- c=mix(c,vec3(66.,35.,13.),smoothstep(0.,.18,v));
- c=mix(c,vec3(106.,57.,17.),smoothstep(.18,.32,v));
- c=mix(c,vec3(146.,86.,22.),smoothstep(.32,.46,v));
- c=mix(c,vec3(182.,118.,31.),smoothstep(.46,.60,v));
- c=mix(c,vec3(208.,146.,42.),smoothstep(.60,.74,v));
- c=mix(c,vec3(224.,168.,56.),smoothstep(.74,.87,v));
- c=mix(c,vec3(233.,182.,72.),smoothstep(.87,1.,v));
- return c/255.;
-}
- float fibers(float s,float along){
- float broad=.50
-   +.15*sin(s*1.7+.8)
-   +.12*sin(s*3.1+2.2)
-   +.08*sin(s*5.3+.3)
-   +.05*sin(s*8.2+1.1);
- float fine=.055*sin(s*15.+.6*sin(s*2.3)+along*.15)
-   +.038*sin(s*23.+.8*sin(s*3.7)+along*.2)
-   +.022*sin(s*34.+1.3+along*.15);
- return clamp(broad+fine,0.,1.);
-}
-void main(){
- // CSS pixel coordinates, y down from the top.
+     var fs="precision "+precision+" float;uniform vec2 resolution;uniform vec2 viewport;uniform float time;uniform sampler2D tex;"+
+`void main(){
  vec2 px=vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y)*(viewport.x/resolution.x);
  float W=viewport.x,H=viewport.y;
- float apex=H*.505;
- float R=W*1.55;
- vec2 C=vec2(W*.5,apex+R);
- vec2 d=px-C;
- float dist=length(d);
- float aa=max(viewport.x/resolution.x,0.5)*1.2;
- vec3 space=vec3(11.,7.,5.)/255.;
- // Soft warm atmosphere just outside the horizon.
- float outside=max(dist-R,0.);
- float atmo=exp(-outside/(W*.075));
- vec3 sky=space+vec3(150.,96.,38.)/255.*atmo*.30*step(R,dist);
-
- if(dist>R+aa){
-   gl_FragColor=vec4(sky,1.);
-   return;
- }
- float z=sqrt(max(R*R-dot(d,d),0.));
- vec3 n=vec3(d.x,d.y,z)/R; // y points down the screen
- // Slow, steady planet-like rotation about the vertical axis.
- float ang=time*.075;
- float cs=cos(ang),sn=sin(ang);
- vec3 q=vec3(cs*n.x+sn*n.z,n.y,-sn*n.x+cs*n.z);
- float lon=atan(q.x,q.z);
- float lat=asin(clamp(-q.y,0.,1.));
- // Fibers run along meridians and wrap around the dome; spacing compresses toward the limbs.
- // Vertical fibers: constant horizontal angle, so they stay parallel over the apex
- // and compress toward the left and right limbs as the surface turns away.
- float s=asin(clamp(n.x,-1.,1.))*R/7.0+time*.42;
- float along=lat*6.0;
- vec3 col=mixColor(fibers(s,along));
-
- // Spherical shading: lit from above and slightly left, darker toward the limbs.
- vec3 L=normalize(vec3(-.28,-.62,.73));
- float diff=max(dot(n,L),0.);
- float shade=.30+.80*pow(diff,.9);
- float limb=smoothstep(0.,.42,n.z);
- shade*=mix(.55,1.,limb);
- col*=shade;
-
- // One soft, broad chatoyant sheen band fixed to the dome's lighting.
- vec3 V=vec3(0.,0.,1.);
- vec3 Hlf=normalize(L+V);
- float sp=max(dot(n,Hlf),0.);
- float sheen=pow(sp,9.);
- col+=vec3(255.,214.,140.)/255.*sheen*.20;
- // Subtle polished depth toward the bottom.
- col*=mix(1.,.86,smoothstep(.62,1.,px.y/H));
-
- // Thin warm rim just inside the horizon edge.
- float rim=smoothstep(R-W*.018,R-W*.002,dist);
- col+=vec3(255.,206.,132.)/255.*rim*.34;
-
- float cover=1.-smoothstep(R-aa,R+aa,dist);
- vec3 outc=mix(sky,col,cover);
- gl_FragColor=vec4(outc,1.);
-}`;
+ vec2 uv=vec2(px.x/W, px.y/H);
+ vec2 q=vec2(uv.x-.50, uv.y-.40);
+ vec3 n=normalize(vec3(q.x*1.85, q.y*1.15, 1.0));
+ float dome=length(vec2(q.x*1.05, q.y*.58));
+ float drift=time*.16;
+ vec2 tuv=uv + n.xy*vec2(.035,.018);
+ tuv.y += drift*.018;
+ tuv.x += .012*sin(drift*.7);
+ vec3 base=texture2D(tex, tuv).rgb;
+ float shade=.62+.40*n.z;
+ shade*=1.0-.34*smoothstep(.18,1.05,dome);
+ base*=shade;
+ float d=(uv.x-.10)*.28 + (uv.y-.22)*1.05 + .16*q.x*q.x - .36;
+ d -= .045*sin(drift*.8);
+ float band=exp(-d*d*17.6);
+ float core=exp(-d*d*81.0);
+ vec3 col=base;
+ col+=vec3(1.0,.90,.66)*band*.34;
+ col+=vec3(1.0,.97,.90)*core*.16;
+ float fres=pow(1.0-max(n.z,0.0),3.0);
+ col+=vec3(.42,.26,.10)*fres*.08;
+ gl_FragColor=vec4(clamp(col,0.,1.),1.);
+}
+`;
      function compile(type,source){
        var sh=gl.createShader(type);
        gl.shaderSource(sh,source);gl.compileShader(sh);
        if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){
-         var error=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw new Error(error||"Dome shader failed");
+         var error=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw new Error(error||"Gem shader failed");
        }
        return sh;
      }
@@ -564,8 +501,24 @@ void main(){
      gl.attachShader(program,vertex);gl.attachShader(program,fragment);
      gl.linkProgram(program);
      gl.deleteShader(vertex);gl.deleteShader(fragment);
-     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||"Dome program failed");
+     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||"Gem program failed");
      gl.useProgram(program);
+     var tex=gl.createTexture();
+     gl.bindTexture(gl.TEXTURE_2D, tex);
+     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([92,46,14,255]));
+     var gemImg=new Image();
+     gemImg.onload=function(){
+       if(stopped)return;
+       gl.bindTexture(gl.TEXTURE_2D, tex);
+       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gemImg);
+       if(render)render(staticOnly?0:(performance.now()-surfaceStart)/1000);
+     };
+     gemImg.src="images/intro-2027/tigers-eye-gem.webp";
+
      var buffer=gl.createBuffer();
      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
@@ -3286,6 +3239,20 @@ html.ambrette-intro-shared #eng-hero .eng-bottle {visibility:hidden;}
  #eng-hero .eng-stage,body.dark #eng-hero .eng-stage {height:240px;padding:0;}
  #eng-hero .eng-bottle {width:467.29px;}
 }
+
+#eng-hero .eng-hero-etch {display:none !important;}
+#eng-hero .eng-home-custom-svg {
+ position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;overflow:visible;pointer-events:none;
+}
+#eng-hero .eng-bottle.eng-default-2027 .eng-home-custom-svg {display:none;}
+#eng-hero .eng-home-custom text {
+ font-family:"Pirata One", serif; font-weight:400; fill:none;
+ text-anchor:middle; dominant-baseline:middle;
+}
+#eng-hero .eng-bottle[data-finish="silver"] .eng-home-custom .eng-home-trace-gold {stroke:#8d939a;}
+#eng-hero .eng-bottle[data-finish="frosted"] .eng-home-custom .eng-home-trace-gold {stroke:#9a958c;}
+#eng-hero .eng-bottle[data-finish="silver"] .eng-home-custom .eng-home-trace-shadow {stroke:#34383c;}
+#eng-hero .eng-bottle[data-finish="frosted"] .eng-home-custom .eng-home-trace-shadow {stroke:#514d47;}
 /* END PREVIEW FLAT ENGRAVING HERO */
 
 </style>
@@ -3485,6 +3452,7 @@ html.ambrette-intro-shared #eng-hero .eng-bottle {visibility:hidden;}
    <div class="eng-home-cap-shadow" aria-hidden="true"></div>
    <svg class="eng-home-image" viewBox="0 0 309 88" role="img" aria-label="10ml glass decant bottle with a custom engraving preview" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="eng-home-cap-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090807"/><stop offset=".12" stop-color="#55504a"/><stop offset=".23" stop-color="#777067"/><stop offset=".34" stop-color="#282522"/><stop offset=".6" stop-color="#090807"/><stop offset=".85" stop-color="#25211d"/><stop offset="1" stop-color="#050403"/></linearGradient><linearGradient id="eng-home-glass-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6" stop-opacity=".98"/><stop offset=".05" stop-color="#b9aa98" stop-opacity=".94"/><stop offset=".1" stop-color="#fffdf7" stop-opacity=".96"/><stop offset=".22" stop-color="#f5eee4" stop-opacity=".84"/><stop offset=".5" stop-color="#f3eade" stop-opacity=".84"/><stop offset=".82" stop-color="#fffaf0" stop-opacity=".94"/><stop offset=".92" stop-color="#b9a792" stop-opacity=".94"/><stop offset=".97" stop-color="#fffdf6" stop-opacity=".98"/><stop offset="1" stop-color="#9e8b76"/></linearGradient><linearGradient id="eng-home-metal-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#766c60"/><stop offset=".2" stop-color="#fff"/><stop offset=".45" stop-color="#b7afa5"/><stop offset=".7" stop-color="#f5f0e8"/><stop offset="1" stop-color="#62584e"/></linearGradient><clipPath id="eng-home-glass-clip"><rect x="121" y="2" width="185" height="84" rx="4"/></clipPath></defs><g id="eng-home-bottle-art"><rect x="113" y="18" width="11" height="52" rx="1" fill="url(#eng-home-metal-fill)"/><rect x="3" y="13" width="113" height="62" rx="3" fill="url(#eng-home-cap-fill)" stroke="#b4a28c" stroke-opacity=".65" stroke-width=".8"/><path d="M9 13.8V74.2M111 13.8V74.2" stroke="#bdb2a4" stroke-opacity=".24" stroke-width=".8"/><g clip-path="url(#eng-home-glass-clip)"><rect x="121" y="2" width="185" height="84" fill="url(#eng-home-glass-fill)"/><path d="M124 44H139C143 44 144 45 145 45" fill="none" stroke="#a89a88" stroke-width="2" opacity=".35"/><path d="M133 17L153 17L139 70L133 70Z" fill="#fff" opacity=".27"/><rect x="127" y="8" width="167" height="72" rx="4" fill="none" stroke="#8f806e" stroke-opacity=".48" stroke-width="1"/><rect x="128.5" y="9.5" width="164" height="69" rx="3" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1"/><path d="M124 3.2H303" stroke="#fff" stroke-width="2"/><path d="M133 12H288" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/><path d="M133 76H288" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/><rect x="296" y="7" width="6" height="74" rx="2" fill="#fff" opacity=".48"/><path d="M303.5 8V80" stroke="#8d7d6b" stroke-width="1" opacity=".45"/></g><rect x="121" y="2" width="185" height="84" rx="4" fill="none" stroke="#f8f0e3" stroke-width="1.2"/></g></svg>
    <svg class="eng-home-engraving" viewBox="0 0 309 88" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="eng-home-gold" gradientUnits="userSpaceOnUse" x1="134" y1="16.5" x2="287" y2="71.5"><stop offset="0" stop-color="#f5cc62"/><stop offset=".2" stop-color="#c58d24"/><stop offset=".4" stop-color="#f2c75a"/><stop offset=".62" stop-color="#b8811c"/><stop offset=".82" stop-color="#edc454"/><stop offset="1" stop-color="#c18a22"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g><path class="eng-home-trace-shadow" d="M147.53 25.38V31.76Q147.53 32.66 147.44 33.11Q147.35 33.56 146.75 34.12Q146.15 34.67 144.86 35.02L135.29 37.79L134 36.82Q136.49 34.74 136.49 32.38V24.48Q136.49 24.06 146.2 21.08Q155.91 18.1 157.61 18.1Q159.32 18.1 162.26 21.18Q165.21 24.27 165.21 25.93V35.43Q165.21 39.11 159.82 46.46Q154.44 53.81 149.1 59.29L143.76 64.84Q153.98 64.7 155.63 64.7Q160.7 64.7 161.8 62.41Q162.81 62.48 163.27 62.48H163.83L168.98 68.1Q168.71 68.45 168.2 69.04Q167.69 69.63 165.9 70.56Q164.1 71.5 161.99 71.5H136.12Q134.18 67.75 134.18 65.05Q134.18 64.15 139.16 58.5Q144.13 52.84 149.14 46.64Q154.16 40.43 154.16 38.21V29.47Q154.16 26.42 153.38 25.2Q152.6 23.99 150.8 23.99Q149.01 23.99 147.53 25.38Z" stroke="#4a2c0c" stroke-width="3.0" opacity=".9"/><path class="eng-home-trace-gold" d="M147.53 25.38V31.76Q147.53 32.66 147.44 33.11Q147.35 33.56 146.75 34.12Q146.15 34.67 144.86 35.02L135.29 37.79L134 36.82Q136.49 34.74 136.49 32.38V24.48Q136.49 24.06 146.2 21.08Q155.91 18.1 157.61 18.1Q159.32 18.1 162.26 21.18Q165.21 24.27 165.21 25.93V35.43Q165.21 39.11 159.82 46.46Q154.44 53.81 149.1 59.29L143.76 64.84Q153.98 64.7 155.63 64.7Q160.7 64.7 161.8 62.41Q162.81 62.48 163.27 62.48H163.83L168.98 68.1Q168.71 68.45 168.2 69.04Q167.69 69.63 165.9 70.56Q164.1 71.5 161.99 71.5H136.12Q134.18 67.75 134.18 65.05Q134.18 64.15 139.16 58.5Q144.13 52.84 149.14 46.64Q154.16 40.43 154.16 38.21V29.47Q154.16 26.42 153.38 25.2Q152.6 23.99 150.8 23.99Q149.01 23.99 147.53 25.38Z" stroke="url(#eng-home-gold)" stroke-width="2.1"/><path class="eng-home-trace-highlight" d="M147.53 25.38V31.76Q147.53 32.66 147.44 33.11Q147.35 33.56 146.75 34.12Q146.15 34.67 144.86 35.02L135.29 37.79L134 36.82Q136.49 34.74 136.49 32.38V24.48Q136.49 24.06 146.2 21.08Q155.91 18.1 157.61 18.1Q159.32 18.1 162.26 21.18Q165.21 24.27 165.21 25.93V35.43Q165.21 39.11 159.82 46.46Q154.44 53.81 149.1 59.29L143.76 64.84Q153.98 64.7 155.63 64.7Q160.7 64.7 161.8 62.41Q162.81 62.48 163.27 62.48H163.83L168.98 68.1Q168.71 68.45 168.2 69.04Q167.69 69.63 165.9 70.56Q164.1 71.5 161.99 71.5H136.12Q134.18 67.75 134.18 65.05Q134.18 64.15 139.16 58.5Q144.13 52.84 149.14 46.64Q154.16 40.43 154.16 38.21V29.47Q154.16 26.42 153.38 25.2Q152.6 23.99 150.8 23.99Q149.01 23.99 147.53 25.38Z" stroke="#ffe8a3" stroke-width=".45" opacity=".8"/></g><g><path class="eng-home-trace-shadow" d="M176.71 61.37V24.48Q176.71 23.99 187.21 21.04Q197.7 18.1 199.27 18.1Q200.83 18.1 204.01 20.94Q207.19 23.78 207.19 26.07V65.05Q207.19 65.6 197.11 68.55Q187.03 71.5 184.77 71.5Q182.51 71.5 179.61 68.52Q176.71 65.54 176.71 61.37Z" stroke="#4a2c0c" stroke-width="3.0" opacity=".9"/><path class="eng-home-trace-gold" d="M176.71 61.37V24.48Q176.71 23.99 187.21 21.04Q197.7 18.1 199.27 18.1Q200.83 18.1 204.01 20.94Q207.19 23.78 207.19 26.07V65.05Q207.19 65.6 197.11 68.55Q187.03 71.5 184.77 71.5Q182.51 71.5 179.61 68.52Q176.71 65.54 176.71 61.37Z" stroke="url(#eng-home-gold)" stroke-width="2.1"/><path class="eng-home-trace-highlight" d="M176.71 61.37V24.48Q176.71 23.99 187.21 21.04Q197.7 18.1 199.27 18.1Q200.83 18.1 204.01 20.94Q207.19 23.78 207.19 26.07V65.05Q207.19 65.6 197.11 68.55Q187.03 71.5 184.77 71.5Q182.51 71.5 179.61 68.52Q176.71 65.54 176.71 61.37Z" stroke="#ffe8a3" stroke-width=".45" opacity=".8"/></g><g><path class="eng-home-trace-shadow" d="M192.46 65.12Q194.21 65.12 196.05 64.01V29.68Q196.05 24.55 191.35 24.55Q189.51 24.55 187.76 25.59V59.99Q187.76 65.12 192.46 65.12Z" stroke="#4a2c0c" stroke-width="3.0" opacity=".9"/><path class="eng-home-trace-gold" d="M192.46 65.12Q194.21 65.12 196.05 64.01V29.68Q196.05 24.55 191.35 24.55Q189.51 24.55 187.76 25.59V59.99Q187.76 65.12 192.46 65.12Z" stroke="url(#eng-home-gold)" stroke-width="2.1"/><path class="eng-home-trace-highlight" d="M192.46 65.12Q194.21 65.12 196.05 64.01V29.68Q196.05 24.55 191.35 24.55Q189.51 24.55 187.76 25.59V59.99Q187.76 65.12 192.46 65.12Z" stroke="#ffe8a3" stroke-width=".45" opacity=".8"/></g><g><path class="eng-home-trace-shadow" d="M189.88 48.68V43.06Q189.88 42.99 191.26 42.58Q192.64 42.16 192.87 42.16Q193.1 42.16 193.52 42.58Q193.93 42.99 193.93 43.48V49.44Q193.93 49.51 192.59 49.9Q191.26 50.28 190.94 50.28Q190.62 50.28 190.25 49.86Q189.88 49.44 189.88 48.68Z" stroke="#4a2c0c" stroke-width="3.0" opacity=".9"/><path class="eng-home-trace-gold" d="M189.88 48.68V43.06Q189.88 42.99 191.26 42.58Q192.64 42.16 192.87 42.16Q193.1 42.16 193.52 42.58Q193.93 42.99 193.93 43.48V49.44Q193.93 49.51 192.59 49.9Q191.26 50.28 190.94 50.28Q190.62 50.28 190.25 49.86Q189.88 49.44 189.88 48.68Z" stroke="url(#eng-home-gold)" stroke-width="2.1"/><path class="eng-home-trace-highlight" d="M189.88 48.68V43.06Q189.88 42.99 191.26 42.58Q192.64 42.16 192.87 42.16Q193.1 42.16 193.52 42.58Q193.93 42.99 193.93 43.48V49.44Q193.93 49.51 192.59 49.9Q191.26 50.28 190.94 50.28Q190.62 50.28 190.25 49.86Q189.88 49.44 189.88 48.68Z" stroke="#ffe8a3" stroke-width=".45" opacity=".8"/></g><g><path class="eng-home-trace-shadow" d="M229.28 25.38V31.76Q229.28 32.66 229.19 33.11Q229.1 33.56 228.5 34.12Q227.9 34.67 226.61 35.02L217.04 37.79L215.75 36.82Q218.23 34.74 218.23 32.38V24.48Q218.23 24.06 227.94 21.08Q237.66 18.1 239.36 18.1Q241.06 18.1 244.01 21.18Q246.95 24.27 246.95 25.93V35.43Q246.95 39.11 241.57 46.46Q236.18 53.81 230.84 59.29L225.51 64.84Q235.72 64.7 237.38 64.7Q242.44 64.7 243.55 62.41Q244.56 62.48 245.02 62.48H245.57L250.73 68.1Q250.45 68.45 249.95 69.04Q249.44 69.63 247.65 70.56Q245.85 71.5 243.73 71.5H217.86Q215.93 67.75 215.93 65.05Q215.93 64.15 220.9 58.5Q225.87 52.84 230.89 46.64Q235.91 40.43 235.91 38.21V29.47Q235.91 26.42 235.13 25.2Q234.34 23.99 232.55 23.99Q230.75 23.99 229.28 25.38Z" stroke="#4a2c0c" stroke-width="3.0" opacity=".9"/><path class="eng-home-trace-gold" d="M229.28 25.38V31.76Q229.28 32.66 229.19 33.11Q229.1 33.56 228.5 34.12Q227.9 34.67 226.61 35.02L217.04 37.79L215.75 36.82Q218.23 34.74 218.23 32.38V24.48Q218.23 24.06 227.94 21.08Q237.66 18.1 239.36 18.1Q241.06 18.1 244.01 21.18Q246.95 24.27 246.95 25.93V35.43Q246.95 39.11 241.57 46.46Q236.18 53.81 230.84 59.29L225.51 64.84Q235.72 64.7 237.38 64.7Q242.44 64.7 243.55 62.41Q244.56 62.48 245.02 62.48H245.57L250.73 68.1Q250.45 68.45 249.95 69.04Q249.44 69.63 247.65 70.56Q245.85 71.5 243.73 71.5H217.86Q215.93 67.75 215.93 65.05Q215.93 64.15 220.9 58.5Q225.87 52.84 230.89 46.64Q235.91 40.43 235.91 38.21V29.47Q235.91 26.42 235.13 25.2Q234.34 23.99 232.55 23.99Q230.75 23.99 229.28 25.38Z" stroke="url(#eng-home-gold)" stroke-width="2.1"/><path class="eng-home-trace-highlight" d="M229.28 25.38V31.76Q229.28 32.66 229.19 33.11Q229.1 33.56 228.5 34.12Q227.9 34.67 226.61 35.02L217.04 37.79L215.75 36.82Q218.23 34.74 218.23 32.38V24.48Q218.23 24.06 227.94 21.08Q237.66 18.1 239.36 18.1Q241.06 18.1 244.01 21.18Q246.95 24.27 246.95 25.93V35.43Q246.95 39.11 241.57 46.46Q236.18 53.81 230.84 59.29L225.51 64.84Q235.72 64.7 237.38 64.7Q242.44 64.7 243.55 62.41Q244.56 62.48 245.02 62.48H245.57L250.73 68.1Q250.45 68.45 249.95 69.04Q249.44 69.63 247.65 70.56Q245.85 71.5 243.73 71.5H217.86Q215.93 67.75 215.93 65.05Q215.93 64.15 220.9 58.5Q225.87 52.84 230.89 46.64Q235.91 40.43 235.91 38.21V29.47Q235.91 26.42 235.13 25.2Q234.34 23.99 232.55 23.99Q230.75 23.99 229.28 25.38Z" stroke="#ffe8a3" stroke-width=".45" opacity=".8"/></g><g><path class="eng-home-trace-shadow" d="M268.4 25.59Q262.79 25.59 262.05 27.87H260.03L254.78 22.19Q255.88 20.87 257.63 19.83Q259.38 18.79 261.04 18.79H273.38Q278.99 18.79 279.73 16.5H281.75Q283.04 17.82 285.02 21.32Q287 24.82 287 25.52L267.02 71.5H262.6Q258 67.96 258 65.6L278.25 25.59Z" stroke="#4a2c0c" stroke-width="3.0" opacity=".9"/><path class="eng-home-trace-gold" d="M268.4 25.59Q262.79 25.59 262.05 27.87H260.03L254.78 22.19Q255.88 20.87 257.63 19.83Q259.38 18.79 261.04 18.79H273.38Q278.99 18.79 279.73 16.5H281.75Q283.04 17.82 285.02 21.32Q287 24.82 287 25.52L267.02 71.5H262.6Q258 67.96 258 65.6L278.25 25.59Z" stroke="url(#eng-home-gold)" stroke-width="2.1"/><path class="eng-home-trace-highlight" d="M268.4 25.59Q262.79 25.59 262.05 27.87H260.03L254.78 22.19Q255.88 20.87 257.63 19.83Q259.38 18.79 261.04 18.79H273.38Q278.99 18.79 279.73 16.5H281.75Q283.04 17.82 285.02 21.32Q287 24.82 287 25.52L267.02 71.5H262.6Q258 67.96 258 65.6L278.25 25.59Z" stroke="#ffe8a3" stroke-width=".45" opacity=".8"/></g></g></svg>
+   <svg class="eng-home-custom-svg" viewBox="0 0 309 88" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g class="eng-home-custom"><text class="eng-home-trace-shadow" x="211" y="46" stroke="#4a2c0c" stroke-width="3.0" opacity=".9"></text><text class="eng-home-trace-gold" x="211" y="46" stroke="url(#eng-home-gold)" stroke-width="2.1"></text><text class="eng-home-trace-highlight" x="211" y="46" stroke="#ffe8a3" stroke-width=".45" opacity=".8"></text></g></svg>
    <div class="eng-hero-etch eng-gold" id="eng-hero-etch"><span class="eng-etch-text eng-gold" id="eng-hero-text">2027</span></div>
   </div>
  </div>
@@ -9382,8 +9350,40 @@ requestAnimationFrame(function () {
      document.getElementById("eng-hero-etch").className = "eng-hero-etch eng-" + hero.finish;
      var bottle = document.querySelector("#eng-hero .eng-bottle");
      var content = hero.text.trim() || "2027";
-     bottle.classList.toggle("eng-default-2027", content === "2027");
+     var typed = hero.text.trim();
+     bottle.classList.toggle("eng-default-2027", typed === "" || typed === "2027");
      bottle.setAttribute("data-finish", hero.finish);
+     var custom = bottle.querySelector(".eng-home-custom");
+     if (custom) {
+       var texts = custom.querySelectorAll("text");
+       texts.forEach(function (el) { el.textContent = typed; });
+       if (typed && typed !== "2027") {
+         var faceW = 146, faceH = 50, size = 42;
+         var probe = texts[1] || texts[0];
+         texts.forEach(function (el) {
+           el.setAttribute("font-size", String(size));
+           el.removeAttribute("letter-spacing");
+         });
+         var box = probe.getBBox();
+         if (box.width > faceW && box.width > 0) size = size * faceW / box.width;
+         if (box.height > faceH && box.height > 0) size = Math.min(size, size * faceH / box.height);
+         texts.forEach(function (el) { el.setAttribute("font-size", size.toFixed(2)); });
+         box = probe.getBBox();
+         if (box.height > faceH && box.height > 0) {
+           size = size * faceH / box.height;
+           texts.forEach(function (el) { el.setAttribute("font-size", size.toFixed(2)); });
+           box = probe.getBBox();
+         }
+         if (box.width > faceW && box.width > 0) {
+           size = size * faceW / box.width;
+           texts.forEach(function (el) { el.setAttribute("font-size", size.toFixed(2)); });
+         }
+         var k = Math.max(.16, size / 42);
+         texts[0].setAttribute("stroke-width", (3.0 * k).toFixed(2));
+         texts[1].setAttribute("stroke-width", (2.1 * k).toFixed(2));
+         texts[2].setAttribute("stroke-width", Math.max(.28, .45 * k).toFixed(2));
+       }
+     }
      var available = bottle.getBoundingClientRect().width * 150 / 309;
      var base = Math.max(15, Math.min(32, bottle.getBoundingClientRect().width * 26 / 334));
      t.style.letterSpacing = ".5px";
