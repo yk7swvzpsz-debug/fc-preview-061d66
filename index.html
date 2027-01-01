@@ -347,9 +347,9 @@
 </script>
 <script>
 // AMBRETTE LASER INTRO START
-(function(){
+(function runIntro(forceStart,originalPromo){
  var root=document.documentElement;
- var promo=window.ambretteSplash||null;
+ var promo=forceStart?originalPromo:(window.ambretteSplash||null);
  var KEY="ambrette-intro-2027-seen",TRANSFER="ambrette-intro-2027-transfer";
  var overlay=null,style=null,meta=null,owned=false,previousMeta=null;
  var done=false,fading=false,frame=0,holdTimer=0,endTimer=0;
@@ -398,7 +398,8 @@
    if(t>=HOLD+(reduced?0:FADE))finish();
    else if(t>=HOLD)fade();
  }
- function onKey(e){if(e.key==="Escape")finish();}
+ var pendingDismiss=null;
+ function onKey(e){if(e.key==="Escape"){if(pendingDismiss)pendingDismiss();else finish();}}
 
  try{
    var params=new URLSearchParams(location.search),seen=false,transfer=null;
@@ -407,7 +408,11 @@
      transfer=JSON.parse(sessionStorage.getItem(TRANSFER)||"null");
      sessionStorage.removeItem(TRANSFER);
    }catch(e){}
-   remember(KEY,"1");
+   var deferRedirect=false;
+   try{
+     deferRedirect=!forceStart&&localStorage.getItem("siteVersion")!=="2026.12.25.1"&&!window.location.search.includes("updated=");
+   }catch(e){}
+   if(!deferRedirect)remember(KEY,"1");
    var path=location.pathname;
    var home=/(?:\/|\/index\.html)$/.test(path)&&!/(?:^|\/)(?:bottles|decants|p|privacy|terms|orders|review)(?:\/|$)/.test(path);
    var deep=!!(params.get("item")||params.get("decant")||params.get("bottle")||params.get("add")||params.get("bag")||params.get("checkout")||params.get("session_id"));
@@ -419,12 +424,40 @@
          /^(?:bottles|decants|p|privacy|terms|orders|review)(?:\/|$)/.test(ref.pathname.slice(base.length));
      }
    }catch(e){}
-   var continuing=!!(transfer&&Date.now()-transfer.at>=0&&Date.now()-transfer.at<15000);
-   if(home&&!deep&&(!seen||continuing)&&(!fromPage||continuing)){
+   var eligible=home&&!deep&&!seen&&!fromPage;
+   if(deferRedirect&&!eligible)remember(KEY,"1");
+   if(eligible&&deferRedirect){
+     var pendingDark=false;try{pendingDark=localStorage.getItem("fc-theme")==="dark";}catch(e){}
+     var pendingTop=pendingDark?"#100c09":"#21150f";
+     style=document.createElement("style");style.id="ambrette-splash-style";style.textContent="\nhtml.ambrette-splash-active,html.ambrette-splash-active:has(body.dark),\nhtml.ambrette-splash-active body,html.ambrette-splash-active body.dark{\n background:var(--ambrette-splash-top)!important;transition:none!important;\n}\n:is(#ambrette-splash,#ambrette-intro-pending){\n position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;\n display:flex;flex-direction:column;align-items:center;justify-content:center;\n padding:calc(20px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) calc(20px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);\n overflow:hidden;background:#321d0e;\n color:#f5e8cc;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,sans-serif;\n opacity:1;transition:opacity 300ms ease;touch-action:none;overscroll-behavior:contain;\n -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;isolation:isolate;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-tiger{\n position:absolute;pointer-events:none;left:-10%;top:-8%;width:120%;height:116%;\n background:url(\"images/intro-2027/tigers-eye.webp\") center/cover no-repeat;\n will-change:transform;z-index:-4;\n animation:intro-tiger-a 4.2s ease-in-out infinite alternate;\n}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-dark .intro-tiger{opacity:.86;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-sheen{\n position:absolute;z-index:-2;pointer-events:none;top:-30%;left:-80%;width:150%;height:160%;\n will-change:transform,opacity;\n background:linear-gradient(115deg,rgba(255,215,140,0) 15%,rgba(244,190,105,.07) 30%,rgba(255,225,165,.22) 46%,rgba(255,239,199,.29) 50%,rgba(244,190,105,.12) 57%,rgba(255,215,140,0) 73%);\n transform:rotate(-12deg);animation:intro-sheen 2.1s ease-in-out both;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-vignette{\n position:absolute;inset:0;z-index:-1;pointer-events:none;\n background:\n linear-gradient(180deg,#21150f 0%,rgba(33,21,15,.8) 4%,rgba(33,21,15,0) 15%,rgba(33,21,15,0) 90%,rgba(25,14,8,.35) 100%),\n radial-gradient(ellipse 48% 13% at 50% 13%,rgba(24,13,6,.88) 0%,rgba(24,13,6,.68) 50%,rgba(24,13,6,0) 100%),\n radial-gradient(ellipse 65% 23% at 50% 56%,rgba(19,11,7,.76) 0%,rgba(23,13,8,.62) 43%,rgba(23,13,8,.22) 76%,rgba(23,13,8,0) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-dark .intro-vignette{\n background:\n linear-gradient(180deg,#100c09 0%,rgba(16,12,9,.85) 4%,rgba(16,12,9,.12) 15%,rgba(16,12,9,.08) 88%,rgba(12,8,5,.48) 100%),\n radial-gradient(ellipse 48% 13% at 50% 13%,rgba(13,8,5,.9) 0%,rgba(13,8,5,.7) 50%,rgba(13,8,5,0) 100%),\n radial-gradient(ellipse 65% 23% at 50% 56%,rgba(13,8,5,.8) 0%,rgba(16,10,6,.66) 43%,rgba(16,10,6,.25) 76%,rgba(16,10,6,0) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{\n position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:9px;\n margin:0 0 34px;padding:8px 12px;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand:before{\n content:\"\";position:absolute;z-index:-1;inset:-40px -45px;pointer-events:none;\n background:radial-gradient(ellipse closest-side,rgba(25,14,7,.65),rgba(25,14,7,.45) 35%,rgba(25,14,7,.18) 68%,rgba(25,14,7,0));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{display:block;width:48px;height:48px;color:#f3cd78;filter:drop-shadow(0 2px 3px rgba(12,6,2,.9));}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{\n font-family:\"Pirata One\",serif;font-size:53px;font-weight:400;line-height:1;letter-spacing:.02em;\n color:#f6d58e;text-shadow:0 1px 2px #160c05,0 2px 10px rgba(12,6,2,.9);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-product{\n position:relative;width:min(640px,calc(100vw - 6px),calc((100vh - 170px) * 3.51136));\n aspect-ratio:309/88;overflow:visible;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n position:absolute;left:3%;right:3%;top:38%;bottom:-10%;pointer-events:none;\n background:radial-gradient(ellipse at center,rgba(10,5,2,.65) 0%,rgba(10,5,2,.48) 45%,rgba(10,5,2,.18) 68%,rgba(10,5,2,0) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-engraving{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-stroke{fill:none;stroke-linecap:round;stroke-linejoin:round;}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-leaving{opacity:0;pointer-events:none;}\n@keyframes intro-tiger-a{0%{transform:translate3d(-2%,1.5%,0) rotate(-1deg)}100%{transform:translate3d(2%,-2%,0) rotate(1deg)}}\n@keyframes intro-sheen{0%{transform:translate3d(-35%,-8%,0) rotate(-12deg);opacity:0}25%{opacity:.9}100%{transform:translate3d(95%,12%,0) rotate(-12deg);opacity:.2}}\n@media(max-height:650px){\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-product{width:min(640px,calc(100vw - 6px));}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{margin-bottom:0;padding:2px 12px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{width:36px;height:36px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{font-size:40px;}\n}\n@media(prefers-reduced-motion:reduce){\n :is(#ambrette-splash,#ambrette-intro-pending),:is(#ambrette-splash,#ambrette-intro-pending) *,:is(#ambrette-splash,#ambrette-intro-pending) *:before{animation:none!important;transition:none!important;}\n}\n@media print{:is(#ambrette-splash,#ambrette-intro-pending){display:none!important;}}\n";
+     document.head.appendChild(style);
+     root.style.setProperty("--ambrette-splash-top",pendingTop);
+     root.classList.add("ambrette-splash-active");
+     meta=document.querySelector('meta[name="theme-color"]');
+     if(meta)previousMeta=meta.getAttribute("content");
+     else{meta=document.createElement("meta");meta.setAttribute("name","theme-color");document.head.appendChild(meta);owned=true;}
+     meta.setAttribute("content",pendingTop);
+     overlay=document.createElement("div");
+     overlay.id="ambrette-intro-pending";
+     overlay.className="ambrette-intro-pending"+(pendingDark?" ambrette-splash-dark":"");
+     overlay.setAttribute("aria-hidden","true");
+     overlay.innerHTML='<div class="intro-tiger"></div><div class="intro-vignette"></div>';
+     root.appendChild(overlay);
+     var resume=function(){
+       if(done)return;
+       finish();
+       runIntro(true,promo);
+     };
+     var skipPending=function(){remember(KEY,"1");finish();};
+     overlay.addEventListener("pointerdown",skipPending);
+     pendingDismiss=skipPending;
+     holdTimer=setTimeout(resume,3000);
+     window.addEventListener("pageshow",function(e){if(e.persisted)resume();});
+   }else if(eligible){
 
      var dark=false;try{dark=localStorage.getItem("fc-theme")==="dark";}catch(e){}
      var top=dark?"#100c09":"#21150f";
-     style=document.createElement("style");style.id="ambrette-splash-style";style.textContent="\nhtml.ambrette-splash-active,html.ambrette-splash-active:has(body.dark),\nhtml.ambrette-splash-active body,html.ambrette-splash-active body.dark{\n background:var(--ambrette-splash-top)!important;transition:none!important;\n}\n#ambrette-splash{\n position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;\n display:flex;flex-direction:column;align-items:center;justify-content:center;\n padding:calc(20px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));\n overflow:hidden;background:#321d0e;\n color:#f5e8cc;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,sans-serif;\n opacity:1;transition:opacity 300ms ease;touch-action:none;overscroll-behavior:contain;\n -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;isolation:isolate;\n}\n#ambrette-splash .intro-tiger{\n position:absolute;pointer-events:none;left:-10%;top:-8%;width:120%;height:116%;\n background:url(\"images/intro-2027/tigers-eye.webp\") center/cover no-repeat;\n will-change:transform;z-index:-4;\n animation:intro-tiger-a 4.2s ease-in-out infinite alternate;\n}\n#ambrette-splash.ambrette-splash-dark .intro-tiger{opacity:.86;}\n#ambrette-splash .intro-sheen{\n position:absolute;z-index:-2;pointer-events:none;top:-30%;left:-80%;width:150%;height:160%;\n will-change:transform,opacity;\n background:linear-gradient(115deg,rgba(255,215,140,0) 15%,rgba(244,190,105,.07) 30%,rgba(255,225,165,.22) 46%,rgba(255,239,199,.29) 50%,rgba(244,190,105,.12) 57%,rgba(255,215,140,0) 73%);\n transform:rotate(-12deg);animation:intro-sheen 2.1s ease-in-out both;\n}\n#ambrette-splash .intro-vignette{\n position:absolute;inset:0;z-index:-1;pointer-events:none;\n background:\n linear-gradient(180deg,#21150f 0%,rgba(33,21,15,.8) 4%,rgba(33,21,15,0) 15%,rgba(33,21,15,0) 90%,rgba(25,14,8,.35) 100%),\n radial-gradient(ellipse 48% 13% at 50% 13%,rgba(24,13,6,.88) 0%,rgba(24,13,6,.68) 50%,rgba(24,13,6,0) 100%),\n radial-gradient(ellipse 44% 43% at 50% 56%,rgba(19,11,7,.76) 0%,rgba(23,13,8,.62) 43%,rgba(23,13,8,.22) 76%,rgba(23,13,8,0) 100%);\n}\n#ambrette-splash.ambrette-splash-dark .intro-vignette{\n background:\n linear-gradient(180deg,#100c09 0%,rgba(16,12,9,.85) 4%,rgba(16,12,9,.12) 15%,rgba(16,12,9,.08) 88%,rgba(12,8,5,.48) 100%),\n radial-gradient(ellipse 48% 13% at 50% 13%,rgba(13,8,5,.9) 0%,rgba(13,8,5,.7) 50%,rgba(13,8,5,0) 100%),\n radial-gradient(ellipse 44% 43% at 50% 56%,rgba(13,8,5,.8) 0%,rgba(16,10,6,.66) 43%,rgba(16,10,6,.25) 76%,rgba(16,10,6,0) 100%);\n}\n#ambrette-splash .intro-brand{\n position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:9px;\n margin:0 0 8px;padding:8px 12px;flex:none;\n}\n#ambrette-splash .intro-brand:before{\n content:\"\";position:absolute;z-index:-1;inset:-40px -45px;pointer-events:none;\n background:radial-gradient(ellipse closest-side,rgba(25,14,7,.65),rgba(25,14,7,.45) 35%,rgba(25,14,7,.18) 68%,rgba(25,14,7,0));\n}\n#ambrette-splash .intro-brand>svg{display:block;width:48px;height:48px;color:#f3cd78;filter:drop-shadow(0 2px 3px rgba(12,6,2,.9));}\n#ambrette-splash .intro-wordmark{\n font-family:\"Pirata One\",serif;font-size:53px;font-weight:400;line-height:1;letter-spacing:.02em;\n color:#f6d58e;text-shadow:0 1px 2px #160c05,0 2px 10px rgba(12,6,2,.9);\n}\n#ambrette-splash .intro-product{\n position:relative;height:min(620px,71vh,70dvh);max-height:calc(100% - 85px);\n aspect-ratio:116/320;overflow:hidden;flex:none;\n}\n#ambrette-splash .intro-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;}\n#ambrette-splash .intro-engraving{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;}\n#ambrette-splash .intro-stroke{fill:none;stroke-linecap:round;stroke-linejoin:round;}\n#ambrette-splash.ambrette-splash-leaving{opacity:0;pointer-events:none;}\n@keyframes intro-tiger-a{0%{transform:translate3d(-2%,1.5%,0) rotate(-1deg)}100%{transform:translate3d(2%,-2%,0) rotate(1deg)}}\n@keyframes intro-sheen{0%{transform:translate3d(-35%,-8%,0) rotate(-12deg);opacity:0}25%{opacity:.9}100%{transform:translate3d(95%,12%,0) rotate(-12deg);opacity:.2}}\n@media(max-height:650px){\n #ambrette-splash .intro-product{height:min(650px,70vh);}\n #ambrette-splash .intro-brand{margin-bottom:0;padding:2px 12px;}\n #ambrette-splash .intro-brand>svg{width:36px;height:36px;}\n #ambrette-splash .intro-wordmark{font-size:40px;}\n}\n@media(prefers-reduced-motion:reduce){\n #ambrette-splash,#ambrette-splash *,#ambrette-splash *:before{animation:none!important;transition:none!important;}\n}\n@media print{#ambrette-splash{display:none!important;}}\n";
+     style=document.createElement("style");style.id="ambrette-splash-style";style.textContent="\nhtml.ambrette-splash-active,html.ambrette-splash-active:has(body.dark),\nhtml.ambrette-splash-active body,html.ambrette-splash-active body.dark{\n background:var(--ambrette-splash-top)!important;transition:none!important;\n}\n:is(#ambrette-splash,#ambrette-intro-pending){\n position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;\n display:flex;flex-direction:column;align-items:center;justify-content:center;\n padding:calc(20px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) calc(20px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);\n overflow:hidden;background:#321d0e;\n color:#f5e8cc;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,sans-serif;\n opacity:1;transition:opacity 300ms ease;touch-action:none;overscroll-behavior:contain;\n -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;isolation:isolate;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-tiger{\n position:absolute;pointer-events:none;left:-10%;top:-8%;width:120%;height:116%;\n background:url(\"images/intro-2027/tigers-eye.webp\") center/cover no-repeat;\n will-change:transform;z-index:-4;\n animation:intro-tiger-a 4.2s ease-in-out infinite alternate;\n}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-dark .intro-tiger{opacity:.86;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-sheen{\n position:absolute;z-index:-2;pointer-events:none;top:-30%;left:-80%;width:150%;height:160%;\n will-change:transform,opacity;\n background:linear-gradient(115deg,rgba(255,215,140,0) 15%,rgba(244,190,105,.07) 30%,rgba(255,225,165,.22) 46%,rgba(255,239,199,.29) 50%,rgba(244,190,105,.12) 57%,rgba(255,215,140,0) 73%);\n transform:rotate(-12deg);animation:intro-sheen 2.1s ease-in-out both;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-vignette{\n position:absolute;inset:0;z-index:-1;pointer-events:none;\n background:\n linear-gradient(180deg,#21150f 0%,rgba(33,21,15,.8) 4%,rgba(33,21,15,0) 15%,rgba(33,21,15,0) 90%,rgba(25,14,8,.35) 100%),\n radial-gradient(ellipse 48% 13% at 50% 13%,rgba(24,13,6,.88) 0%,rgba(24,13,6,.68) 50%,rgba(24,13,6,0) 100%),\n radial-gradient(ellipse 65% 23% at 50% 56%,rgba(19,11,7,.76) 0%,rgba(23,13,8,.62) 43%,rgba(23,13,8,.22) 76%,rgba(23,13,8,0) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-dark .intro-vignette{\n background:\n linear-gradient(180deg,#100c09 0%,rgba(16,12,9,.85) 4%,rgba(16,12,9,.12) 15%,rgba(16,12,9,.08) 88%,rgba(12,8,5,.48) 100%),\n radial-gradient(ellipse 48% 13% at 50% 13%,rgba(13,8,5,.9) 0%,rgba(13,8,5,.7) 50%,rgba(13,8,5,0) 100%),\n radial-gradient(ellipse 65% 23% at 50% 56%,rgba(13,8,5,.8) 0%,rgba(16,10,6,.66) 43%,rgba(16,10,6,.25) 76%,rgba(16,10,6,0) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{\n position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:9px;\n margin:0 0 34px;padding:8px 12px;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand:before{\n content:\"\";position:absolute;z-index:-1;inset:-40px -45px;pointer-events:none;\n background:radial-gradient(ellipse closest-side,rgba(25,14,7,.65),rgba(25,14,7,.45) 35%,rgba(25,14,7,.18) 68%,rgba(25,14,7,0));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{display:block;width:48px;height:48px;color:#f3cd78;filter:drop-shadow(0 2px 3px rgba(12,6,2,.9));}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{\n font-family:\"Pirata One\",serif;font-size:53px;font-weight:400;line-height:1;letter-spacing:.02em;\n color:#f6d58e;text-shadow:0 1px 2px #160c05,0 2px 10px rgba(12,6,2,.9);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-product{\n position:relative;width:min(640px,calc(100vw - 6px),calc((100vh - 170px) * 3.51136));\n aspect-ratio:309/88;overflow:visible;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n position:absolute;left:3%;right:3%;top:38%;bottom:-10%;pointer-events:none;\n background:radial-gradient(ellipse at center,rgba(10,5,2,.65) 0%,rgba(10,5,2,.48) 45%,rgba(10,5,2,.18) 68%,rgba(10,5,2,0) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-engraving{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-stroke{fill:none;stroke-linecap:round;stroke-linejoin:round;}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-leaving{opacity:0;pointer-events:none;}\n@keyframes intro-tiger-a{0%{transform:translate3d(-2%,1.5%,0) rotate(-1deg)}100%{transform:translate3d(2%,-2%,0) rotate(1deg)}}\n@keyframes intro-sheen{0%{transform:translate3d(-35%,-8%,0) rotate(-12deg);opacity:0}25%{opacity:.9}100%{transform:translate3d(95%,12%,0) rotate(-12deg);opacity:.2}}\n@media(max-height:650px){\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-product{width:min(640px,calc(100vw - 6px));}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{margin-bottom:0;padding:2px 12px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{width:36px;height:36px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{font-size:40px;}\n}\n@media(prefers-reduced-motion:reduce){\n :is(#ambrette-splash,#ambrette-intro-pending),:is(#ambrette-splash,#ambrette-intro-pending) *,:is(#ambrette-splash,#ambrette-intro-pending) *:before{animation:none!important;transition:none!important;}\n}\n@media print{:is(#ambrette-splash,#ambrette-intro-pending){display:none!important;}}\n";
      document.head.appendChild(style);
       var bgPreload=document.createElement("link");
       bgPreload.rel="preload";bgPreload.as="image";bgPreload.href="images/intro-2027/tigers-eye.webp";
@@ -436,19 +469,19 @@
      else{meta=document.createElement("meta");meta.setAttribute("name","theme-color");document.head.appendChild(meta);owned=true;}
      meta.setAttribute("content",top);
 
-      // Upright stroke drawings for 2027, arranged in two rows on the glass.
+      // One horizontal line on the wider flat face of the glass.
       var digits=[
-        {x:399,y:400,d:"M3 9 C4 2 10 -1 16 1 C24 3 26 11 22 17 C18 23 9 29 3 36 L25 36"},
-        {x:434,y:400,d:"M13 0 C4 0 1 8 1 18 C1 29 5 36 13 36 C22 36 25 28 25 18 C25 7 21 0 13 0 Z"},
-        {x:399,y:470,d:"M3 9 C4 2 10 -1 16 1 C24 3 26 11 22 17 C18 23 9 29 3 36 L25 36"},
-        {x:434,y:470,d:"M1 1 L25 1 C20 11 13 22 9 36"}
+        {x:164,y:45,d:"M3 9 C4 2 10 -1 16 1 C24 3 26 11 22 17 C18 23 9 29 3 36 L25 36"},
+        {x:189,y:45,d:"M13 0 C4 0 1 8 1 18 C1 29 5 36 13 36 C22 36 25 28 25 18 C25 7 21 0 13 0 Z"},
+        {x:214,y:45,d:"M3 9 C4 2 10 -1 16 1 C24 3 26 11 22 17 C18 23 9 29 3 36 L25 36"},
+        {x:239,y:45,d:"M1 1 L25 1 C20 11 13 22 9 36"}
       ];
-      var DSX=1.04,DSY=1.55;
+      var DSX=.72,DSY=.64;
       var paths=digits.map(function(g,i){
         return '<g transform="translate('+g.x+' '+g.y+') scale('+DSX+' '+DSY+')">'+
-          '<path class="intro-stroke intro-shadow" pathLength="100" stroke="#4a2c0c" stroke-width="4.5" stroke-dasharray="100 110" stroke-dashoffset="100" opacity=".88" d="'+g.d+'"/>'+
-          '<path class="intro-stroke intro-gold" pathLength="100" stroke="url(#intro-gold)" stroke-width="2.9" stroke-dasharray="100 110" stroke-dashoffset="100" d="'+g.d+'"/>'+
-          '<path class="intro-stroke intro-highlight" pathLength="100" stroke="#ffe8a3" stroke-width=".75" stroke-dasharray="100 110" stroke-dashoffset="100" opacity=".9" transform="translate(-.6 -.5)" d="'+g.d+'"/>'+
+          '<path class="intro-stroke intro-shadow" pathLength="100" stroke="#4a2c0c" stroke-width="4.6" stroke-dasharray="100 110" stroke-dashoffset="100" opacity=".88" d="'+g.d+'"/>'+
+          '<path class="intro-stroke intro-gold" pathLength="100" stroke="url(#intro-gold)" stroke-width="3.1" stroke-dasharray="100 110" stroke-dashoffset="100" d="'+g.d+'"/>'+
+          '<path class="intro-stroke intro-highlight" pathLength="100" stroke="#ffe8a3" stroke-width=".8" stroke-dasharray="100 110" stroke-dashoffset="100" opacity=".9" transform="translate(-.6 -.5)" d="'+g.d+'"/>'+
         '</g>';
       }).join("");
 
@@ -459,18 +492,18 @@
       overlay.innerHTML=
         '<div class="intro-tiger"></div><div class="intro-sheen"></div><div class="intro-vignette"></div>'+
         '<div class="intro-brand">'+"<svg class=\"intro-logo\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"38 43 218 214\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><defs><clipPath id=\"ambrette-intro-logo-bulb\"><path d=\"M194.6 156 C183 162 171.5 173 171.5 189 C171.5 207 181 223.5 194.6 223.5 C208 223.5 217.8 207 217.8 189 C217.8 173 206 162 194.6 156 Z\"/></clipPath></defs><g stroke-width=\"6.4\"><path d=\"M76 113.5 C64 116 52 126 46.5 142 C43.2 152 42.6 164 43.5 174 C45 190 50 208 56 222 C60 232 64 239 68 242 C70.5 243.8 73.5 244 78 244 L130 244 C134.5 244 137.5 243.8 140 242 C144 239 148 232 152 222 C158 208 163 190 164.5 174 C165.4 164 164.8 152 161.5 142 C156 126 144 116 132 113.5\"/><path d=\"M79 112 L79 106 Q79 103 82 103 L126 103 Q129 103 129 106 L129 112 Z\"/><path d=\"M88.5 103 L88.5 78 L121.5 78 L121.5 103\"/><path d=\"M96 78 L96 56 C96 46 112 46 112 56 L112 78\"/><path d=\"M112 60.5 L126 60.5 L126 70 L112 70\"/><path d=\"M126 65 C146 66 160 72 170 84 C182 98 188 116 192.5 137\"/><path d=\"M186.5 137 L199 137 L199 154 L186.5 154 Z\"/><path d=\"M194.6 154 C182 160 169.5 172 169.5 189 C169.5 208 180 225.5 194.6 225.5 C209 225.5 219.8 208 219.8 189 C219.8 172 207 160 194.6 154 Z\"/><path d=\"M190.2 226 L199 226 L201 232 L188 232 Z\"/></g><g stroke-width=\"2.4\"><path d=\"M88.5 83 L121.5 83\"/><path d=\"M88.5 98 L121.5 98\"/><path d=\"M81 107.5 L127 107.5\"/></g><g stroke-width=\"3.6\"><path d=\"M104 130 L72 168 L104 214 L136 168 Z\"/><path d=\"M92 114.5 L84 146 L72 168\"/><path d=\"M116 114.5 L124 146 L136 168\"/><path d=\"M104 114 L104 130\"/><path d=\"M72 168 L88 206 L104 214\"/><path d=\"M136 168 L120 206 L104 214\"/><path d=\"M88 206 L80 243\"/><path d=\"M120 206 L128 243\"/><path d=\"M104 214 L104 243\"/></g><g stroke-width=\"2.7\" clip-path=\"url(#ambrette-intro-logo-bulb)\"><path d=\"M146 150 L206 230\"/><path d=\"M158 150 L218 230\"/><path d=\"M170 150 L230 230\"/><path d=\"M182 150 L242 230\"/><path d=\"M194 150 L254 230\"/><path d=\"M146 230 L206 150\"/><path d=\"M158 230 L218 150\"/><path d=\"M170 230 L230 150\"/><path d=\"M182 230 L242 150\"/><path d=\"M194 230 L254 150\"/></g><g stroke-width=\"3.8\"><path d=\"M190.2 232.2 C186 237.2 186.6 243.8 193 246.4 C205 250.8 224 249.6 244 245.4\"/><path d=\"M194.4 232.2 C192.2 237 194.8 242.2 201.2 244 C214 247.4 230 246.6 246 242.6\"/><path d=\"M197.8 232 C200.8 236.4 206.6 240.2 216 241.2 C227 242.2 238 241.2 248.6 238.6\"/></g></svg>"+'<span class="intro-wordmark">Ambrette</span></div>'+
-        '<div class="intro-product">'+
-          '<img class="intro-image" src="images/intro-2027/decant.webp" width="116" height="320" alt="" decoding="async" fetchpriority="high">'+
-          '<svg class="intro-engraving" viewBox="372 242 116 320" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+
+        '<div class="intro-product"><div class="intro-contact-shadow"></div>'+
+          '<img class="intro-image" src="images/intro-2027/decant-horizontal.webp" width="309" height="88" alt="" decoding="async" fetchpriority="high">'+
+          '<svg class="intro-engraving" viewBox="0 0 309 88" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+
             '<defs>'+
-              '<linearGradient id="intro-gold" gradientUnits="userSpaceOnUse" x1="399" y1="389" x2="461" y2="528">'+
+              '<linearGradient id="intro-gold" gradientUnits="userSpaceOnUse" x1="164" y1="45" x2="257" y2="68">'+
                 '<stop offset="0" stop-color="#f5cc62"/><stop offset=".2" stop-color="#c58d24"/><stop offset=".4" stop-color="#f2c75a"/><stop offset=".62" stop-color="#b8811c"/><stop offset=".82" stop-color="#edc454"/><stop offset="1" stop-color="#c18a22"/>'+
               '</linearGradient>'+
               '<radialGradient id="intro-laser-glow"><stop offset="0" stop-color="#fffbe8"/><stop offset=".18" stop-color="#fff1b8" stop-opacity=".98"/><stop offset=".4" stop-color="#ff9d17" stop-opacity=".8"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient>'+
             '</defs>'+
             '<g>'+paths+'</g>'+
-            '<g class="intro-sparks" fill="#ffb52e" stroke="#8f4308" stroke-width=".35"><circle r="1.5"/><circle r="1.1"/><circle r="1.3"/><circle r=".9"/><circle r="1.2"/></g>'+
-            '<g class="intro-laser" opacity="0"><circle r="11" fill="url(#intro-laser-glow)"/><circle r="2.4" fill="#fffdf2" stroke="#f07800" stroke-width=".7"/></g>'+
+            '<g class="intro-sparks" fill="#ffb52e" stroke="#8f4308" stroke-width=".35"><circle r="1.05"/><circle r=".8"/><circle r=".95"/><circle r=".7"/><circle r=".9"/></g>'+
+            '<g class="intro-laser" opacity="0"><circle r="8" fill="url(#intro-laser-glow)"/><circle r="1.8" fill="#fffdf2" stroke="#f07800" stroke-width=".7"/></g>'+
           '</svg>'+
         '</div>';
      root.appendChild(overlay);
@@ -507,8 +540,8 @@ var laser=svg.querySelector(".intro-laser");
           sparks.forEach(function(s,i){
             var age=((t/240)+(i*.21))%1;
             var angle=-2.8+i*1.05;
-            s.setAttribute("cx",String(sx+Math.cos(angle)*(4+age*13)));
-            s.setAttribute("cy",String(sy+Math.sin(angle)*(4+age*13)-age*4));
+            s.setAttribute("cx",String(sx+Math.cos(angle)*(3+age*7)));
+            s.setAttribute("cy",String(sy+Math.sin(angle)*(3+age*7)));
             s.setAttribute("opacity",String((1-age)*.95));
           });
 }else{
@@ -558,9 +591,9 @@ var laser=svg.querySelector(".intro-laser");
  }catch(e){finish();}
 
  var intro={
-   dismiss:finish,
+   dismiss:function(){if(pendingDismiss&&!done)pendingDismiss();else finish();},
    transfer:function(){
-     if(!done&&!fading&&overlay)remember(TRANSFER,JSON.stringify({at:Date.now()}));
+     // Automatic reloads must not play the introduction a second time.
    }
  };
  window.ambretteSplash={
