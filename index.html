@@ -377,12 +377,18 @@
    var layer=container.querySelector(".intro-wave");
    var canvas=document.createElement("canvas"),gl=null,raf=0,stopped=false,program=null;
    var surfaceStart=performance.now(),frames=0;
-   var TAU=Math.PI*2;
    canvas.className="intro-surface";
    canvas.setAttribute("aria-hidden","true");
 
+   // Geometry shared by the WebGL dome and the SVG fallback, in CSS pixels.
+   function geometry(){
+     var w=Math.max(1,container.clientWidth||window.innerWidth);
+     var h=Math.max(1,container.clientHeight||window.innerHeight);
+     var apex=h*.505,R=w*1.55;
+     return {w:w,h:h,apex:apex,R:R,cy:apex+R};
+   }
    function palette(v){
-     var stops=[[0,43,24,12],[.18,72,39,15],[.32,113,61,18],[.46,153,91,23],[.60,187,122,32],[.74,211,149,43],[.87,224,169,57],[1,231,181,72]];
+     var stops=[[0,38,21,10],[.18,66,35,13],[.32,106,57,17],[.46,146,86,22],[.60,182,118,31],[.74,208,146,42],[.87,224,168,56],[1,233,182,72]];
      v=Math.max(0,Math.min(1,v));
      for(var i=1;i<stops.length;i++){
        if(v<=stops[i][0]){
@@ -390,7 +396,7 @@
          return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f];
        }
      }
-     return [231,181,72];
+     return [233,182,72];
    }
    function fallback(){
      if(stopped)return;
@@ -398,41 +404,40 @@
      raf=0;
      canvas.remove();
      if(host.querySelector(".intro-surface-fallback"))return;
-     var strips=[],count=220,steps=24;
-     function pos(u,y){
-       var swell=Math.sin(TAU*(y*.68+.32*.5)+.65);
-       var spread=1.30-.48*y;
-       // Broad, gently curved fallback matching the WebGL surface.
-       var x=u+.135*Math.sin(TAU*(y*.68+u*.30)+.65)+.018*Math.cos(TAU*(y*.46-u*.15)+1.4);
-       return {x:(x/spread+.5)*1000,y:y*1000};
-     }
+     var g=geometry(),w=g.w,h=g.h,R=g.R,cy=g.cy,cx=w/2;
+     var id="intro-dome-"+container.id;
+     var edgeY=cy-Math.sqrt(Math.max(0,R*R-cx*cx));
+     var dome="M0 "+edgeY.toFixed(2)+" A"+R+" "+R+" 0 0 1 "+w+" "+edgeY.toFixed(2)+" L"+w+" "+h+" L0 "+h+"Z";
+     var parts=[],count=460;
      for(var i=0;i<count;i++){
-       var u0=-.95+i*(1.90/count),u1=-.95+(i+1)*(1.90/count),u=(u0+u1)/2;
-       var val=.5+.15*Math.sin(u*12+.8)+.12*Math.sin(u*23+2.2)+.075*Math.sin(u*39+.3)+.045*Math.sin(u*67+4)
-         +.055*Math.sin(u*155+.65*Math.sin(u*17))+.035*Math.sin(u*287+.8*Math.sin(u*29));
+       var t0=-1.15+i*2.3/count,t1=-1.15+(i+1)*2.3/count,th=(t0+t1)/2;
+       var u=th*R/7.0;
+       var val=.5+.15*Math.sin(u*1.7+.8)+.12*Math.sin(u*3.1+2.2)+.08*Math.sin(u*5.3+.3)+.05*Math.sin(u*8.2+1.1)
+         +.055*Math.sin(u*15+.6*Math.sin(u*2.3))+.038*Math.sin(u*23+.8*Math.sin(u*3.7))+.022*Math.sin(u*34+1.3);
        var c=palette(val).map(Math.round);
-       var left=[],right=[];
-       for(var k=0;k<=steps;k++){
-         var y=-.08+k*1.16/steps,a=pos(u0,y),b=pos(u1+.0015,y);
-         left.push(a.x.toFixed(1)+" "+a.y.toFixed(1));
-         right.push(b.x.toFixed(1)+" "+b.y.toFixed(1));
-       }
-       var color="rgb("+c.join(",")+")";
-       strips.push('<path d="M'+left.join("L")+'L'+right.reverse().join("L")+'Z" fill="'+color+'"/>');
+       var x0=cx+R*Math.sin(t0),x1=cx+R*Math.sin(t1)+0.6;
+       parts.push('<rect x="'+x0.toFixed(1)+'" y="'+(g.apex-4).toFixed(1)+'" width="'+(x1-x0).toFixed(1)+'" height="'+(h-g.apex+4).toFixed(1)+'" fill="rgb('+c.join(",")+')"/>');
      }
      var holder=document.createElement("div");
      holder.className="intro-surface-fallback";
-     holder.innerHTML='<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="intro-surface-depth-'+container.id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21150c" stop-opacity=".46"/><stop offset="1" stop-color="#21150c" stop-opacity="0"/></linearGradient></defs>'+strips.join("")+'<rect width="1000" height="1000" fill="url(#intro-surface-depth-'+container.id+')"/></svg>';
+     holder.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>'+
+       '<clipPath id="'+id+'-clip"><path d="'+dome+'"/></clipPath>'+
+       '<radialGradient id="'+id+'-shade" gradientUnits="userSpaceOnUse" cx="'+cx+'" cy="'+(g.apex+R*.18).toFixed(1)+'" r="'+(R*.95).toFixed(1)+'"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>'+
+       '<linearGradient id="'+id+'-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd98a" stop-opacity="0"/><stop offset=".5" stop-color="#ffd98a" stop-opacity=".16"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>'+
+       '</defs><rect width="'+w+'" height="'+h+'" fill="#0b0705"/>'+
+       '<g clip-path="url(#'+id+'-clip)">'+parts.join("")+
+       '<rect width="'+w+'" height="'+h+'" fill="url(#'+id+'-sheen)"/>'+
+       '<rect width="'+w+'" height="'+h+'" fill="url(#'+id+'-shade)"/></g>'+
+       '<path d="M0 '+edgeY.toFixed(2)+' A'+R+' '+R+' 0 0 1 '+w+' '+edgeY.toFixed(2)+'" fill="none" stroke="#f2c27a" stroke-opacity=".55" stroke-width="1.6"/></svg>';
      layer.appendChild(holder);
      host.setAttribute("data-surface","svg");
    }
 
    function resize(){
      if(stopped||!gl)return;
-     var w=Math.max(1,container.clientWidth||window.innerWidth);
-     var h=Math.max(1,container.clientHeight||window.innerHeight);
-     var ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2000000/(w*h)));
-     var cw=Math.max(1,Math.round(w*ratio)),ch=Math.max(1,Math.round(h*ratio));
+     var g=geometry();
+     var ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2000000/(g.w*g.h)));
+     var cw=Math.max(1,Math.round(g.w*ratio)),ch=Math.max(1,Math.round(g.h*ratio));
      if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
      gl.viewport(0,0,cw,ch);
    }
@@ -463,56 +468,94 @@
      var hp=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
      var precision=hp&&hp.precision>0?"highp":"mediump";
      var vs="attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}";
-     var fs="precision "+precision+" float;uniform vec2 resolution;uniform float time;"+
+     var fs="precision "+precision+" float;uniform vec2 resolution;uniform vec2 viewport;uniform float time;"+
 `vec3 mixColor(float v){
- vec3 c=vec3(43.,24.,12.);
- c=mix(c,vec3(72.,39.,15.),smoothstep(0.,.18,v));
- c=mix(c,vec3(113.,61.,18.),smoothstep(.18,.32,v));
- c=mix(c,vec3(153.,91.,23.),smoothstep(.32,.46,v));
- c=mix(c,vec3(187.,122.,32.),smoothstep(.46,.60,v));
- c=mix(c,vec3(211.,149.,43.),smoothstep(.60,.74,v));
- c=mix(c,vec3(224.,169.,57.),smoothstep(.74,.87,v));
- c=mix(c,vec3(231.,181.,72.),smoothstep(.87,1.,v));
+ vec3 c=vec3(38.,21.,10.);
+ c=mix(c,vec3(66.,35.,13.),smoothstep(0.,.18,v));
+ c=mix(c,vec3(106.,57.,17.),smoothstep(.18,.32,v));
+ c=mix(c,vec3(146.,86.,22.),smoothstep(.32,.46,v));
+ c=mix(c,vec3(182.,118.,31.),smoothstep(.46,.60,v));
+ c=mix(c,vec3(208.,146.,42.),smoothstep(.60,.74,v));
+ c=mix(c,vec3(224.,168.,56.),smoothstep(.74,.87,v));
+ c=mix(c,vec3(233.,182.,72.),smoothstep(.87,1.,v));
  return c/255.;
 }
-void main(){
- vec2 p=vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);
- float phase=6.2831853*time/4.5;
- float a=6.2831853*(p.y*.68+p.x*.30)-phase+.65;
- float b=6.2831853*(p.y*.46-p.x*.15)-phase+1.4;
- float swell=sin(a);
- float secondary=cos(b);
- float aspect=clamp((resolution.x/resolution.y)/.462,.75,2.2);
- float spread=(1.30-.48*p.y)*aspect;
- float u=(p.x-.5)*spread;
- u+=.135*swell+.012*secondary;
- u+=(p.x-.5)*.045*cos(a);
+ float fibers(float s,float along){
  float broad=.50
-   +.15*sin(u*12.+.8)
-   +.12*sin(u*23.+2.2)
-   +.075*sin(u*39.+.3)
-   +.045*sin(u*67.+4.);
- float along=.32*sin(p.y*8.+u*12.)+.18*sin(p.y*15.-u*8.);
- float fine=.055*sin(u*130.+.65*sin(u*17.)+along*.20)
-   +.045*sin(u*205.+.8*sin(u*29.)+along*.25)
-   +.030*sin(u*295.+1.3+along*.20)
-   +.018*sin(u*365.+.5*sin(u*41.));
- float v=clamp(broad+fine,0.,1.);
- vec3 col=mixColor(v);
- float near=smoothstep(0.,1.,p.y);
- float depthShade=mix(.62,1.02,near);
- float contourShade=.74+.24*(.5+.5*swell);
- col*=depthShade*contourShade;
- vec3 shade=vec3(42.,25.,14.)/255.;
- col=mix(shade,col,mix(.88,1.,near));
+   +.15*sin(s*1.7+.8)
+   +.12*sin(s*3.1+2.2)
+   +.08*sin(s*5.3+.3)
+   +.05*sin(s*8.2+1.1);
+ float fine=.055*sin(s*15.+.6*sin(s*2.3)+along*.15)
+   +.038*sin(s*23.+.8*sin(s*3.7)+along*.2)
+   +.022*sin(s*34.+1.3+along*.15);
+ return clamp(broad+fine,0.,1.);
+}
+void main(){
+ // CSS pixel coordinates, y down from the top.
+ vec2 px=vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y)*(viewport.x/resolution.x);
+ float W=viewport.x,H=viewport.y;
+ float apex=H*.505;
+ float R=W*1.55;
+ vec2 C=vec2(W*.5,apex+R);
+ vec2 d=px-C;
+ float dist=length(d);
+ float aa=max(viewport.x/resolution.x,0.5)*1.2;
+ vec3 space=vec3(11.,7.,5.)/255.;
+ // Soft warm atmosphere just outside the horizon.
+ float outside=max(dist-R,0.);
+ float atmo=exp(-outside/(W*.075));
+ vec3 sky=space+vec3(150.,96.,38.)/255.*atmo*.30*step(R,dist);
 
- gl_FragColor=vec4(col,1.);
+ if(dist>R+aa){
+   gl_FragColor=vec4(sky,1.);
+   return;
+ }
+ float z=sqrt(max(R*R-dot(d,d),0.));
+ vec3 n=vec3(d.x,d.y,z)/R; // y points down the screen
+ // Slow, steady planet-like rotation about the vertical axis.
+ float ang=time*.075;
+ float cs=cos(ang),sn=sin(ang);
+ vec3 q=vec3(cs*n.x+sn*n.z,n.y,-sn*n.x+cs*n.z);
+ float lon=atan(q.x,q.z);
+ float lat=asin(clamp(-q.y,0.,1.));
+ // Fibers run along meridians and wrap around the dome; spacing compresses toward the limbs.
+ // Vertical fibers: constant horizontal angle, so they stay parallel over the apex
+ // and compress toward the left and right limbs as the surface turns away.
+ float s=asin(clamp(n.x,-1.,1.))*R/7.0+time*.42;
+ float along=lat*6.0;
+ vec3 col=mixColor(fibers(s,along));
+
+ // Spherical shading: lit from above and slightly left, darker toward the limbs.
+ vec3 L=normalize(vec3(-.28,-.62,.73));
+ float diff=max(dot(n,L),0.);
+ float shade=.30+.80*pow(diff,.9);
+ float limb=smoothstep(0.,.42,n.z);
+ shade*=mix(.55,1.,limb);
+ col*=shade;
+
+ // One soft, broad chatoyant sheen band fixed to the dome's lighting.
+ vec3 V=vec3(0.,0.,1.);
+ vec3 Hlf=normalize(L+V);
+ float sp=max(dot(n,Hlf),0.);
+ float sheen=pow(sp,9.);
+ col+=vec3(255.,214.,140.)/255.*sheen*.20;
+ // Subtle polished depth toward the bottom.
+ col*=mix(1.,.86,smoothstep(.62,1.,px.y/H));
+
+ // Thin warm rim just inside the horizon edge.
+ float rim=smoothstep(R-W*.018,R-W*.002,dist);
+ col+=vec3(255.,206.,132.)/255.*rim*.34;
+
+ float cover=1.-smoothstep(R-aa,R+aa,dist);
+ vec3 outc=mix(sky,col,cover);
+ gl_FragColor=vec4(outc,1.);
 }`;
      function compile(type,source){
        var sh=gl.createShader(type);
        gl.shaderSource(sh,source);gl.compileShader(sh);
        if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){
-         var error=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw new Error(error||"Surface shader failed");
+         var error=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw new Error(error||"Dome shader failed");
        }
        return sh;
      }
@@ -521,7 +564,7 @@ void main(){
      gl.attachShader(program,vertex);gl.attachShader(program,fragment);
      gl.linkProgram(program);
      gl.deleteShader(vertex);gl.deleteShader(fragment);
-     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||"Surface program failed");
+     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||"Dome program failed");
      gl.useProgram(program);
      var buffer=gl.createBuffer();
      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
@@ -529,12 +572,14 @@ void main(){
      var loc=gl.getAttribLocation(program,"position");
      gl.enableVertexAttribArray(loc);
      gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-     var resolutionLoc=gl.getUniformLocation(program,"resolution"),timeLoc=gl.getUniformLocation(program,"time");
+     var resolutionLoc=gl.getUniformLocation(program,"resolution"),viewportLoc=gl.getUniformLocation(program,"viewport"),timeLoc=gl.getUniformLocation(program,"time");
      layer.appendChild(canvas);
      resize();
      render=function(t){
        if(stopped||gl.isContextLost())return;
+       var g=geometry();
        gl.uniform2f(resolutionLoc,canvas.width,canvas.height);
+       gl.uniform2f(viewportLoc,g.w,g.h);
        gl.uniform1f(timeLoc,t);
        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
        frames++;
@@ -627,7 +672,7 @@ void main(){
    if(eligible&&deferRedirect){
      var pendingDark=false;try{pendingDark=localStorage.getItem("fc-theme")==="dark";}catch(e){}
      var pendingTop=pendingDark?"#100c09":"#21150f";
-     style=document.createElement("style");style.id="ambrette-splash-style";style.textContent="\nhtml.ambrette-splash-active,html.ambrette-splash-active:has(body.dark),\nhtml.ambrette-splash-active body,html.ambrette-splash-active body.dark{\n background:var(--ambrette-splash-top)!important;transition:none!important;\n}\n:is(#ambrette-splash,#ambrette-intro-pending){\n position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;\n display:flex;flex-direction:column;align-items:center;justify-content:center;\n padding:calc(20px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) calc(20px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);\n overflow:hidden;background:#321d0e;\n color:#f5e8cc;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,sans-serif;\n opacity:1;transition:opacity 550ms cubic-bezier(0.32, 0.72, 0, 1);will-change:opacity;touch-action:none;overscroll-behavior:contain;\n -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;isolation:isolate;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-tiger{\n position:absolute;pointer-events:none;inset:0;overflow:hidden;z-index:-4;background:#302016;\n}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-dark .intro-tiger{opacity:.9;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wave{\n position:absolute;left:0;top:0;pointer-events:none;width:100%;height:100%;\n background:url(\"images/intro-2027/tigers-eye-straight.webp\") 0 0/520px 100% repeat-x;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-tiger:after{\n content:\"\";position:absolute;inset:0;pointer-events:none;\n background:linear-gradient(90deg,rgba(17,10,6,.60) 0%,rgba(17,10,6,.20) 13%,rgba(17,10,6,.02) 32%,rgba(17,10,6,.02) 68%,rgba(17,10,6,.20) 87%,rgba(17,10,6,.60) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-vignette{\n position:absolute;inset:0;z-index:-1;pointer-events:none;\n background:linear-gradient(180deg,#21150f 0%,rgba(33,21,15,.35) 4%,rgba(33,21,15,0) 10%,rgba(33,21,15,0) 90%,rgba(25,14,8,.35) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-dark .intro-vignette{\n background:linear-gradient(180deg,#100c09 0%,rgba(16,12,9,.45) 4%,rgba(16,12,9,.03) 12%,rgba(16,12,9,.03) 88%,rgba(12,8,5,.48) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{\n position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:9px;\n margin:0 0 34px;padding:8px 12px;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand:before{\n content:\"\";position:absolute;z-index:-1;inset:-40px -45px;pointer-events:none;\n background:radial-gradient(ellipse closest-side,rgba(25,14,7,.48),rgba(25,14,7,.28) 35%,rgba(25,14,7,.08) 68%,rgba(25,14,7,0));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{display:block;width:48px;height:48px;color:#f3cd78;filter:drop-shadow(0 2px 3px rgba(12,6,2,.9));}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{\n font-family:\"Pirata One\",serif;font-size:53px;font-weight:400;line-height:1;letter-spacing:.02em;\n color:#f6d58e;text-shadow:0 1px 2px #160c05,0 2px 10px rgba(12,6,2,.9);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-product{\n position:relative;width:min(640px,calc(100vw - 6px),calc((100vh - 170px) * 3.51136));\n aspect-ratio:309/88;overflow:visible;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n position:absolute;left:3%;right:3%;top:38%;bottom:-10%;pointer-events:none;\n background:radial-gradient(ellipse at center,rgba(10,5,2,.65) 0%,rgba(10,5,2,.48) 45%,rgba(10,5,2,.18) 68%,rgba(10,5,2,0) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-engraving{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-stroke{fill:none;stroke-linecap:round;stroke-linejoin:round;}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-leaving{opacity:0;pointer-events:none;}\n\n:is(#ambrette-splash,#ambrette-intro-pending){\n --intro-horizon:59%;\n --intro-bottle-bottom:68%;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{\n position:absolute;top:calc(15% + env(safe-area-inset-top,0px));left:0;right:0;margin:0;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{color:#fff;text-shadow:0 1px 2px rgba(15,8,3,.95),0 2px 8px rgba(15,8,3,.9),0 0 18px rgba(15,8,3,.8);}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{\n width:60px;height:60px;color:#e12632;filter:drop-shadow(0 1px 1.5px rgba(16,7,3,.85));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg,:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg *{stroke:#e12632;fill:none;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-product{\n position:absolute;left:50%;bottom:calc(100% - var(--intro-bottle-bottom));\n transform:translateX(-50%);\n width:min(640px,calc(100vw - 6px),calc((100vh - 170px) * 3.51136));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n left:38%;right:0%;\n margin-top:0;\n background:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow, :is(#ambrette-splash,#ambrette-intro-pending) .intro-cap-shadow{\n position:absolute;top:97.7%;height:13px;pointer-events:none;transform:translateY(-28%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n background:\n radial-gradient(ellipse at 50% 42%,rgba(5,2,1,.96) 0%,rgba(5,2,1,.88) 35%,rgba(7,3,1,.45) 57%,rgba(7,3,1,0) 75%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-cap-shadow{\n left:1%;width:38%;\n background:radial-gradient(ellipse at center,rgba(5,2,1,.68) 0%,rgba(5,2,1,.42) 38%,rgba(5,2,1,0) 72%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-reflection{\n position:absolute;left:0;top:97.7%;width:100%;height:70%;overflow:hidden;pointer-events:none;\n opacity:.20;\n -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.48) 30%,transparent 100%);\n mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.48) 30%,transparent 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-reflection svg{\n position:absolute;filter:blur(2px);left:0;width:100%;height:142.857%;\n /* The mirrored glass bottom is 86 of 88 units down. */\n top:-3.2465%;transform:scaleY(-1);transform-origin:50% 50%;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-engraving{overflow:visible;}\n\n@media(max-height:650px){\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{top:calc(6% + env(safe-area-inset-top,0px));}\n}\n@media(max-height:650px){\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-product{width:min(640px,calc(100vw - 6px));}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{margin-bottom:0;padding:2px 12px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{width:36px;height:36px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{font-size:40px;}\n}\n@media(prefers-reduced-motion:reduce){\n :is(#ambrette-splash,#ambrette-intro-pending),:is(#ambrette-splash,#ambrette-intro-pending) *,:is(#ambrette-splash,#ambrette-intro-pending) *:before{animation:none!important;transition:none!important;}\n}\n@media print{:is(#ambrette-splash,#ambrette-intro-pending){display:none!important;}}\n\n/* Shared-element handoff: fade only the intro background and retain the decant. */\nhtml #ambrette-splash.intro-shared-active.ambrette-splash-leaving{\n background:transparent;opacity:1;pointer-events:none;\n transition:background-color 550ms cubic-bezier(0.32, 0.72, 0, 1);\n}\n#ambrette-splash .intro-brand,#ambrette-splash .intro-tiger,#ambrette-splash .intro-vignette,#ambrette-splash .intro-reflection{\n transition:opacity 550ms cubic-bezier(0.32, 0.72, 0, 1);\n}\nhtml #ambrette-splash.intro-shared-active .intro-brand,\nhtml #ambrette-splash.intro-shared-active .intro-tiger,\n#ambrette-splash.intro-shared-active.ambrette-splash-dark .intro-tiger,\nhtml #ambrette-splash.intro-shared-active .intro-vignette,\nhtml #ambrette-splash.intro-shared-active .intro-reflection{opacity:0;}\n\n/* Preserve the wordmark's vertical position after removing the bottle icon. */\n#ambrette-splash .intro-brand {min-height:76px;}\n@media(max-height:650px){#ambrette-splash .intro-brand{min-height:44px;}}\n\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface,\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface-fallback,\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface-fallback svg{\n position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;\n}\n";
+     style=document.createElement("style");style.id="ambrette-splash-style";style.textContent="\nhtml.ambrette-splash-active,html.ambrette-splash-active:has(body.dark),\nhtml.ambrette-splash-active body,html.ambrette-splash-active body.dark{\n background:var(--ambrette-splash-top)!important;transition:none!important;\n}\n:is(#ambrette-splash,#ambrette-intro-pending){\n position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;\n display:flex;flex-direction:column;align-items:center;justify-content:center;\n padding:calc(20px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) calc(20px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);\n overflow:hidden;background:#321d0e;\n color:#f5e8cc;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,sans-serif;\n opacity:1;transition:opacity 550ms cubic-bezier(0.32, 0.72, 0, 1);will-change:opacity;touch-action:none;overscroll-behavior:contain;\n -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;isolation:isolate;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-tiger{\n position:absolute;pointer-events:none;inset:0;overflow:hidden;z-index:-4;background:#0b0705;\n}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-dark .intro-tiger{opacity:1;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wave{\n position:absolute;left:0;top:0;pointer-events:none;width:100%;height:100%;\n background:url(\"images/intro-2027/tigers-eye-straight.webp\") 0 0/520px 100% repeat-x;\n}\n\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{\n position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:9px;\n margin:0 0 34px;padding:8px 12px;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand:before{\n content:\"\";position:absolute;z-index:-1;inset:-40px -45px;pointer-events:none;\n background:radial-gradient(ellipse closest-side,rgba(25,14,7,.48),rgba(25,14,7,.28) 35%,rgba(25,14,7,.08) 68%,rgba(25,14,7,0));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{display:block;width:48px;height:48px;color:#f3cd78;filter:drop-shadow(0 2px 3px rgba(12,6,2,.9));}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{\n font-family:\"Pirata One\",serif;font-size:53px;font-weight:400;line-height:1;letter-spacing:.02em;\n color:#f6d58e;text-shadow:0 1px 2px #160c05,0 2px 10px rgba(12,6,2,.9);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-product{\n position:relative;width:min(640px,calc(100vw - 6px),calc((100vh - 170px) * 3.51136));\n aspect-ratio:309/88;overflow:visible;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n position:absolute;left:3%;right:3%;top:38%;bottom:-10%;pointer-events:none;\n background:radial-gradient(ellipse at center,rgba(10,5,2,.65) 0%,rgba(10,5,2,.48) 45%,rgba(10,5,2,.18) 68%,rgba(10,5,2,0) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-engraving{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-stroke{fill:none;stroke-linecap:round;stroke-linejoin:round;}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-leaving{opacity:0;pointer-events:none;}\n\n:is(#ambrette-splash,#ambrette-intro-pending){\n --intro-horizon:59%;\n --intro-bottle-bottom:68%;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{\n position:absolute;top:calc(15% + env(safe-area-inset-top,0px));left:0;right:0;margin:0;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{color:#fff;text-shadow:0 1px 2px rgba(15,8,3,.95),0 2px 8px rgba(15,8,3,.9),0 0 18px rgba(15,8,3,.8);}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{\n width:60px;height:60px;color:#e12632;filter:drop-shadow(0 1px 1.5px rgba(16,7,3,.85));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg,:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg *{stroke:#e12632;fill:none;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-product{\n position:absolute;left:50%;bottom:calc(100% - var(--intro-bottle-bottom));\n transform:translateX(-50%);\n width:min(640px,calc(100vw - 6px),calc((100vh - 170px) * 3.51136));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n left:38%;right:0%;\n margin-top:0;\n background:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow, :is(#ambrette-splash,#ambrette-intro-pending) .intro-cap-shadow{\n position:absolute;top:97.7%;height:13px;pointer-events:none;transform:translateY(-28%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n background:\n radial-gradient(ellipse at 50% 42%,rgba(5,2,1,.96) 0%,rgba(5,2,1,.88) 35%,rgba(7,3,1,.45) 57%,rgba(7,3,1,0) 75%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-cap-shadow{\n left:1%;width:38%;\n background:radial-gradient(ellipse at center,rgba(5,2,1,.68) 0%,rgba(5,2,1,.42) 38%,rgba(5,2,1,0) 72%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-reflection{\n position:absolute;left:0;top:97.7%;width:100%;height:70%;overflow:hidden;pointer-events:none;\n opacity:.20;\n -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.48) 30%,transparent 100%);\n mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.48) 30%,transparent 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-reflection svg{\n position:absolute;filter:blur(2px);left:0;width:100%;height:142.857%;\n /* The mirrored glass bottom is 86 of 88 units down. */\n top:-3.2465%;transform:scaleY(-1);transform-origin:50% 50%;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-engraving{overflow:visible;}\n\n@media(max-height:650px){\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{top:calc(6% + env(safe-area-inset-top,0px));}\n}\n@media(max-height:650px){\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-product{width:min(640px,calc(100vw - 6px));}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{margin-bottom:0;padding:2px 12px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{width:36px;height:36px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{font-size:40px;}\n}\n@media(prefers-reduced-motion:reduce){\n :is(#ambrette-splash,#ambrette-intro-pending),:is(#ambrette-splash,#ambrette-intro-pending) *,:is(#ambrette-splash,#ambrette-intro-pending) *:before{animation:none!important;transition:none!important;}\n}\n@media print{:is(#ambrette-splash,#ambrette-intro-pending){display:none!important;}}\n\n/* Shared-element handoff: fade only the intro background and retain the decant. */\nhtml #ambrette-splash.intro-shared-active.ambrette-splash-leaving{\n background:transparent;opacity:1;pointer-events:none;\n transition:background-color 550ms cubic-bezier(0.32, 0.72, 0, 1);\n}\n#ambrette-splash .intro-brand,#ambrette-splash .intro-tiger,#ambrette-splash .intro-vignette,#ambrette-splash .intro-reflection{\n transition:opacity 550ms cubic-bezier(0.32, 0.72, 0, 1);\n}\nhtml #ambrette-splash.intro-shared-active .intro-brand,\nhtml #ambrette-splash.intro-shared-active .intro-tiger,\n#ambrette-splash.intro-shared-active.ambrette-splash-dark .intro-tiger,\nhtml #ambrette-splash.intro-shared-active .intro-vignette,\nhtml #ambrette-splash.intro-shared-active .intro-reflection{opacity:0;}\n\n/* Preserve the wordmark's vertical position after removing the bottle icon. */\n#ambrette-splash .intro-brand {min-height:76px;}\n@media(max-height:650px){#ambrette-splash .intro-brand{min-height:44px;}}\n\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface,\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface-fallback,\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface-fallback svg{\n position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;\n}\n";
      document.head.appendChild(style);
      root.style.setProperty("--ambrette-splash-top",pendingTop);
      root.classList.add("ambrette-splash-active");
@@ -656,7 +701,7 @@ void main(){
 
      var dark=false;try{dark=localStorage.getItem("fc-theme")==="dark";}catch(e){}
      var top=dark?"#100c09":"#21150f";
-     style=document.createElement("style");style.id="ambrette-splash-style";style.textContent="\nhtml.ambrette-splash-active,html.ambrette-splash-active:has(body.dark),\nhtml.ambrette-splash-active body,html.ambrette-splash-active body.dark{\n background:var(--ambrette-splash-top)!important;transition:none!important;\n}\n:is(#ambrette-splash,#ambrette-intro-pending){\n position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;\n display:flex;flex-direction:column;align-items:center;justify-content:center;\n padding:calc(20px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) calc(20px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);\n overflow:hidden;background:#321d0e;\n color:#f5e8cc;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,sans-serif;\n opacity:1;transition:opacity 550ms cubic-bezier(0.32, 0.72, 0, 1);will-change:opacity;touch-action:none;overscroll-behavior:contain;\n -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;isolation:isolate;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-tiger{\n position:absolute;pointer-events:none;inset:0;overflow:hidden;z-index:-4;background:#302016;\n}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-dark .intro-tiger{opacity:.9;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wave{\n position:absolute;left:0;top:0;pointer-events:none;width:100%;height:100%;\n background:url(\"images/intro-2027/tigers-eye-straight.webp\") 0 0/520px 100% repeat-x;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-tiger:after{\n content:\"\";position:absolute;inset:0;pointer-events:none;\n background:linear-gradient(90deg,rgba(17,10,6,.60) 0%,rgba(17,10,6,.20) 13%,rgba(17,10,6,.02) 32%,rgba(17,10,6,.02) 68%,rgba(17,10,6,.20) 87%,rgba(17,10,6,.60) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-vignette{\n position:absolute;inset:0;z-index:-1;pointer-events:none;\n background:linear-gradient(180deg,#21150f 0%,rgba(33,21,15,.35) 4%,rgba(33,21,15,0) 10%,rgba(33,21,15,0) 90%,rgba(25,14,8,.35) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-dark .intro-vignette{\n background:linear-gradient(180deg,#100c09 0%,rgba(16,12,9,.45) 4%,rgba(16,12,9,.03) 12%,rgba(16,12,9,.03) 88%,rgba(12,8,5,.48) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{\n position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:9px;\n margin:0 0 34px;padding:8px 12px;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand:before{\n content:\"\";position:absolute;z-index:-1;inset:-40px -45px;pointer-events:none;\n background:radial-gradient(ellipse closest-side,rgba(25,14,7,.48),rgba(25,14,7,.28) 35%,rgba(25,14,7,.08) 68%,rgba(25,14,7,0));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{display:block;width:48px;height:48px;color:#f3cd78;filter:drop-shadow(0 2px 3px rgba(12,6,2,.9));}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{\n font-family:\"Pirata One\",serif;font-size:53px;font-weight:400;line-height:1;letter-spacing:.02em;\n color:#f6d58e;text-shadow:0 1px 2px #160c05,0 2px 10px rgba(12,6,2,.9);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-product{\n position:relative;width:min(640px,calc(100vw - 6px),calc((100vh - 170px) * 3.51136));\n aspect-ratio:309/88;overflow:visible;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n position:absolute;left:3%;right:3%;top:38%;bottom:-10%;pointer-events:none;\n background:radial-gradient(ellipse at center,rgba(10,5,2,.65) 0%,rgba(10,5,2,.48) 45%,rgba(10,5,2,.18) 68%,rgba(10,5,2,0) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-engraving{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-stroke{fill:none;stroke-linecap:round;stroke-linejoin:round;}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-leaving{opacity:0;pointer-events:none;}\n\n:is(#ambrette-splash,#ambrette-intro-pending){\n --intro-horizon:59%;\n --intro-bottle-bottom:68%;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{\n position:absolute;top:calc(15% + env(safe-area-inset-top,0px));left:0;right:0;margin:0;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{color:#fff;text-shadow:0 1px 2px rgba(15,8,3,.95),0 2px 8px rgba(15,8,3,.9),0 0 18px rgba(15,8,3,.8);}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{\n width:60px;height:60px;color:#e12632;filter:drop-shadow(0 1px 1.5px rgba(16,7,3,.85));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg,:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg *{stroke:#e12632;fill:none;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-product{\n position:absolute;left:50%;bottom:calc(100% - var(--intro-bottle-bottom));\n transform:translateX(-50%);\n width:min(640px,calc(100vw - 6px),calc((100vh - 170px) * 3.51136));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n left:38%;right:0%;\n margin-top:0;\n background:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow, :is(#ambrette-splash,#ambrette-intro-pending) .intro-cap-shadow{\n position:absolute;top:97.7%;height:13px;pointer-events:none;transform:translateY(-28%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n background:\n radial-gradient(ellipse at 50% 42%,rgba(5,2,1,.96) 0%,rgba(5,2,1,.88) 35%,rgba(7,3,1,.45) 57%,rgba(7,3,1,0) 75%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-cap-shadow{\n left:1%;width:38%;\n background:radial-gradient(ellipse at center,rgba(5,2,1,.68) 0%,rgba(5,2,1,.42) 38%,rgba(5,2,1,0) 72%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-reflection{\n position:absolute;left:0;top:97.7%;width:100%;height:70%;overflow:hidden;pointer-events:none;\n opacity:.20;\n -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.48) 30%,transparent 100%);\n mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.48) 30%,transparent 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-reflection svg{\n position:absolute;filter:blur(2px);left:0;width:100%;height:142.857%;\n /* The mirrored glass bottom is 86 of 88 units down. */\n top:-3.2465%;transform:scaleY(-1);transform-origin:50% 50%;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-engraving{overflow:visible;}\n\n@media(max-height:650px){\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{top:calc(6% + env(safe-area-inset-top,0px));}\n}\n@media(max-height:650px){\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-product{width:min(640px,calc(100vw - 6px));}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{margin-bottom:0;padding:2px 12px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{width:36px;height:36px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{font-size:40px;}\n}\n@media(prefers-reduced-motion:reduce){\n :is(#ambrette-splash,#ambrette-intro-pending),:is(#ambrette-splash,#ambrette-intro-pending) *,:is(#ambrette-splash,#ambrette-intro-pending) *:before{animation:none!important;transition:none!important;}\n}\n@media print{:is(#ambrette-splash,#ambrette-intro-pending){display:none!important;}}\n\n/* Shared-element handoff: fade only the intro background and retain the decant. */\nhtml #ambrette-splash.intro-shared-active.ambrette-splash-leaving{\n background:transparent;opacity:1;pointer-events:none;\n transition:background-color 550ms cubic-bezier(0.32, 0.72, 0, 1);\n}\n#ambrette-splash .intro-brand,#ambrette-splash .intro-tiger,#ambrette-splash .intro-vignette,#ambrette-splash .intro-reflection{\n transition:opacity 550ms cubic-bezier(0.32, 0.72, 0, 1);\n}\nhtml #ambrette-splash.intro-shared-active .intro-brand,\nhtml #ambrette-splash.intro-shared-active .intro-tiger,\n#ambrette-splash.intro-shared-active.ambrette-splash-dark .intro-tiger,\nhtml #ambrette-splash.intro-shared-active .intro-vignette,\nhtml #ambrette-splash.intro-shared-active .intro-reflection{opacity:0;}\n\n/* Preserve the wordmark's vertical position after removing the bottle icon. */\n#ambrette-splash .intro-brand {min-height:76px;}\n@media(max-height:650px){#ambrette-splash .intro-brand{min-height:44px;}}\n\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface,\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface-fallback,\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface-fallback svg{\n position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;\n}\n";
+     style=document.createElement("style");style.id="ambrette-splash-style";style.textContent="\nhtml.ambrette-splash-active,html.ambrette-splash-active:has(body.dark),\nhtml.ambrette-splash-active body,html.ambrette-splash-active body.dark{\n background:var(--ambrette-splash-top)!important;transition:none!important;\n}\n:is(#ambrette-splash,#ambrette-intro-pending){\n position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;\n display:flex;flex-direction:column;align-items:center;justify-content:center;\n padding:calc(20px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) calc(20px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);\n overflow:hidden;background:#321d0e;\n color:#f5e8cc;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,sans-serif;\n opacity:1;transition:opacity 550ms cubic-bezier(0.32, 0.72, 0, 1);will-change:opacity;touch-action:none;overscroll-behavior:contain;\n -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;isolation:isolate;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-tiger{\n position:absolute;pointer-events:none;inset:0;overflow:hidden;z-index:-4;background:#0b0705;\n}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-dark .intro-tiger{opacity:1;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wave{\n position:absolute;left:0;top:0;pointer-events:none;width:100%;height:100%;\n background:url(\"images/intro-2027/tigers-eye-straight.webp\") 0 0/520px 100% repeat-x;\n}\n\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{\n position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:9px;\n margin:0 0 34px;padding:8px 12px;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand:before{\n content:\"\";position:absolute;z-index:-1;inset:-40px -45px;pointer-events:none;\n background:radial-gradient(ellipse closest-side,rgba(25,14,7,.48),rgba(25,14,7,.28) 35%,rgba(25,14,7,.08) 68%,rgba(25,14,7,0));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{display:block;width:48px;height:48px;color:#f3cd78;filter:drop-shadow(0 2px 3px rgba(12,6,2,.9));}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{\n font-family:\"Pirata One\",serif;font-size:53px;font-weight:400;line-height:1;letter-spacing:.02em;\n color:#f6d58e;text-shadow:0 1px 2px #160c05,0 2px 10px rgba(12,6,2,.9);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-product{\n position:relative;width:min(640px,calc(100vw - 6px),calc((100vh - 170px) * 3.51136));\n aspect-ratio:309/88;overflow:visible;flex:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n position:absolute;left:3%;right:3%;top:38%;bottom:-10%;pointer-events:none;\n background:radial-gradient(ellipse at center,rgba(10,5,2,.65) 0%,rgba(10,5,2,.48) 45%,rgba(10,5,2,.18) 68%,rgba(10,5,2,0) 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-engraving{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-stroke{fill:none;stroke-linecap:round;stroke-linejoin:round;}\n:is(#ambrette-splash,#ambrette-intro-pending).ambrette-splash-leaving{opacity:0;pointer-events:none;}\n\n:is(#ambrette-splash,#ambrette-intro-pending){\n --intro-horizon:59%;\n --intro-bottle-bottom:68%;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{\n position:absolute;top:calc(15% + env(safe-area-inset-top,0px));left:0;right:0;margin:0;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{color:#fff;text-shadow:0 1px 2px rgba(15,8,3,.95),0 2px 8px rgba(15,8,3,.9),0 0 18px rgba(15,8,3,.8);}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{\n width:60px;height:60px;color:#e12632;filter:drop-shadow(0 1px 1.5px rgba(16,7,3,.85));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg,:is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg *{stroke:#e12632;fill:none;}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-product{\n position:absolute;left:50%;bottom:calc(100% - var(--intro-bottle-bottom));\n transform:translateX(-50%);\n width:min(640px,calc(100vw - 6px),calc((100vh - 170px) * 3.51136));\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n left:38%;right:0%;\n margin-top:0;\n background:none;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow, :is(#ambrette-splash,#ambrette-intro-pending) .intro-cap-shadow{\n position:absolute;top:97.7%;height:13px;pointer-events:none;transform:translateY(-28%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-contact-shadow{\n background:\n radial-gradient(ellipse at 50% 42%,rgba(5,2,1,.96) 0%,rgba(5,2,1,.88) 35%,rgba(7,3,1,.45) 57%,rgba(7,3,1,0) 75%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-cap-shadow{\n left:1%;width:38%;\n background:radial-gradient(ellipse at center,rgba(5,2,1,.68) 0%,rgba(5,2,1,.42) 38%,rgba(5,2,1,0) 72%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-reflection{\n position:absolute;left:0;top:97.7%;width:100%;height:70%;overflow:hidden;pointer-events:none;\n opacity:.20;\n -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.48) 30%,transparent 100%);\n mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.48) 30%,transparent 100%);\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-reflection svg{\n position:absolute;filter:blur(2px);left:0;width:100%;height:142.857%;\n /* The mirrored glass bottom is 86 of 88 units down. */\n top:-3.2465%;transform:scaleY(-1);transform-origin:50% 50%;\n}\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-engraving{overflow:visible;}\n\n@media(max-height:650px){\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{top:calc(6% + env(safe-area-inset-top,0px));}\n}\n@media(max-height:650px){\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-product{width:min(640px,calc(100vw - 6px));}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand{margin-bottom:0;padding:2px 12px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-brand>svg{width:36px;height:36px;}\n :is(#ambrette-splash,#ambrette-intro-pending) .intro-wordmark{font-size:40px;}\n}\n@media(prefers-reduced-motion:reduce){\n :is(#ambrette-splash,#ambrette-intro-pending),:is(#ambrette-splash,#ambrette-intro-pending) *,:is(#ambrette-splash,#ambrette-intro-pending) *:before{animation:none!important;transition:none!important;}\n}\n@media print{:is(#ambrette-splash,#ambrette-intro-pending){display:none!important;}}\n\n/* Shared-element handoff: fade only the intro background and retain the decant. */\nhtml #ambrette-splash.intro-shared-active.ambrette-splash-leaving{\n background:transparent;opacity:1;pointer-events:none;\n transition:background-color 550ms cubic-bezier(0.32, 0.72, 0, 1);\n}\n#ambrette-splash .intro-brand,#ambrette-splash .intro-tiger,#ambrette-splash .intro-vignette,#ambrette-splash .intro-reflection{\n transition:opacity 550ms cubic-bezier(0.32, 0.72, 0, 1);\n}\nhtml #ambrette-splash.intro-shared-active .intro-brand,\nhtml #ambrette-splash.intro-shared-active .intro-tiger,\n#ambrette-splash.intro-shared-active.ambrette-splash-dark .intro-tiger,\nhtml #ambrette-splash.intro-shared-active .intro-vignette,\nhtml #ambrette-splash.intro-shared-active .intro-reflection{opacity:0;}\n\n/* Preserve the wordmark's vertical position after removing the bottle icon. */\n#ambrette-splash .intro-brand {min-height:76px;}\n@media(max-height:650px){#ambrette-splash .intro-brand{min-height:44px;}}\n\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface,\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface-fallback,\n:is(#ambrette-splash,#ambrette-intro-pending) .intro-surface-fallback svg{\n position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;\n}\n";
      document.head.appendChild(style);
       var bgPreload=document.createElement("link");
       bgPreload.rel="preload";bgPreload.as="image";bgPreload.href="images/intro-2027/tigers-eye-straight.webp";
