@@ -3021,11 +3021,11 @@ body.dark .profile-delete-panel .profile-delete-status { color: #ff6961; }
 #eng-hero .eng-hero-etch::before, #eng-hero .eng-hero-etch::after { content: ""; width: 24px; border-top: 1px solid currentColor; opacity: .55; }
 .eng-etch-text { display: block; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; line-height: 1.3; max-width: 100%; overflow-wrap: anywhere; }
 #eng-hero .eng-hero-etch .eng-etch-text { margin: 2px 0; font-size: 17px; }
-.eng-gold { color: #8a6116 !important; }
-.eng-silver { color: #555b62 !important; }
-.eng-frosted { color: #77736c !important; }
+.eng-gold { color: var(--ambrette-engrave-gold-1) !important; }
+.eng-silver { color: var(--ambrette-engrave-silver) !important; }
+.eng-frosted { color: var(--ambrette-engrave-frosted) !important; }
 .eng-etch-text, #eng-hero .eng-hero-etch { }
-.eng-etch-text { text-shadow: 0 1px 0 rgba(255,255,255,.95), 0 -1px 0 rgba(60,45,25,.22); }
+.eng-etch-text { text-shadow: none; }
 #eng-hero .eng-controls { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
 #eng-hero input, .eng-option input {
  display: block; width: 100%; min-width: 0; height: 40px; padding: 0 12px;
@@ -3111,9 +3111,9 @@ body.dark #eng-hero .eng-stage { background: radial-gradient(ellipse at center, 
 #eng-hero .eng-hero-etch::before, #eng-hero .eng-hero-etch::after { display: none; }
 .eng-etch-text { text-transform: none; letter-spacing: .6px; font-weight: 650; }
 #eng-hero .eng-hero-etch .eng-etch-text { margin: 0; font-size: 16px; }
-.eng-gold { color: #805609 !important; }
-.eng-silver { color: #484e55 !important; }
-.eng-frosted { color: #68645e !important; }
+.eng-gold { color: var(--ambrette-engrave-gold-1) !important; }
+.eng-silver { color: var(--ambrette-engrave-silver) !important; }
+.eng-frosted { color: var(--ambrette-engrave-frosted) !important; }
 #eng-hero .eng-controls { display: grid; gap: 7px; margin: 0; }
 #eng-hero .eng-promise { margin: 0 0 1px; text-align: center; color: var(--eng-fg); font-size: 11px; line-height: 1.2; font-weight: 500; letter-spacing: .3px; }
 #eng-hero .eng-entry { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0; }
@@ -3216,9 +3216,7 @@ body.dark #eng-hero .eng-bottle img { filter: none; }
 }
 #eng-hero .eng-bottle:not(.eng-default-2027) .eng-home-engraving {display:none;}
 #eng-hero .eng-bottle[data-finish="silver"] .eng-home-trace-gold {stroke:var(--ambrette-engrave-silver);}
-#eng-hero .eng-bottle[data-finish="silver"] .eng-home-trace-shadow {stroke:#34383c;}
 #eng-hero .eng-bottle[data-finish="frosted"] .eng-home-trace-gold {stroke:var(--ambrette-engrave-frosted);}
-#eng-hero .eng-bottle[data-finish="frosted"] .eng-home-trace-shadow {stroke:#514d47;}
 #eng-hero .eng-bottle[data-finish="silver"] .eng-home-trace-highlight,
 #eng-hero .eng-bottle[data-finish="frosted"] .eng-home-trace-highlight {stroke:var(--ambrette-engrave-highlight-alt);}
 html.ambrette-intro-shared #eng-hero .eng-bottle {visibility:hidden;}
@@ -3250,8 +3248,6 @@ html.ambrette-intro-shared #eng-hero .eng-bottle {visibility:hidden;}
 }
 #eng-hero .eng-bottle[data-finish="silver"] .eng-home-custom .eng-home-trace-gold {stroke:var(--ambrette-engrave-silver);}
 #eng-hero .eng-bottle[data-finish="frosted"] .eng-home-custom .eng-home-trace-gold {stroke:var(--ambrette-engrave-frosted);}
-#eng-hero .eng-bottle[data-finish="silver"] .eng-home-custom .eng-home-trace-shadow {stroke:#34383c;}
-#eng-hero .eng-bottle[data-finish="frosted"] .eng-home-custom .eng-home-trace-shadow {stroke:#514d47;}
 
 :root {
  --ambrette-engrave-gold-0:#f5cc62;
@@ -3265,6 +3261,19 @@ html.ambrette-intro-shared #eng-hero .eng-bottle {visibility:hidden;}
  --ambrette-engrave-silver:#777d84;
  --ambrette-engrave-frosted:#858078;
 }
+
+.eng-popup-preview .eng-etch-text {
+ width:100%;margin:0;padding:0;font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+ font-weight:600;letter-spacing:0;text-transform:none;text-shadow:none;-webkit-text-stroke:0;
+}
+.eng-option .eng-panel-svg {display:block;width:100%;height:36px;max-width:none;overflow:visible;pointer-events:none;}
+.eng-option .eng-panel-svg text {
+ font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;font-weight:600;
+ letter-spacing:0;fill:none;text-shadow:none;-webkit-text-stroke:0;text-anchor:middle;dominant-baseline:middle;
+ -webkit-font-smoothing:antialiased;
+}
+.eng-option .eng-silver .eng-panel-svg text {stroke:var(--ambrette-engrave-silver);}
+.eng-option .eng-frosted .eng-panel-svg text {stroke:var(--ambrette-engrave-frosted);}
 /* END PREVIEW FLAT ENGRAVING HERO */
 
 </style>
@@ -9499,7 +9508,10 @@ requestAnimationFrame(function () {
     var info = cardEl.querySelector(".pc-info");
     if (!info) return;
     var old = info.querySelector(".eng-option");
-    if (old) old.remove();
+    if (old) {
+      if (old.__engPanelObserver) old.__engPanelObserver.disconnect();
+      old.remove();
+    }
     if (!item || !item.travel) return;
     var add = info.querySelector(".bag-add-popup");
     if (add && add.hidden) return;
@@ -9540,15 +9552,89 @@ requestAnimationFrame(function () {
     preview.append(etch, finishLabel, node("span", "eng-finish-label", "What you see is what we engrave."));
     var note = node("p", "eng-note", "Preview mockup. Engraving price hasn't been set, and engraving isn't included in checkout yet.");
     var syncChips = chips(finishBox, function () { return state.finish; }, function (f) { state.finish = f; update(); });
+    var panelSvg = null, panelText = null;
+    function renderPanel() {
+      var NS = "http://www.w3.org/2000/svg";
+      var content = state.text.trim() || "Your text";
+      etch.textContent = "";
+      panelSvg = document.createElementNS(NS, "svg");
+      panelSvg.setAttribute("class", "eng-panel-svg");
+      panelSvg.setAttribute("role", "img");
+      panelSvg.setAttribute("aria-label", content);
+      panelSvg.setAttribute("focusable", "false");
+      var defs = document.createElementNS(NS, "defs");
+      var gradient = document.createElementNS(NS, "linearGradient");
+      var gid = id + "-gold";
+      gradient.setAttribute("id", gid);
+      gradient.setAttribute("gradientUnits", "userSpaceOnUse");
+      var shared = document.querySelector("#eng-home-gold");
+      if (shared) {
+        Array.prototype.forEach.call(shared.querySelectorAll("stop"), function (stop) {
+          gradient.appendChild(stop.cloneNode(true));
+        });
+      }
+      defs.appendChild(gradient);
+      panelSvg.appendChild(defs);
+      panelText = document.createElementNS(NS, "text");
+      panelText.setAttribute("fill", "none");
+      panelText.setAttribute("stroke", "url(#" + gid + ")");
+      panelText.textContent = content;
+      panelSvg.appendChild(panelText);
+      etch.appendChild(panelSvg);
+      fitPanel();
+    }
+    function fitPanel() {
+      if (!panelSvg) return;
+      var w = panelSvg.getBoundingClientRect().width;
+      var h = panelSvg.getBoundingClientRect().height;
+      if (!w || !h) {
+        w = 300; h = 42;
+        panelSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
+      } else {
+        panelSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
+      }
+      var size = 32;
+      panelText.setAttribute("x", String(w / 2));
+      panelText.setAttribute("y", String(h / 2));
+      // Measure at the largest size; the outline and the letter scale together.
+      panelText.setAttribute("font-size", String(size));
+      var b = panelText.getBBox();
+      var strokeRatio = 2.1 / 42;
+      var bw = b.width + size * strokeRatio, bh = b.height + size * strokeRatio;
+      if (bw > w - 4) size = size * (w - 4) / bw;
+      if (bh > h - 2) size = Math.min(size, 32 * (h - 2) / bh);
+      panelText.setAttribute("font-size", size.toFixed(2));
+      panelText.setAttribute("stroke-width", (size * strokeRatio).toFixed(2));
+      b = panelText.getBBox();
+      var g = panelSvg.querySelector("linearGradient");
+      var gx = b.width > 0 ? b.x : 0, gw = b.width > 0 ? b.width : w;
+      g.setAttribute("x1", String(gx)); g.setAttribute("y1", "0");
+      g.setAttribute("x2", String(gx + gw)); g.setAttribute("y2", String(h));
+    }
+    var panelObserver = null;
+    if (typeof ResizeObserver === "function") {
+      var lastPanelSize = "";
+      panelObserver = new ResizeObserver(function () {
+        if (!panelSvg) return;
+        var r = preview.getBoundingClientRect();
+        var next = r.width.toFixed(1) + "x" + r.height.toFixed(1);
+        if (next !== lastPanelSize) {
+          lastPanelSize = next;
+          if (r.width && r.height) fitPanel();
+        }
+      });
+      panelObserver.observe(preview);
+    }
     function update() {
       toggle.setAttribute("aria-expanded", String(state.open));
       panel.hidden = !state.open;
       plus.textContent = state.open ? "−" : "+";
       counter.textContent = state.text.length + "/18";
       showEtch(etch, state.text, state.finish, "Your text");
-      etch.style.fontSize = state.text.length > 13 ? "15px" : "";
+      renderPanel();
       finishLabel.textContent = finishes[state.finish];
       syncChips();
+      if (state.open && box.isConnected) fitPanel();
       refreshBags();
     }
     toggle.addEventListener("click", function () {
@@ -9569,6 +9655,7 @@ requestAnimationFrame(function () {
     });
     panel.append(labelRow, input, finishBox, preview, note);
     box.append(toggle, panel);
+    box.__engPanelObserver = panelObserver;
     info.insertBefore(box, add || info.querySelector(".pc-trust") || null);
     update();
   };
