@@ -449,6 +449,7 @@
      if(gl){
        try{
          if(program)gl.deleteProgram(program);
+         if(typeof warpTex!=="undefined"&&warpTex)gl.deleteTexture(warpTex);
          var lose=gl.getExtension("WEBGL_lose_context");
          if(lose)lose.loseContext();
        }catch(e){}
@@ -466,7 +467,7 @@
      var hp=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
      var precision=hp&&hp.precision>0?"highp":"mediump";
      var vs="attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}";
-     var fs="precision "+precision+" float;uniform vec2 resolution;uniform vec2 viewport;uniform float time;uniform float wide;uniform sampler2D tex;"+
+     var fs="precision "+precision+" float;uniform vec2 resolution;uniform vec2 viewport;uniform float time;uniform float wide;uniform sampler2D tex;uniform sampler2D warpTex;uniform vec4 warpInfo;uniform float warpBake;uniform vec4 bakeInfo;"+
 `float hash21(vec2 p){
  return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);
 }
@@ -506,11 +507,25 @@ vec3 gemPalette(float v){
  else col=mix(c5,c6,(v-0.80)/0.20);
  return col/255.0;
 }
+float warpTexel(vec2 ij){
+ vec3 c=texture2D(warpTex,(ij+.5)/warpInfo.zw).rgb;
+ c=floor(c*255.0+.5);
+ return (c.r*65536.0+c.g*256.0+c.b)/16777215.0;
+}
+float widerDarkStreaks(float sx,float y){
+ vec2 p=vec2(clamp((sx-warpInfo.x)/warpInfo.y,0.0,1.0)*(warpInfo.z-1.0),
+             clamp(y/viewport.y,0.0,1.0)*(warpInfo.w-1.0));
+ vec2 a=floor(p),b=min(a+1.0,warpInfo.zw-1.0),f=fract(p);
+ float top=mix(warpTexel(a),warpTexel(vec2(b.x,a.y)),f.x);
+ float bottom=mix(warpTexel(vec2(a.x,b.y)),warpTexel(b),f.x);
+ return warpInfo.x+mix(top,bottom,f.y)*warpInfo.y;
+}
 vec3 desktopGem(vec2 px, float t){
  float wander=(fbm3(vec2(px.x/180.0, px.y/340.0))-0.5)*3.0;
  float lean=(fbm3(vec2(px.x/520.0+4.0, px.y/700.0))-0.5)*0.025;
  float sx=px.x+wander+lean*(px.y-450.0);
- float lx=sx/1.75;
+ float qx=widerDarkStreaks(sx,px.y);
+ float lx=qx/1.75;
  float ph=fbm3(vec2(lx/140.0, px.y/420.0));
  float f1=sin(lx*2.15+0.7*ph);
  float f2=sin(lx*3.55+1.1*fbm3(vec2(lx/90.0+3.0, px.y/300.0)));
@@ -521,9 +536,37 @@ vec3 desktopGem(vec2 px, float t){
  float seg2=fbm3(vec2(lx/4.8+9.0, px.y/119.0));
  float val=0.42*broad+0.58*fine+(segn-0.5)*0.336+(seg2-0.5)*0.192;
  val+=0.010*sin(px.y/180.0 + t*0.16);
+ float zx=qx+(vnoise(vec2(qx/310.0+2.3,px.y/900.0+1.7))-.5)*90.0;
+ float zone=.72*sin(zx/43.0+.8)+.30*sin(zx/27.0+2.4)
+           +.22*sin(zx/81.0+4.1)
+           +(vnoise(vec2(qx/105.0+8.1,px.y/420.0+4.2))-.5)*.45;
+ float zonetone=zone/(1.0+abs(zone)*.55);
+ val+=zonetone*.145-.012;
+ float streakval=.58*fine+(segn-.5)*.336+(seg2-.5)*.192;
+ float silk=vnoise(vec2(lx/2.2+17.0,px.y/115.0+5.0));
+ float catchlight=vnoise(vec2(qx/105.0+4.0,px.y/230.0+2.0));
+ float bright=smoothstep(.27,.39,streakval);
+ float darkfiber=1.0-smoothstep(.14,.235,streakval);
+ val+=bright*(.020+.045*silk)*(.45+.75*catchlight);
+ val-=darkfiber*(.35+.65*(1.0-silk))*.040;
  return gemPalette(val);
 }
 void main(){
+ if(warpBake>0.5){
+  float bu=bakeInfo.x+(gl_FragCoord.x-.5)*bakeInfo.y;
+  float by=(gl_FragCoord.y-.5)/max(1.0,bakeInfo.z-1.0)*bakeInfo.w;
+  float bl=bu/1.75;
+  float bph=fbm3(vec2(bl/140.0,by/420.0));
+  float bf=.50+.18*sin(bl*2.15+.7*bph)
+    +.12*sin(bl*3.55+1.1*fbm3(vec2(bl/90.0+3.0,by/300.0)))
+    +.072*sin(bl*5.4+.5);
+  float bz=.58*bf+(fbm3(vec2(bl/2.4,by/70.0))-.5)*.336
+    +(fbm3(vec2(bl/4.8+9.0,by/119.0))-.5)*.192;
+  float bs=2.0-1.0*smoothstep(.228,.288,bz);
+  float enc=floor(clamp((bs-1.0)/1.0,0.0,1.0)*65535.0+.5);
+  gl_FragColor=vec4(floor(enc/256.0)/255.0,mod(enc,256.0)/255.0,0.0,1.0);
+  return;
+ }
  vec2 px=vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y)*(viewport.x/resolution.x);
  float W=viewport.x,H=viewport.y;
  vec2 uv=vec2(px.x/W, px.y/H);
@@ -595,9 +638,143 @@ void main(){
      var resolutionLoc=gl.getUniformLocation(program,"resolution"),viewportLoc=gl.getUniformLocation(program,"viewport"),timeLoc=gl.getUniformLocation(program,"time"),wideLoc=gl.getUniformLocation(program,"wide");
      layer.appendChild(canvas);
      resize();
+     var warpTex=null,warpW=0,warpH=0;
+     var warpInfoLoc=gl.getUniformLocation(program,"warpInfo");
+     gl.uniform1i(gl.getUniformLocation(program,"warpTex"),1);
+     function prepareWarp(g){
+       if(g.w<768||(warpTex&&warpW===g.w&&warpH===g.h))return;
+       var margin=Math.ceil(32+g.h*.014);
+       var minX=-margin,domain=g.w+margin*2,maxX=minX+domain;
+       var maxTex=gl.getParameter(gl.MAX_TEXTURE_SIZE)||1024;
+       var cols=Math.min(maxTex,Math.ceil(domain/.8)+1);
+       var rows=Math.min(maxTex,Math.max(2,Math.ceil(g.h/60)+1));
+       var data=new Uint8Array(cols*rows*4);
+       function hash(x,y){var n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);}
+       function noise(x,y){
+         var ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
+         fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+         var a=hash(ix,iy),b=hash(ix+1,iy),c=hash(ix,iy+1),e=hash(ix+1,iy+1);
+         var top=a+(b-a)*fx,bottom=c+(e-c)*fx;
+         return top+(bottom-top)*fy;
+       }
+       function fbm(x,y){
+         var sum=0,amp=.5;
+         for(var i=0;i<3;i++){sum+=amp*noise(x,y);x*=2.03;y*=2.03;amp*=.5;}
+         return sum;
+       }
+       function scale(u,y){
+         var lx=u/1.75;
+         var ph=fbm(lx/140,y/420);
+         var fine=.5+.18*Math.sin(lx*2.15+.7*ph)
+           +.12*Math.sin(lx*3.55+1.1*fbm(lx/90+3,y/300))
+           +.072*Math.sin(lx*5.4+.5);
+         var z=.58*fine+(fbm(lx/2.4,y/70)-.5)*.336+(fbm(lx/4.8+9,y/119)-.5)*.192;
+         var f=Math.max(0,Math.min(1,(z-.228)/.060));
+         f=f*f*(3-2*f);
+         return 1+1.0*(1-f);
+       }
+       function smoothArray(arr,r){
+         var n=arr.length,out=new Float64Array(n),prefix=new Float64Array(n+1);
+         for(var i=0;i<n;i++)prefix[i+1]=prefix[i]+arr[i];
+         for(var i=0;i<n;i++){
+           var lo=Math.max(0,i-r),hi=Math.min(n-1,i+r);
+           out[i]=(prefix[hi+1]-prefix[lo])/(hi-lo+1);
+         }
+         return out;
+       }
+       var step=.8,meanScale=1.50;
+       var pad=160;
+       var count=Math.ceil(domain/step)+pad*2+1;
+       if(count>maxTex){
+         var newPad=Math.floor(pad*maxTex/count);
+         count=maxTex;
+         step=domain/(count-newPad*2-1);
+         pad=newPad;
+       }
+       var samples=null,bakeTexture=null,bakeBuffer=null;
+       try{
+         bakeTexture=gl.createTexture();
+         bakeBuffer=gl.createFramebuffer();
+         gl.activeTexture(gl.TEXTURE1);
+         gl.bindTexture(gl.TEXTURE_2D,bakeTexture);
+         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,count,rows,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+         gl.bindFramebuffer(gl.FRAMEBUFFER,bakeBuffer);
+         gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,bakeTexture,0);
+         gl.bindTexture(gl.TEXTURE_2D,null);
+         if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE){
+           var bakeLoc=gl.getUniformLocation(program,"warpBake");
+           gl.uniform1f(bakeLoc,1.0);
+           gl.uniform4f(gl.getUniformLocation(program,"bakeInfo"),minX-pad*step,step,rows,g.h);
+           gl.viewport(0,0,count,rows);
+           gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+           samples=new Uint8Array(count*rows*4);
+           gl.readPixels(0,0,count,rows,gl.RGBA,gl.UNSIGNED_BYTE,samples);
+           gl.uniform1f(bakeLoc,0.0);
+         }
+       }finally{
+         gl.uniform1f(gl.getUniformLocation(program,"warpBake"),0.0);
+         gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+         gl.viewport(0,0,canvas.width,canvas.height);
+         gl.activeTexture(gl.TEXTURE1);
+         gl.bindTexture(gl.TEXTURE_2D,warpTex);
+         gl.activeTexture(gl.TEXTURE0);
+         if(bakeBuffer)gl.deleteFramebuffer(bakeBuffer);
+         if(bakeTexture)gl.deleteTexture(bakeTexture);
+       }
+       var cpuScale=scale;
+       function sampleScale(k,j,y){
+         if(!samples)return cpuScale(minX+(k-pad)*step,y);
+         var o=(j*count+k)*4;
+         return 1+1.0*(samples[o]*256+samples[o+1])/65535;
+       }
+       for(var j=0;j<rows;j++){
+         var y=g.h*j/(rows-1);
+         var drift=new Float64Array(count),forward=new Float64Array(count);
+         var start=minX-pad*step;
+         var prev=sampleScale(0,j,y);
+         for(var k=1;k<count;k++){
+           var cur=sampleScale(k,j,y);
+           drift[k]=drift[k-1]+step*((prev+cur)*.5-meanScale);
+           prev=cur;
+         }
+         var low=smoothArray(smoothArray(smoothArray(drift,30),30),30);
+         for(var k=0;k<count;k++){
+           forward[k]=minX+(start+k*step-minX)*meanScale+drift[k]-low[k];
+         }
+         var k=0;
+         for(var i=0;i<cols;i++){
+           var target=minX+domain*i/(cols-1);
+           while(k<count-2&&forward[k+1]<target)k++;
+           var f=Math.max(0,Math.min(1,(target-forward[k])/(forward[k+1]-forward[k])));
+           var mapped=start+(k+f)*step;
+           var enc=Math.round(Math.max(0,Math.min(1,(mapped-minX)/domain))*16777215);
+           var o=(j*cols+i)*4;
+           data[o]=Math.floor(enc/65536);
+           data[o+1]=Math.floor(enc/256)%256;
+           data[o+2]=enc%256;
+           data[o+3]=255;
+         }
+       }
+       if(!warpTex)warpTex=gl.createTexture();
+       gl.activeTexture(gl.TEXTURE1);
+       gl.bindTexture(gl.TEXTURE_2D,warpTex);
+       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cols,rows,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+       gl.activeTexture(gl.TEXTURE0);
+       gl.uniform4f(warpInfoLoc,minX,domain,cols,rows);
+       warpW=g.w;warpH=g.h;
+     }
      render=function(t){
        if(stopped||gl.isContextLost())return;
        var g=geometry();
+       prepareWarp(g);
        gl.uniform2f(resolutionLoc,canvas.width,canvas.height);
        gl.uniform2f(viewportLoc,g.w,g.h);
        gl.uniform1f(timeLoc,t);
