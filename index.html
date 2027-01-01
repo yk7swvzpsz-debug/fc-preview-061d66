@@ -506,20 +506,29 @@ vec3 gemPalette(float v){
  else col=mix(c5,c6,(v-0.80)/0.20);
  return col/255.0;
 }
+float bandEdge(float x, float edge, float feather){
+ return smoothstep(edge-feather,edge+feather,x);
+}
 vec3 desktopGem(vec2 px, float t){
- float wander=(fbm3(vec2(px.x/180.0, px.y/340.0))-0.5)*3.0;
- float lean=(fbm3(vec2(px.x/520.0+4.0, px.y/700.0))-0.5)*0.025;
- float sx=px.x+wander+lean*(px.y-450.0);
- float ph=fbm3(vec2(sx/140.0, px.y/420.0));
- float f1=sin(sx*2.15+0.7*ph);
- float f2=sin(sx*3.55+1.1*fbm3(vec2(sx/90.0+3.0, px.y/300.0)));
- float f3=sin(sx*5.4+0.5);
- float fine=0.50+0.15*f1+0.10*f2+0.06*f3;
- float broad=0.50+0.035*sin(sx/38.0)+0.021*sin(sx/17.0+1.2);
- float segn=fbm3(vec2(sx/2.4, px.y/70.0));
- float seg2=fbm3(vec2(sx/4.8+9.0, px.y/119.0));
- float val=0.42*broad+0.58*fine+(segn-0.5)*0.28+(seg2-0.5)*0.16;
- val+=0.010*sin(px.y/180.0 + t*0.16);
+ float x=px.x/viewport.x;
+ float y=px.y/viewport.y;
+ float ease=(vnoise(vec2(x*2.3+1.7,y*1.45+2.1))-.5)*.024;
+ float driftX=.012*sin(y*4.6+x*3.1+.6)+.006*sin(y*8.1-x*4.7+1.8);
+ float u=x+ease+driftX;
+ float feather=(vnoise(vec2(px.x/13.0,px.y/150.0))-.5)*.008;
+ u+=feather;
+ float val=.21;
+ val=mix(val,.78,bandEdge(u,.090,.032));
+ val=mix(val,.18,bandEdge(u,.230,.040));
+ val=mix(val,.72,bandEdge(u,.305,.027));
+ val=mix(val,.23,bandEdge(u,.475,.046));
+ val=mix(val,.80,bandEdge(u,.600,.034));
+ val=mix(val,.18,bandEdge(u,.725,.041));
+ val=mix(val,.75,bandEdge(u,.855,.030));
+ float cloud=vnoise(vec2(x*9.0+3.2,y*1.8+1.3))-.5;
+ float silk=vnoise(vec2(u*viewport.x/3.0,px.y/140.0))-.5;
+ float silk2=vnoise(vec2(u*viewport.x/7.0+8.0,px.y/220.0))-.5;
+ val+=cloud*.055+silk*.018+silk2*.025;
  return gemPalette(val);
 }
 void main(){
