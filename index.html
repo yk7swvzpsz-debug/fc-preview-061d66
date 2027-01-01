@@ -4567,7 +4567,7 @@ function siteSearchGroups() {
     return itemMatchesQuery(item, query) && fltMatches(item);
   }), sortBy, true);
   const full = sortCatalogItems(inventory.filter(function (item) {
-    if (hideSold && item.qty === 0) return false;
+    if (item.qty === 0 && (hideSold || (currentSection !== "sold" && currentFilter !== "sold"))) return false;
     return !item.uponRequest && itemMatchesQuery(item, query) && fltMatches(item);
   }), sortBy, false);
   const special = sortCatalogItems(inventory.filter(function (item) {
@@ -4624,7 +4624,7 @@ function getFiltered() {
   }
   let result = inventory.filter(item => {
     if (hideSold && item.qty === 0) return false;
-    const matchesFilter = (currentSection === "sold" || filter === "sold") ? item.qty === 0 : true;
+    const matchesFilter = (currentSection === "sold" || filter === "sold") ? item.qty === 0 : item.qty !== 0;
     const matchesSearch = !query || item.brand.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
     const matchesUpon = (currentSection === "special") ? (!!item.uponRequest && item.qty > 0) : (currentSection === "full" ? !item.uponRequest : (sortBy !== "upon-request" || item.uponRequest));
     return matchesFilter && matchesSearch && matchesUpon && fltMatches(item);
@@ -5854,7 +5854,7 @@ document.querySelectorAll(".ed-link[data-section]").forEach(function (b) {
 function catalogBrands() {
   const seen = {};
   const out = [];
-  const source = currentSection === "travel" ? travelItems : inventory;
+  const source = currentSection === "travel" ? travelItems : inventory.filter(function (it) { return it.qty !== 0; });
   source.forEach(function (it) {
     const b = String(it.brand || "").trim();
     if (!b) return;
@@ -6050,7 +6050,7 @@ function fltBaseItems() {
     if (hideSold && it.qty === 0) return false;
     if (currentSection === "sold") return it.qty === 0;
     if (currentSection === "special") return !!it.uponRequest && it.qty > 0;
-    return true && !it.uponRequest;
+    return it.qty !== 0 && !it.uponRequest;
   });
 }
 function fltPriceBounds() {
@@ -6230,6 +6230,14 @@ function fltUpdateUtil() {
 }
 
 function fltAfterRender() {
+  document.querySelectorAll(".ed-link[data-gender], .menu-item[data-gender]").forEach(function (b) {
+    const g = b.dataset.gender;
+    if (g === "all") return;
+    const unavailable = typeof currentSection !== "undefined" && currentSection === "full" && typeof inventoryLoaded !== "undefined" && inventoryLoaded &&
+      !inventory.some(function (it) { return it.qty !== 0 && !it.uponRequest && String(it.gender || "").toLowerCase() === g; });
+    if (unavailable) { b.hidden = true; b.style.setProperty("display", "none", "important"); }
+    else if (b.hidden) { b.hidden = false; b.style.removeProperty("display"); }
+  });
   fltUpdateUtil();
   if (typeof updateSearchCounts === "function") updateSearchCounts();
 }
