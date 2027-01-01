@@ -3002,12 +3002,18 @@ html.promo-on .promo-bar, html.promo-off .promo-bar { display: block; }
 html.promo-off #promo-bar-sale { display: none; }
 html.promo-off #promo-bar-ship { opacity: 1; transition: none; }
 @media (prefers-reduced-motion: reduce) { .promo-bar-msg, html.promo-off #promo-bar-ship { transition: none !important; animation: none !important; } }
-.bag-ship-progress { margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid rgba(0,0,0,.08); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 13px; line-height: 1.35; color: #6e6e73; font-variant-numeric: tabular-nums; }
-.bag-ship-progress-text { display: flex; align-items: center; gap: 6px; }
-.bag-ship-check { display: inline-flex; flex: none; color: #248a3d; }
-.bag-ship-check[hidden] { display: none; }
-body.dark .bag-ship-progress { color: #a1a1a6; border-bottom-color: rgba(255,255,255,.1); }
-body.dark .bag-ship-check { color: #30d158; }
+.bag-ship-progress { margin: 0 0 12px; padding: 14px 14px 15px; border: 1px solid rgba(0,0,0,.08); border-radius: 14px; background: #f7f7f7; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 13px; line-height: 1.3; color: #1d1d1f; font-variant-numeric: tabular-nums; }
+.bag-ship-progress-text { display: block; }
+#bag-ship-progress-text { display: block; font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+.bag-ship-check { display: none; }
+.bag-ship-note { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.35; font-weight: 400; color: #636366; }
+.bag-ship-note[hidden] { display: none; }
+.bag-ship-track { height: 5px; margin-top: 11px; border-radius: 999px; background: #e3e3e6; overflow: hidden; }
+.bag-ship-fill { height: 100%; width: 0; border-radius: inherit; background: #f6ca50; transition: width .25s ease; }
+body.dark .bag-ship-progress { color: #f5f5f7; background: #242426; border-color: rgba(255,255,255,.1); }
+body.dark .bag-ship-note { color: #aeaeb2; }
+body.dark .bag-ship-track { background: #454548; }
+@media (prefers-reduced-motion: reduce) { .bag-ship-fill { transition: none; } }
 body.dark .promo-bar { background: #b80000; color: #fff; border-bottom-color: rgba(255,255,255,0.16); }
 @media (min-width: 769px) { .promo-bar { font-size: 15px; padding: 10px 16px; line-height: 1.4; } }
 @media (max-width: 768px) { .promo-bar { font-size: 12px; padding: 7px 14px; letter-spacing: 0.01em; } }
@@ -3588,6 +3594,8 @@ html:has(body.dark) #eng-hero .eng-home-engraving .eng-home-trace-gold,html:not(
   <div class="bag-foot" id="bag-foot">
     <div class="bag-ship-progress" id="bag-ship-progress" aria-live="polite">
       <div class="bag-ship-progress-text"><span class="bag-ship-check" id="bag-ship-check" aria-hidden="true" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="bag-ship-progress-text"></span></div>
+      <span class="bag-ship-note" id="bag-ship-note" hidden></span>
+      <div class="bag-ship-track" id="bag-ship-track" role="progressbar" aria-label="Progress toward free US Ground shipping" aria-valuemin="0" aria-valuemax="49" aria-valuenow="0"><div class="bag-ship-fill" id="bag-ship-fill"></div></div>
     </div>
     <div class="bag-line"><span>Subtotal</span><span id="bag-subtotal">$0.00</span></div>
     <div class="bag-line promo-line" id="bag-promo-line" hidden><span>The New Year Event (−15%)</span><span id="bag-promo">−$0.00</span></div>
@@ -8116,6 +8124,46 @@ function closeAddToHome() {
   function thumbSrc(img) {
     try { return typeof cardImageUrl === "function" ? cardImageUrl(img) : img; } catch (e) { return img; }
   }
+  // Display-only preview alternative. Checkout itself still uses the worker's current rule.
+  var shipBeforeDiscounts = new URLSearchParams(window.location.search).get("ship") === "pre" && (window.location.hostname === "yk7swvzpsz-debug.github.io" || window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost");
+  function shippingBasisCents(afterDiscount) {
+    return shipBeforeDiscounts ? subtotalCents() : afterDiscount;
+  }
+  function renderShippingProgress(afterDiscount, withCode) {
+    var progressText = document.getElementById("bag-ship-progress-text");
+    if (!progressText) return;
+    var basis = shippingBasisCents(afterDiscount);
+    var free = basis >= FREE_SHIP_CENTS;
+    var remaining = Math.max(0, FREE_SHIP_CENTS - basis);
+    var remainingText = remaining % 100 === 0 ? "$" + String(remaining / 100) : money(remaining);
+    progressText.textContent = free ? "✓ You've unlocked FREE US Ground shipping" : "You're " + remainingText + " away from FREE shipping";
+    var discount = subtotalCents() - afterDiscount;
+    var note = "";
+    if (discount > 0) {
+      var discountName = "discounts";
+      var promo = promoDiscountCents();
+      if (!withCode && promo > 0) discountName = "your " + promoPercent() + "% off";
+      if (withCode && typeof dc !== "undefined" && dc) {
+        var pct = (dc.label || "").match(/[−-](\d+(?:\.\d+)?)%/);
+        if (discount === dc.discount) discountName = pct ? "your " + pct[1] + "% off" : "your " + money(dc.discount) + " off";
+      }
+      if (shipBeforeDiscounts) note = "(before discounts)";
+      else note = "(after " + discountName + ")";
+    }
+    var noteEl = document.getElementById("bag-ship-note");
+    if (noteEl) { noteEl.textContent = note; noteEl.hidden = !note; }
+    var value = Math.max(0, Math.min(FREE_SHIP_CENTS, basis));
+    var fill = document.getElementById("bag-ship-fill");
+    if (fill) fill.style.width = (value / FREE_SHIP_CENTS * 100) + "%";
+    var track = document.getElementById("bag-ship-track");
+    if (track) {
+      track.setAttribute("aria-valuenow", String(value / 100));
+      track.setAttribute("aria-valuetext", progressText.textContent + (note ? " " + note : ""));
+    }
+    document.getElementById("bag-ship-check").hidden = !free;
+    document.getElementById("bag-ship-progress").classList.toggle("unlocked", free);
+  }
+
   function renderDrawer() {
     var n = count();
     document.getElementById("bag-n").textContent = n ? "(" + n + ")" : "";
@@ -8186,18 +8234,11 @@ function closeAddToHome() {
     if (shipLabel) shipLabel.textContent = promoOn ? "US Ground Shipping" : "Shipping (US Ground)";
     var totalLabel = document.getElementById("bag-total-label");
     if (totalLabel) totalLabel.textContent = promoOn ? "Estimated Total" : "Total";
-    var freeShip = pay >= FREE_SHIP_CENTS;
+    var freeShip = shippingBasisCents(pay) >= FREE_SHIP_CENTS;
     var shipping = freeShip ? 0 : SHIP_CENTS;
     document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
     document.getElementById("bag-total").textContent = money(pay + shipping);
-    var progressText = document.getElementById("bag-ship-progress-text");
-    if (progressText) {
-      var remaining = Math.max(0, FREE_SHIP_CENTS - pay);
-      var remainingText = remaining % 100 === 0 ? "$" + String(remaining / 100) : money(remaining);
-      progressText.textContent = freeShip ? "Free US Ground shipping unlocked" : "Add " + remainingText + " for free US Ground shipping";
-      document.getElementById("bag-ship-check").hidden = !freeShip;
-      document.getElementById("bag-ship-progress").classList.toggle("unlocked", freeShip);
-    }
+    renderShippingProgress(pay, false);
     var retNote = foot.querySelector(".bag-return-note");
     if (retNote) {
       var sig = hasFullBottle() && pay >= SIGNATURE_CENTS;
@@ -8587,18 +8628,11 @@ function closeAddToHome() {
     document.getElementById("bag-code-amt").textContent = "\u2212" + money(dc.discount);
     document.getElementById("bag-code-applied-text").textContent = dc.label + ": \u2212" + money(dc.discount);
     var pay = isFinite(dc.itemsAfter) && dc.itemsAfter != null ? dc.itemsAfter : Math.max(0, payableSubtotalCents() - dc.discount);
-    var freeShip = pay >= FREE_SHIP_CENTS;
+    var freeShip = shippingBasisCents(pay) >= FREE_SHIP_CENTS;
     var shipping = freeShip ? 0 : SHIP_CENTS;
     document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
     document.getElementById("bag-total").textContent = money(pay + shipping);
-    var progressText = document.getElementById("bag-ship-progress-text");
-    if (progressText) {
-      var remaining = Math.max(0, FREE_SHIP_CENTS - pay);
-      var remainingText = remaining % 100 === 0 ? "$" + String(remaining / 100) : money(remaining);
-      progressText.textContent = freeShip ? "Free US Ground shipping unlocked" : "Add " + remainingText + " for free US Ground shipping";
-      document.getElementById("bag-ship-check").hidden = !freeShip;
-      document.getElementById("bag-ship-progress").classList.toggle("unlocked", freeShip);
-    }
+    renderShippingProgress(pay, true);
     var retNote = foot.querySelector(".bag-return-note");
     if (retNote && hasFullBottle()) {
       var wantsSig = pay >= SIGNATURE_CENTS;
