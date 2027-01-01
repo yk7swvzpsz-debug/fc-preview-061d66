@@ -6,202 +6,341 @@
 // AMBRETTE SPLASH START
 (function () {
   var root = document.documentElement;
-  var KEY = "ambrette-splash-seen";
-  var TRANSFER = "ambrette-splash-transfer";
-  var overlay = null, style = null, done = false, fading = false;
-  var holdTimer = 0, endTimer = 0;
-  var originalMetas = [], ownedMeta = null;
+  var KEY = "ambrette-sale-seen";
+  var TRANSFER = "ambrette-sale-transfer";
+  var DEFAULTS = {
+    enabled: "Yes",
+    headline: "NEW YEAR SALE",
+    subline: "15% off all 10ml decants",
+    end: "2027-01-07 23:59:59",
+    button: "Shop Decants",
+    tab: "10ml Decants"
+  };
   var originalExisted = !!document.querySelector('meta[name="theme-color"]');
-  var motion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var overlay = null, style = null, meta = null, previousMeta = null, ownedMeta = false;
+  var closed = false, decided = false, eligible = false;
+  var latestValues = null;
+  var config = null, expiryTimer = 0, observer = null, previousFocus = null;
+  var savedBody = null, transferred = false;
 
-  function remember(key, value) { try { sessionStorage.setItem(key, value); } catch (e) {} }
-  function onMotion(e) { if (e.matches) finish(); }
-  function onKey(e) { if (e.key === "Escape") finish(); }
-  var checkDeadline = function () {};
+  function remember(k,v) { try { sessionStorage.setItem(k,v); } catch(e) {} }
+  function reduced() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
 
-  function restoreTheme() {
+  function pacificMs(y,m,d,hh,mm,ss) {
+    var check = new Date(Date.UTC(y,m-1,d));
+    if (check.getUTCFullYear()!==y || check.getUTCMonth()!==m-1 || check.getUTCDate()!==d ||
+        hh<0 || hh>23 || mm<0 || mm>59 || ss<0 || ss>59) return NaN;
+    var desired=Date.UTC(y,m-1,d,hh,mm,ss), guess=desired+8*3600000;
+    var fmt=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+    for(var i=0;i<3;i++){
+      var p={};
+      fmt.formatToParts(new Date(guess)).forEach(function(x){p[x.type]=x.value;});
+      var represented=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);
+      var diff=desired-represented;
+      if(!diff) break;
+      guess+=diff;
+    }
+    return guess;
+  }
+
+  function parseEnd(value) {
+    value=String(value||"").trim();
+    var m=value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    if(m) return pacificMs(+m[1],+m[2],+m[3],m[4]!=null?+m[4]:23,m[5]!=null?+m[5]:59,m[6]!=null?+m[6]:(m[4]!=null?0:59));
+    m=value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?$/i);
+    if(m){
+      var h=m[4]!=null?+m[4]:23;
+      if(m[7]){ if(h<1||h>12)return NaN; h=h%12+(m[7].toUpperCase()==="PM"?12:0); }
+      return pacificMs(+m[3],+m[1],+m[2],h,m[5]!=null?+m[5]:59,m[6]!=null?+m[6]:(m[4]!=null?0:59));
+    }
+    if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) return Date.parse(value);
+    return NaN;
+  }
+
+  function targetTab(value) {
+    var v=String(value||"").toLowerCase().replace(/[\s_-]/g,"");
+    if(v==="full"||v==="fullbottles"||v==="bottles")return "full";
+    if(v==="special"||v==="specialorder"||v==="specialorders")return "special";
+    return "travel";
+  }
+
+  function resolve(values) {
+    var s=values||{};
+    function get(name,fallback){
+      var v=s[name.toLowerCase()];
+      return v!=null && String(v).trim()!=="" ? String(v).trim() : fallback;
+    }
+    var c={
+      enabled:get("Promo popup",DEFAULTS.enabled),
+      headline:get("Promo popup headline",DEFAULTS.headline),
+      subline:get("Promo popup subline",DEFAULTS.subline),
+      end:get("Promo popup end",DEFAULTS.end),
+      button:get("Promo popup button",DEFAULTS.button),
+      tab:targetTab(get("Promo popup tab",DEFAULTS.tab))
+    };
+    var flag=c.enabled.toLowerCase();
+    c.on=flag==="yes"||flag==="on"||flag==="true"||flag==="1";
+    c.ends=parseEnd(c.end);
+    c.currentNewYear=c.subline===DEFAULTS.subline && c.headline.toUpperCase()===DEFAULTS.headline;
+    if(c.currentNewYear && typeof isPromoActive==="function"){
+      var actual=window.FC_PROMO||{};
+      var actualEnd=Number(actual.ends)||Date.parse("2027-01-08T07:59:59Z");
+      if(isFinite(c.ends))c.ends=Math.min(c.ends,actualEnd);
+      if(!isPromoActive())c.on=false;
+    }
+    return c;
+  }
+
+  function active(c){return !!(c&&c.on&&isFinite(c.ends)&&Date.now()<c.ends);}
+
+  function focusables(){
+    if(!overlay)return [];
+    return Array.prototype.slice.call(overlay.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+      .filter(function(e){return e.getClientRects().length>0;});
+  }
+  function onKey(e){
+    if(!overlay)return;
+    if(e.key==="Escape"){
+      e.preventDefault();e.stopImmediatePropagation();close();return;
+    }
+    if(e.key==="Tab"){
+      var list=focusables();if(!list.length){e.preventDefault();return;}
+      var first=list[0],last=list[list.length-1],cur=document.activeElement;
+      if(e.shiftKey && (cur===first||!overlay.contains(cur)||cur===overlay)){e.preventDefault();last.focus();}
+      else if(!e.shiftKey && (cur===last||!overlay.contains(cur))){e.preventDefault();first.focus();}
+      e.stopPropagation();
+    }
+  }
+  function onFocus(e){
+    if(overlay&&!overlay.contains(e.target)){
+      var f=focusables();(f[0]||overlay).focus({preventScroll:true});
+    }
+  }
+  function checkExpiry(){
+    if(overlay&&config&&!active(resolve(latestValues || (pending && pending.values) || {})))close();
+  }
+
+  function close(){
+    if(!overlay)return;
+    var el=overlay;overlay=null;closed=true;
+    clearTimeout(expiryTimer);
+    if(observer){observer.disconnect();observer=null;}
+    window.removeEventListener("keydown",onKey,true);
+    document.removeEventListener("focusin",onFocus,true);
+    document.removeEventListener("visibilitychange",checkExpiry);
+    window.removeEventListener("pageshow",checkExpiry);
+    el.remove();
+    var boot=root.classList.contains("theme-boot");
+    root.classList.add("theme-boot");
     root.classList.remove("ambrette-splash-active");
     root.style.removeProperty("--ambrette-splash-top");
-    originalMetas.forEach(function (entry) {
-      if (entry.el.isConnected) {
-        if (entry.content === null) entry.el.removeAttribute("content");
-        else entry.el.setAttribute("content", entry.content);
-      }
-    });
-    if (ownedMeta) ownedMeta.remove();
-  }
-
-  function cleanupEvents() {
-    window.removeEventListener("keydown", onKey, true);
-    document.removeEventListener("visibilitychange", checkDeadline);
-    if (motion) {
-      if (motion.removeEventListener) motion.removeEventListener("change", onMotion);
-      else if (motion.removeListener) motion.removeListener(onMotion);
+    if(meta){
+      if(ownedMeta)meta.remove();
+      else if(previousMeta===null)meta.removeAttribute("content");
+      else meta.setAttribute("content",previousMeta);
     }
-  }
-
-  function restoreThemeInstantly() {
-    var previousBoot = root.classList.contains("theme-boot");
-    root.classList.add("theme-boot");
-    restoreTheme();
+    if(savedBody){
+      savedBody.el.inert=savedBody.inert;
+      if(savedBody.aria===null)savedBody.el.removeAttribute("aria-hidden");
+      else savedBody.el.setAttribute("aria-hidden",savedBody.aria);
+      savedBody=null;
+    }
+    if(style)style.remove();
     void root.offsetWidth;
-    if (!previousBoot) {
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { root.classList.remove("theme-boot"); });
-      });
-    }
+    if(!boot)requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove("theme-boot");});});
+    if(previousFocus&&previousFocus!==document.body&&previousFocus.isConnected&&typeof previousFocus.focus==="function")
+      previousFocus.focus({preventScroll:true});
+    else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   }
 
-  function finish() {
-    if (done) return;
-    done = true;
-    clearTimeout(holdTimer);
-    clearTimeout(endTimer);
-    if (overlay) overlay.remove();
-    if (!fading && root.classList.contains("ambrette-splash-active")) restoreThemeInstantly();
-    if (style) style.remove();
-    cleanupEvents();
+  function money(n){
+    return "$"+(Math.round(Number(n)*100)%100===0?String(Math.round(Number(n))):Number(n).toFixed(2));
+  }
+  function refreshPrice(){
+    if(!overlay||!config)return;
+    var box=overlay.querySelector(".sale-example");
+    try{
+      if(!config.currentNewYear||typeof travelItems==="undefined"||!travelItems.length||typeof isPromoActive!=="function"||!isPromoActive()){
+        box.hidden=true;return;
+      }
+      var items=travelItems.filter(function(it){return it&&!it.uponRequest&&it.qty>0&&Number(it.sale)>0;});
+      var item=items.find(function(it){return /Vendetta Uomo/i.test(it.name);})||items[0];
+      if(!item){box.hidden=true;return;}
+      box.querySelector(".sale-example-title").textContent=item.brand+" "+item.name;
+      box.querySelector(".sale-was").textContent=money(item.sale);
+      box.querySelector(".sale-now").textContent="$"+promoPriceText(item.sale);
+      box.hidden=false;
+    }catch(e){box.hidden=true;}
   }
 
-  function fade() {
-    if (done || fading) return;
-    fading = true;
-    // Restore the page underneath before revealing it.
-    restoreThemeInstantly();
-    overlay.style.pointerEvents = "none";
-    overlay.classList.add("ambrette-splash-leaving");
+  function shop(){
+    if(!config)return;
+    var target=config.tab;
+    close();
+    var pill=document.querySelector('.mode-pill[data-mode="'+target+'"]');
+    if(pill)pill.click();
+    if(typeof setSection==="function" && typeof currentSection!=="undefined" && currentSection!==target)setSection(target);
+    setTimeout(function(){
+      var row=document.querySelector(".mode-switch-row");
+      if(row){
+        row.setAttribute("tabindex","-1");
+        row.focus({preventScroll:true});
+        row.scrollIntoView({behavior:reduced()?"instant":"smooth",block:"start"});
+        setTimeout(function(){row.removeAttribute("tabindex");},1000);
+      }
+    },50);
   }
 
-  try {
-    var params = new URLSearchParams(location.search);
-    var seen = false, transfer = null;
-    try {
-      seen = sessionStorage.getItem(KEY) === "1";
-      transfer = JSON.parse(sessionStorage.getItem(TRANSFER) || "null");
+  function el(tag,cls,text){
+    var e=document.createElement(tag);
+    if(cls)e.className=cls;
+    if(text!=null)e.textContent=text;
+    return e;
+  }
+  function button(cls,text){
+    var b=el("button",cls,text);b.type="button";return b;
+  }
+
+  var pending=null;
+  function show(){
+    if(!eligible||decided||!pending)return;
+    if(!document.body || document.readyState==="loading")return;
+    decided=true;
+    config=resolve(pending.values);
+    if(!active(config))return;
+    // Do not stack this announcement over another dialog that is already open.
+    if(document.querySelector('.pc.is-open,.bag-drawer.open,.flt-drawer.open,.menu-drawer.open'))return;
+
+    var dark=false;
+    try{dark=document.body.classList.contains("dark");}catch(e){}
+    var top=dark?"#100c09":"#21150f";
+    previousFocus=document.activeElement;
+
+    style=el("style");style.id="ambrette-splash-style";style.textContent="\nhtml.ambrette-splash-active, html.ambrette-splash-active:has(body.dark),\nhtml.ambrette-splash-active body, html.ambrette-splash-active body.dark {\n background: var(--ambrette-splash-top) !important; transition: none !important;\n}\nhtml.ambrette-splash-active { overflow: hidden !important; }\n#ambrette-splash {\n position: fixed; inset: 0; z-index: 2147483647; box-sizing: border-box;\n display: flex; flex-direction: column; align-items: center;\n overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;\n padding: calc(64px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) calc(24px + env(safe-area-inset-left,0px));\n background: linear-gradient(180deg, #21150f 0%, #2e1c12 30%, #49301d 62%, #79522e 86%, #a47740 100%);\n color: #fff5e3; text-align: center;\n font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;\n animation: ambrette-sale-in 240ms ease both; -webkit-tap-highlight-color: transparent;\n}\n#ambrette-splash.ambrette-splash-dark {\n background: linear-gradient(180deg, #100c09 0%, #1b120d 30%, #302014 62%, #583b21 86%, #805a30 100%);\n}\n#ambrette-splash:focus { outline: none; }\n#ambrette-splash .sale-close {\n position: fixed; top: calc(14px + env(safe-area-inset-top,0px)); right: calc(16px + env(safe-area-inset-right,0px));\n z-index: 2; width: 44px; height: 44px; border-radius: 50%;\n border: 1px solid rgba(255,245,227,.5); background: rgba(20,13,9,.65);\n color: #fff5e3; display: flex; align-items: center; justify-content: center; cursor: pointer;\n}\n#ambrette-splash .sale-close svg { width: 22px; height: 22px; }\n#ambrette-splash .sale-content {\n width: 100%; max-width: 420px; margin: auto; display: flex; flex-direction: column;\n align-items: center; flex-shrink: 0; overflow-wrap: anywhere;\n}\n#ambrette-splash .sale-brand { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 34px; }\n#ambrette-splash .sale-brand svg { width: 29px; height: 29px; color: #dfbd78; flex: none; }\n#ambrette-splash .sale-wordmark { font-family: \"Pirata One\", serif; font-size: 32px; line-height: 1; font-weight: 400; letter-spacing: .02em; color: #f5e8cc; }\n#ambrette-splash .sale-headline {\n margin: 0 0 18px; font-size: clamp(44px,13vw,68px); line-height: .96;\n font-weight: 750; letter-spacing: -.035em; color: #fff8e9; max-width: 100%;\n}\n#ambrette-splash .sale-subline { margin: 0; font-size: clamp(22px,6vw,28px); line-height: 1.2; font-weight: 600; color: #f0d49d; }\n#ambrette-splash .sale-note { text-wrap: balance; margin: 12px 0 0; font-size: 16px; line-height: 1.4; color: #fff5e3; }\n#ambrette-splash .sale-example {\n box-sizing: border-box; width: 100%; margin-top: 26px; padding: 14px 16px;\n display: flex; align-items: center; justify-content: space-between; gap: 12px;\n background: #fffaf0; color: #24180f; border-radius: 14px; text-align: left;\n box-shadow: 0 8px 24px rgba(15,9,5,.16);\n}\n#ambrette-splash [hidden] { display: none !important; }\n#ambrette-splash .sale-example-name { font-size: 14px; line-height: 1.3; font-weight: 600; }\n#ambrette-splash .sale-example-size { display: block; margin-top: 3px; font-size: 12px; color: #5d4b3d; font-weight: 400; }\n#ambrette-splash .sale-example-prices { display: flex; align-items: baseline; gap: 8px; flex: none; font-variant-numeric: tabular-nums; }\n#ambrette-splash .sale-was { font-size: 14px; color: #65574c; }\n#ambrette-splash .sale-now { color: #c00; font-size: 21px; font-weight: 700; }\n#ambrette-splash .sale-end { margin: 22px 0 0; font-size: 17px; font-weight: 600; line-height: 1.3; color: #fff8e9; }\n#ambrette-splash .sale-end-time { display: block; margin-top: 3px; font-size: 14px; font-weight: 400; color: #fff5e3; text-shadow: 0 1px 2px rgba(20,12,6,.7); }\n#ambrette-splash button { font-family: inherit; }\n#ambrette-splash .sale-shop {\n width: 100%; min-height: 54px; margin-top: 24px; padding: 14px 18px; border: 0;\n border-radius: 999px; background: #fff5df; color: #24170e; font-size: 17px;\n font-weight: 700; line-height: 1.2; cursor: pointer; box-shadow: 0 4px 16px rgba(15,9,5,.2);\n}\n#ambrette-splash .sale-continue {\n min-height: 44px; margin-top: 10px; padding: 8px 18px; border: 0; border-radius: 999px;\n background: rgba(27,17,11,.78); color: #fff8e9; font-size: 16px; font-weight: 600;\n text-decoration: underline; text-underline-offset: 3px; cursor: pointer;\n}\n#ambrette-splash button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }\n@keyframes ambrette-sale-in { from { opacity: 0; } to { opacity: 1; } }\n@media (max-height: 720px) {\n #ambrette-splash { padding-top: calc(58px + env(safe-area-inset-top,0px)); }\n #ambrette-splash .sale-brand { margin-bottom: 18px; }\n #ambrette-splash .sale-headline { font-size: 42px; margin-bottom: 12px; }\n #ambrette-splash .sale-example { margin-top: 16px; padding: 10px 14px; }\n #ambrette-splash .sale-end { margin-top: 14px; }\n #ambrette-splash .sale-shop { margin-top: 16px; }\n}\n@media (prefers-reduced-motion: reduce) {\n #ambrette-splash, #ambrette-splash * { animation: none !important; transition: none !important; }\n}\n@media print { #ambrette-splash { display: none !important; } }\n";
+    document.head.appendChild(style);
+    overlay=el("div",dark?"ambrette-splash-dark":"");
+    overlay.id="ambrette-splash";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.setAttribute("aria-labelledby","ambrette-sale-headline");
+    overlay.setAttribute("aria-describedby","ambrette-sale-offer ambrette-sale-end");
+    overlay.tabIndex=-1;
+
+    var x=button("sale-close");
+    x.setAttribute("aria-label","Close sale announcement");
+    x.innerHTML='<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.addEventListener("click",close);
+    overlay.appendChild(x);
+
+    var content=el("div","sale-content");
+    var brand=el("div","sale-brand");
+    brand.innerHTML="<svg class=\"sale-logo\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"38 43 218 214\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><defs><clipPath id=\"ambrette-sale-logo-bulb\"><path d=\"M194.6 156 C183 162 171.5 173 171.5 189 C171.5 207 181 223.5 194.6 223.5 C208 223.5 217.8 207 217.8 189 C217.8 173 206 162 194.6 156 Z\"/></clipPath></defs><g stroke-width=\"6.4\"><path d=\"M76 113.5 C64 116 52 126 46.5 142 C43.2 152 42.6 164 43.5 174 C45 190 50 208 56 222 C60 232 64 239 68 242 C70.5 243.8 73.5 244 78 244 L130 244 C134.5 244 137.5 243.8 140 242 C144 239 148 232 152 222 C158 208 163 190 164.5 174 C165.4 164 164.8 152 161.5 142 C156 126 144 116 132 113.5\"/><path d=\"M79 112 L79 106 Q79 103 82 103 L126 103 Q129 103 129 106 L129 112 Z\"/><path d=\"M88.5 103 L88.5 78 L121.5 78 L121.5 103\"/><path d=\"M96 78 L96 56 C96 46 112 46 112 56 L112 78\"/><path d=\"M112 60.5 L126 60.5 L126 70 L112 70\"/><path d=\"M126 65 C146 66 160 72 170 84 C182 98 188 116 192.5 137\"/><path d=\"M186.5 137 L199 137 L199 154 L186.5 154 Z\"/><path d=\"M194.6 154 C182 160 169.5 172 169.5 189 C169.5 208 180 225.5 194.6 225.5 C209 225.5 219.8 208 219.8 189 C219.8 172 207 160 194.6 154 Z\"/><path d=\"M190.2 226 L199 226 L201 232 L188 232 Z\"/></g><g stroke-width=\"2.4\"><path d=\"M88.5 83 L121.5 83\"/><path d=\"M88.5 98 L121.5 98\"/><path d=\"M81 107.5 L127 107.5\"/></g><g stroke-width=\"3.6\"><path d=\"M104 130 L72 168 L104 214 L136 168 Z\"/><path d=\"M92 114.5 L84 146 L72 168\"/><path d=\"M116 114.5 L124 146 L136 168\"/><path d=\"M104 114 L104 130\"/><path d=\"M72 168 L88 206 L104 214\"/><path d=\"M136 168 L120 206 L104 214\"/><path d=\"M88 206 L80 243\"/><path d=\"M120 206 L128 243\"/><path d=\"M104 214 L104 243\"/></g><g stroke-width=\"2.7\" clip-path=\"url(#ambrette-sale-logo-bulb)\"><path d=\"M146 150 L206 230\"/><path d=\"M158 150 L218 230\"/><path d=\"M170 150 L230 230\"/><path d=\"M182 150 L242 230\"/><path d=\"M194 150 L254 230\"/><path d=\"M146 230 L206 150\"/><path d=\"M158 230 L218 150\"/><path d=\"M170 230 L230 150\"/><path d=\"M182 230 L242 150\"/><path d=\"M194 230 L254 150\"/></g><g stroke-width=\"3.8\"><path d=\"M190.2 232.2 C186 237.2 186.6 243.8 193 246.4 C205 250.8 224 249.6 244 245.4\"/><path d=\"M194.4 232.2 C192.2 237 194.8 242.2 201.2 244 C214 247.4 230 246.6 246 242.6\"/><path d=\"M197.8 232 C200.8 236.4 206.6 240.2 216 241.2 C227 242.2 238 241.2 248.6 238.6\"/></g></svg>";
+    brand.appendChild(el("span","sale-wordmark","Ambrette"));
+    content.appendChild(brand);
+
+    var headline=el("h2","sale-headline",config.headline);headline.id="ambrette-sale-headline";
+    var offer=el("p","sale-subline",config.subline);offer.id="ambrette-sale-offer";
+    content.appendChild(headline);content.appendChild(offer);
+    if(config.currentNewYear)content.appendChild(el("p","sale-note","Discount applied automatically. No code needed."));
+
+    var example=el("div","sale-example");example.hidden=true;
+    var name=el("div","sale-example-name");
+    name.appendChild(el("span","sale-example-title"));
+    name.appendChild(el("span","sale-example-size","Example price · 10ml decant"));
+    var prices=el("div","sale-example-prices");
+    prices.appendChild(el("s","sale-was"));prices.appendChild(el("span","sale-now"));
+    example.appendChild(name);example.appendChild(prices);content.appendChild(example);
+
+    var end=el("p","sale-end");end.id="ambrette-sale-end";
+    var date=new Date(config.ends);
+    end.appendChild(document.createTextNode("Ends "+new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",month:"short",day:"numeric"}).format(date)));
+    end.appendChild(el("span","sale-end-time",new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"}).format(date)+" Pacific Time"));
+    content.appendChild(end);
+
+    var primary=button("sale-shop",config.button);primary.addEventListener("click",shop);
+    var secondary=button("sale-continue","Continue to store");secondary.addEventListener("click",close);
+    content.appendChild(primary);content.appendChild(secondary);overlay.appendChild(content);
+
+    root.style.setProperty("--ambrette-splash-top",top);
+    root.classList.add("ambrette-splash-active");
+    meta=document.querySelector('meta[name="theme-color"]');
+    if(meta)previousMeta=meta.getAttribute("content");
+    else{meta=el("meta");meta.setAttribute("name","theme-color");document.head.appendChild(meta);ownedMeta=true;}
+    meta.setAttribute("content",top);
+
+    root.appendChild(overlay);
+    savedBody={el:document.body,inert:document.body.inert,aria:document.body.getAttribute("aria-hidden")};
+    document.body.inert=true;
+    document.body.setAttribute("aria-hidden","true");
+    remember(KEY,"1");
+    window.addEventListener("keydown",onKey,true);
+    document.addEventListener("focusin",onFocus,true);
+    document.addEventListener("visibilitychange",checkExpiry);
+    window.addEventListener("pageshow",checkExpiry);
+    refreshPrice();
+    var grid=document.getElementById("grid");
+    if(grid){observer=new MutationObserver(refreshPrice);observer.observe(grid,{childList:true,subtree:true});}
+    expiryTimer=setTimeout(checkExpiry,Math.min(Math.max(0,config.ends-Date.now())+20,2147483647));
+    overlay.focus({preventScroll:true});
+  }
+
+  function safeShow(){
+    try{show();}catch(e){close();}
+  }
+
+  try{
+    var params=new URLSearchParams(location.search),seen=false,transfer=null;
+    try{
+      seen=sessionStorage.getItem(KEY)==="1";
+      transfer=JSON.parse(sessionStorage.getItem(TRANSFER)||"null");
       sessionStorage.removeItem(TRANSFER);
-    } catch (e) {}
-    remember(KEY, "1");
-
-    var path = location.pathname;
-    var home = /(?:\/|\/index\.html)$/.test(path) && !/(?:^|\/)(?:bottles|decants|p|privacy|terms|orders|review)(?:\/|$)/.test(path);
-    var deep = !!(params.get("item") || params.get("decant") || params.get("bottle") || params.get("add") || params.get("bag") || params.get("checkout") || params.get("session_id"));
-    var fromPage = false;
-    try {
-      if (document.referrer) {
-        var ref = new URL(document.referrer);
-        var base = path.replace(/index\.html$/, "");
-        fromPage = ref.origin === location.origin && ref.pathname.indexOf(base) === 0 &&
+    }catch(e){}
+    var path=location.pathname;
+    var home=/(?:\/|\/index\.html)$/.test(path)&&!/(?:^|\/)(?:bottles|decants|p|privacy|terms|orders|review)(?:\/|$)/.test(path);
+    var deep=!!(params.get("item")||params.get("decant")||params.get("bottle")||params.get("add")||params.get("bag")||params.get("checkout")||params.get("session_id"));
+    var fromPage=false;
+    try{
+      if(document.referrer){
+        var ref=new URL(document.referrer),base=path.replace(/index\.html$/,"");
+        fromPage=ref.origin===location.origin&&ref.pathname.indexOf(base)===0&&
           /^(?:bottles|decants|p|privacy|terms|orders|review)(?:\/|$)/.test(ref.pathname.slice(base.length));
       }
-    } catch (e) {}
+    }catch(e){}
+    var continuing=!!(transfer&&Date.now()-transfer.at>=0&&Date.now()-transfer.at<15000);
+    if(home&&!deep&&(!seen||continuing)&&(!fromPage||continuing))eligible=true;
+    else remember(KEY,"1");
+  }catch(e){eligible=false;}
 
-    var continuing = !!(transfer && Date.now() - transfer.at >= 0 && Date.now() - transfer.at < 15000);
-    if (!home || deep || (motion && motion.matches) || (seen && !continuing) || (fromPage && !continuing)) return;
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(safeShow,0);});
+  window.addEventListener("pageshow",function(e){if(e.persisted&&overlay){checkExpiry();}});
 
-    var dark = false;
-    try { dark = localStorage.getItem("fc-theme") === "dark"; } catch (e) {}
-    var top = dark ? "#100c09" : "#21150f";
-
-    style = document.createElement("style");
-    style.id = "ambrette-splash-style";
-    style.textContent = "\nhtml.ambrette-splash-active, html.ambrette-splash-active:has(body.dark),\nhtml.ambrette-splash-active body, html.ambrette-splash-active body.dark {\n  background: var(--ambrette-splash-top) !important;\n  transition: none !important;\n}\n#ambrette-splash {\n  position: fixed; top: 0; right: 0; bottom: 0; left: 0;\n  width: 100%; height: 100vh; height: 100dvh;\n  z-index: 2147483647;\n  display: flex; align-items: center; justify-content: center;\n  box-sizing: border-box;\n  padding: calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));\n  --ambrette-splash-top: #21150f;\n  background-color: #21150f;\n  background-image: linear-gradient(180deg, #21150f 0%, #2e1c12 30%, #49301d 62%, #79522e 86%, #a47740 100%);\n  color: #f5e8cc;\n  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;\n  opacity: 1;\n  transition: opacity 300ms ease;\n  overflow: hidden;\n  touch-action: none;\n  overscroll-behavior: contain;\n  -webkit-user-select: none; user-select: none;\n  -webkit-tap-highlight-color: transparent;\n  cursor: pointer;\n}\n@supports (height: 100dvh) {\n  #ambrette-splash { height: auto; }\n}\n#ambrette-splash.ambrette-splash-dark {\n  --ambrette-splash-top: #100c09;\n  background-color: #100c09;\n  background-image: linear-gradient(180deg, #100c09 0%, #1b120d 30%, #302014 62%, #583b21 86%, #805a30 100%);\n}\n#ambrette-splash .ambrette-splash-brand {\n  display: flex; flex-direction: column; align-items: center; justify-content: center;\n  gap: 18px; max-width: 100%;\n  animation: ambrette-splash-enter 380ms cubic-bezier(.22,.61,.36,1) both;\n}\n#ambrette-splash .ambrette-splash-logo {\n  display: block; flex: none;\n  width: clamp(100px, 30vw, 150px); height: auto;\n  max-height: 35vh;\n  color: #dfbd78;\n  filter: drop-shadow(0 8px 18px rgba(0,0,0,.22));\n}\n#ambrette-splash .ambrette-splash-wordmark {\n  display: block; max-width: 100%;\n  font-family: \"Pirata One\", serif; font-size: clamp(60px, 18vw, 88px);\n  font-weight: 400; letter-spacing: .02em; line-height: 1.1;\n  text-align: center; color: #f5e8cc;\n}\n#ambrette-splash.ambrette-splash-leaving { opacity: 0; pointer-events: none; }\n@keyframes ambrette-splash-enter {\n  from { opacity: 0; transform: scale(.96); }\n  to { opacity: 1; transform: scale(1); }\n}\n@media (prefers-reduced-motion: reduce) {\n  #ambrette-splash { display: none !important; }\n}\n@media print { #ambrette-splash { display: none !important; } }\n";
-    document.head.appendChild(style);
-
-    root.style.setProperty("--ambrette-splash-top", top);
-    root.classList.add("ambrette-splash-active");
-    var metas = document.querySelectorAll('meta[name="theme-color"]');
-    Array.prototype.forEach.call(metas, function (m) {
-      originalMetas.push({el:m, content:m.getAttribute("content")});
-      m.setAttribute("content", top);
-    });
-    if (!metas.length) {
-      ownedMeta = document.createElement("meta");
-      ownedMeta.setAttribute("name", "theme-color");
-      ownedMeta.setAttribute("content", top);
-      document.head.appendChild(ownedMeta);
+  window.ambretteSplash={
+    themeMetaOriginallyExisted:originalExisted,
+    dismiss:close,
+    refresh:function(){checkExpiry();refreshPrice();},
+    transfer:function(){
+      if(transferred||!eligible||closed|| (decided&&!overlay))return;
+      transferred=true;
+      remember(TRANSFER,JSON.stringify({at:Date.now()}));
     }
-
-    overlay = document.createElement("div");
-    overlay.id = "ambrette-splash";
-    overlay.setAttribute("aria-hidden", "true");
-    if (dark) overlay.className = "ambrette-splash-dark";
-    overlay.innerHTML = '<div class="ambrette-splash-brand">' + "<svg class=\"ambrette-splash-logo\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"38 43 218 214\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><defs><clipPath id=\"ambrette-splash-logo-bulb\"><path d=\"M194.6 156 C183 162 171.5 173 171.5 189 C171.5 207 181 223.5 194.6 223.5 C208 223.5 217.8 207 217.8 189 C217.8 173 206 162 194.6 156 Z\"/></clipPath></defs><g stroke-width=\"6.4\"><path d=\"M76 113.5 C64 116 52 126 46.5 142 C43.2 152 42.6 164 43.5 174 C45 190 50 208 56 222 C60 232 64 239 68 242 C70.5 243.8 73.5 244 78 244 L130 244 C134.5 244 137.5 243.8 140 242 C144 239 148 232 152 222 C158 208 163 190 164.5 174 C165.4 164 164.8 152 161.5 142 C156 126 144 116 132 113.5\"/><path d=\"M79 112 L79 106 Q79 103 82 103 L126 103 Q129 103 129 106 L129 112 Z\"/><path d=\"M88.5 103 L88.5 78 L121.5 78 L121.5 103\"/><path d=\"M96 78 L96 56 C96 46 112 46 112 56 L112 78\"/><path d=\"M112 60.5 L126 60.5 L126 70 L112 70\"/><path d=\"M126 65 C146 66 160 72 170 84 C182 98 188 116 192.5 137\"/><path d=\"M186.5 137 L199 137 L199 154 L186.5 154 Z\"/><path d=\"M194.6 154 C182 160 169.5 172 169.5 189 C169.5 208 180 225.5 194.6 225.5 C209 225.5 219.8 208 219.8 189 C219.8 172 207 160 194.6 154 Z\"/><path d=\"M190.2 226 L199 226 L201 232 L188 232 Z\"/></g><g stroke-width=\"2.4\"><path d=\"M88.5 83 L121.5 83\"/><path d=\"M88.5 98 L121.5 98\"/><path d=\"M81 107.5 L127 107.5\"/></g><g stroke-width=\"3.6\"><path d=\"M104 130 L72 168 L104 214 L136 168 Z\"/><path d=\"M92 114.5 L84 146 L72 168\"/><path d=\"M116 114.5 L124 146 L136 168\"/><path d=\"M104 114 L104 130\"/><path d=\"M72 168 L88 206 L104 214\"/><path d=\"M136 168 L120 206 L104 214\"/><path d=\"M88 206 L80 243\"/><path d=\"M120 206 L128 243\"/><path d=\"M104 214 L104 243\"/></g><g stroke-width=\"2.7\" clip-path=\"url(#ambrette-splash-logo-bulb)\"><path d=\"M146 150 L206 230\"/><path d=\"M158 150 L218 230\"/><path d=\"M170 150 L230 230\"/><path d=\"M182 150 L242 230\"/><path d=\"M194 150 L254 230\"/><path d=\"M146 230 L206 150\"/><path d=\"M158 230 L218 150\"/><path d=\"M170 230 L230 150\"/><path d=\"M182 230 L242 150\"/><path d=\"M194 230 L254 150\"/></g><g stroke-width=\"3.8\"><path d=\"M190.2 232.2 C186 237.2 186.6 243.8 193 246.4 C205 250.8 224 249.6 244 245.4\"/><path d=\"M194.4 232.2 C192.2 237 194.8 242.2 201.2 244 C214 247.4 230 246.6 246 242.6\"/><path d=\"M197.8 232 C200.8 236.4 206.6 240.2 216 241.2 C227 242.2 238 241.2 248.6 238.6\"/></g></svg>" + '<span class="ambrette-splash-wordmark">Ambrette</span></div>';
-    // Mount before the body is parsed so the store never flashes before the splash.
-    root.appendChild(overlay);
-
-    var font = document.createElement("link");
-    font.rel = "preload";
-    font.as = "font";
-    font.type = "font/woff2";
-    font.crossOrigin = "anonymous";
-    font.href = "fonts/pirata-one-latin.woff2";
-    document.head.appendChild(font);
-
-    var started = performance.now();
-    var HOLD = 1150, FADE = 300;
-    holdTimer = setTimeout(fade, HOLD);
-    endTimer = setTimeout(finish, HOLD + FADE);
-    checkDeadline = function () {
-      if (done) return;
-      var elapsed = performance.now() - started;
-      if (elapsed >= HOLD + FADE) finish();
-      else if (elapsed >= HOLD) fade();
-    };
-
-    function suppressTapThrough() {
-      var types = ["touchend", "mousedown", "mouseup", "click"];
-      var timer = setTimeout(clear, 800);
-      function stop(e) {
-        if (e.cancelable && (e.type === "touchend" || e.type === "mousedown")) e.preventDefault();
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        if (e.type === "click") clear();
-      }
-      function clear() {
-        clearTimeout(timer);
-        window.removeEventListener("pointerdown", clear, true);
-        types.forEach(function (type) { window.removeEventListener(type, stop, true); });
-      }
-      window.addEventListener("pointerdown", clear, true);
-      types.forEach(function (type) { window.addEventListener(type, stop, true); });
+  };
+  // Keep the settings associated with the displayed announcement.
+  window.ambretteSplash.settings=function(values){
+    if(!eligible)return;
+    values=values||{};
+    if(!pending){
+      pending={values:values};
+      safeShow();
+    }else if(overlay){
+      var next=resolve(values);
+      if(!active(next))close();
+      else refreshPrice();
     }
-
-    overlay.addEventListener("pointerdown", function (e) {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      e.stopPropagation();
-      suppressTapThrough();
-      finish();
-    });
-    overlay.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      finish();
-    });
-    overlay.addEventListener("touchmove", function (e) {
-      if (e.cancelable) e.preventDefault();
-    }, {passive:false});
-
-    window.addEventListener("keydown", onKey, true);
-    document.addEventListener("visibilitychange", checkDeadline);
-    if (motion) {
-      if (motion.addEventListener) motion.addEventListener("change", onMotion);
-      else if (motion.addListener) motion.addListener(onMotion);
+    if(overlay&&config){
+      config.values=values;
+      pending.latest=values;
     }
-    window.addEventListener("pageshow", function (e) { if (e.persisted) finish(); });
-
-    window.ambretteSplash = {
-      themeMetaOriginallyExisted: originalExisted,
-      dismiss: finish,
-      transfer: function (restart) {
-        if (done || fading) return;
-        // The site automatically reloads a first visit and newer versions.
-        // Carry this same introduction across that reload.
-        remember(TRANSFER, JSON.stringify({at:Date.now()}));
-      }
-    };
-  } catch (e) {
-    finish();
-  }
+  };
 })();
 // AMBRETTE SPLASH END
 </script>
@@ -3013,6 +3152,25 @@ function parseSettings(table) {
     if (!key) continue;
     map[key] = val;
   }
+  if (table) {
+    settings.promoPopup = {};
+    rows.forEach(function (row) {
+      const cells = (row && row.c) || [];
+      const key = cells[0] && cells[0].v != null ? String(cells[0].v).trim().toLowerCase() : '';
+      if (key.indexOf('promo popup') !== 0) return;
+      const cell = cells[1];
+      let value = cell && cell.v != null ? String(cell.v).trim() : '';
+      if (key === 'promo popup end') {
+        const d = value.match(/^Date\((\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d+),\s*(\d+),\s*(\d+))?\)$/);
+        if (d) {
+          const pad = function (n) { return String(n).padStart(2, '0'); };
+          value = d[1] + '-' + pad(+d[2] + 1) + '-' + pad(+d[3]);
+          if (d[4] != null) value += ' ' + pad(+d[4]) + ':' + pad(+d[5]) + ':' + pad(+d[6]);
+        }
+      }
+      settings.promoPopup[key] = value;
+    });
+  }
   const title = map['site title'] || map['title'] || '';
   if (title) settings.siteTitle = title;
   const tabNames = ['all', 'men', 'women', 'unisex', 'sold'];
@@ -3031,6 +3189,10 @@ function parseSettings(table) {
 
 function applySettings(settings) {
   const safe = settings || parseSettings(null);
+  if (window.ambretteSplash) {
+    // Called after the current settings application completes.
+    setTimeout(function () { window.ambretteSplash.settings(safe.promoPopup || {}); }, 0);
+  }
   siteSettings = safe;
   const title = safe.siteTitle || DEFAULT_SETTINGS.siteTitle;
   const seoTitle = title + ' | 10ml Fragrance Decants & Authentic Designer Perfume';
@@ -8150,6 +8312,7 @@ requestAnimationFrame(function () {
   }
   function refreshPromoUI() {
     syncPromoClass();
+    if (window.ambretteSplash && window.ambretteSplash.refresh) setTimeout(window.ambretteSplash.refresh, 0);
     if (typeof render === "function") render();
     if (typeof window.fcBagSync === "function") window.fcBagSync();
     if (typeof window.fcBagRefreshPromo === "function") window.fcBagRefreshPromo();
