@@ -475,14 +475,14 @@
  vec3 base=texture2D(tex, tuv).rgb;
  float shade=.62+.40*n.z;
  shade*=1.0-.34*smoothstep(.18,1.05,dome);
- base*=shade;
+ base*=shade*.96;
  float d=(uv.x-.10)*.28 + (uv.y-.22)*1.05 + .16*q.x*q.x - .36;
  d -= .045*sin(drift*.8);
  float band=exp(-d*d*17.6);
  float core=exp(-d*d*81.0);
  vec3 col=base;
- col+=vec3(1.0,.90,.66)*band*.34;
- col+=vec3(1.0,.97,.90)*core*.16;
+ col+=vec3(1.0,.86,.46)*band*.40;
+ col+=vec3(1.0,.95,.78)*core*.18;
  float fres=pow(1.0-max(n.z,0.0),3.0);
  col+=vec3(.42,.26,.10)*fres*.08;
  gl_FragColor=vec4(clamp(col,0.,1.),1.);
@@ -3246,8 +3246,9 @@ html.ambrette-intro-shared #eng-hero .eng-bottle {visibility:hidden;}
 }
 #eng-hero .eng-bottle.eng-default-2027 .eng-home-custom-svg {display:none;}
 #eng-hero .eng-home-custom text {
- font-family:"Pirata One", serif; font-weight:400; fill:none;
+ font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif; font-weight:600; fill:none;
  text-anchor:middle; dominant-baseline:middle;
+ -webkit-font-smoothing:antialiased;
 }
 #eng-hero .eng-bottle[data-finish="silver"] .eng-home-custom .eng-home-trace-gold {stroke:#8d939a;}
 #eng-hero .eng-bottle[data-finish="frosted"] .eng-home-custom .eng-home-trace-gold {stroke:#9a958c;}
@@ -9360,30 +9361,95 @@ requestAnimationFrame(function () {
        if (typed && typed !== "2027") {
          var faceW = 146, faceH = 50, size = 42;
          var probe = texts[1] || texts[0];
-         texts.forEach(function (el) {
-           el.setAttribute("font-size", String(size));
-           el.removeAttribute("letter-spacing");
-         });
-         var box = probe.getBBox();
-         if (box.width > faceW && box.width > 0) size = size * faceW / box.width;
-         if (box.height > faceH && box.height > 0) size = Math.min(size, size * faceH / box.height);
-         texts.forEach(function (el) { el.setAttribute("font-size", size.toFixed(2)); });
-         box = probe.getBBox();
-         if (box.height > faceH && box.height > 0) {
-           size = size * faceH / box.height;
-           texts.forEach(function (el) { el.setAttribute("font-size", size.toFixed(2)); });
+         var svg = custom.ownerSVGElement || custom.closest("svg");
+         var scale = svg ? svg.getBoundingClientRect().width / 309 : 1;
+         var minSize = 16 / Math.max(scale || 1, 0.2);
+         function setLines(lines) {
+           texts.forEach(function (el) {
+             while (el.firstChild) el.removeChild(el.firstChild);
+             el.removeAttribute("letter-spacing");
+             el.setAttribute("y", "46");
+             if (lines.length === 1) {
+               el.textContent = lines[0];
+             } else {
+               lines.forEach(function (line, i) {
+                 var ts = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+                 ts.setAttribute("x", "211");
+                 ts.setAttribute("dy", i === 0 ? "-0.55em" : "1.15em");
+                 ts.textContent = line;
+                 el.appendChild(ts);
+               });
+             }
+           });
+         }
+         function fit(lines) {
+           setLines(lines);
+           var lo = 6, hi = 42, best = 6;
+           for (var step = 0; step < 12; step++) {
+             var mid = (lo + hi) / 2;
+             texts.forEach(function (el) { el.setAttribute("font-size", mid.toFixed(2)); });
+             var mb = probe.getBBox();
+             if (mb.width <= faceW && mb.height <= faceH) { best = mid; lo = mid; }
+             else hi = mid;
+           }
+           texts.forEach(function (el) { el.setAttribute("font-size", best.toFixed(2)); });
+           return best;
+           var next = 42;
+           texts.forEach(function (el) { el.setAttribute("font-size", String(next)); });
+           var box = probe.getBBox();
+           if (box.width > faceW && box.width > 0) next = next * faceW / box.width;
+           if (box.height > faceH && box.height > 0) next = Math.min(next, next * faceH / box.height);
+           texts.forEach(function (el) { el.setAttribute("font-size", next.toFixed(2)); });
            box = probe.getBBox();
+           if (box.width > faceW && box.width > 0) {
+             next = next * faceW / box.width;
+             texts.forEach(function (el) { el.setAttribute("font-size", next.toFixed(2)); });
+             box = probe.getBBox();
+           }
+           if (box.height > faceH && box.height > 0) {
+             next = next * faceH / box.height;
+             texts.forEach(function (el) { el.setAttribute("font-size", next.toFixed(2)); });
+           }
+           return next;
          }
-         if (box.width > faceW && box.width > 0) {
-           size = size * faceW / box.width;
+         function balanced(text) {
+           var words = text.split(/\s+/).filter(Boolean);
+           if (words.length >= 2) {
+             var best = null, bestScore = Infinity;
+             for (var i = 1; i < words.length; i++) {
+               var a = words.slice(0, i).join(" ");
+               var b = words.slice(i).join(" ");
+               var score = Math.abs(a.length - b.length);
+               if (score < bestScore) { bestScore = score; best = [a, b]; }
+             }
+             return best;
+           }
+           var mid = Math.ceil(text.length / 2);
+           return [text.slice(0, mid), text.slice(mid)];
+         }
+         var lines = [typed];
+         size = fit(lines);
+         var oneBox = probe.getBBox();
+         if (size < minSize || (oneBox.width > faceW + 0.5) || (oneBox.height > faceH + 0.5)) {
+           var two = balanced(typed);
+           if (two && two[0] && two[1]) {
+             var size2 = fit(two);
+             var overflow = oneBox.width > faceW + 0.5 || oneBox.height > faceH + 0.5;
+             if (size2 > size || overflow) { size = size2; lines = two; }
+             else setLines(lines);
+           }
+         }
+         if (size < minSize) {
+           size = minSize;
            texts.forEach(function (el) { el.setAttribute("font-size", size.toFixed(2)); });
          }
-         var k = Math.max(.16, size / 42);
+         var k = Math.max(.42, size / 42);
          texts[0].setAttribute("stroke-width", (3.0 * k).toFixed(2));
          texts[1].setAttribute("stroke-width", (2.1 * k).toFixed(2));
          texts[2].setAttribute("stroke-width", Math.max(.28, .45 * k).toFixed(2));
        }
      }
+
      var available = bottle.getBoundingClientRect().width * 150 / 309;
      var base = Math.max(15, Math.min(32, bottle.getBoundingClientRect().width * 26 / 334));
      t.style.letterSpacing = ".5px";
