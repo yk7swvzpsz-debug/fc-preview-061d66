@@ -3251,6 +3251,7 @@ html.ambrette-intro-shared #eng-hero .eng-bottle {visibility:hidden;}
 
 :root {
  --ambrette-engrave-width:3.2;
+ --ambrette-engrave-name-width:2.5;
  --ambrette-engrave-gold-0:#f6ca50;
  --ambrette-engrave-gold-1:#bd8415;
  --ambrette-engrave-gold-2:#f5c94d;
@@ -3267,7 +3268,9 @@ html.ambrette-intro-shared #eng-hero .eng-bottle {visibility:hidden;}
  width:100%;margin:0;padding:0;font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
  font-weight:600;letter-spacing:0;text-transform:none;text-shadow:none;-webkit-text-stroke:0;
 }
-.eng-option .eng-panel-svg {display:block;width:100%;height:36px;max-width:none;overflow:visible;pointer-events:none;}
+.eng-option .eng-panel-svg {display:block;width:100%;height:auto;aspect-ratio:163/64;max-width:none;overflow:visible;pointer-events:none;}
+.eng-limit-note {margin:6px 0 0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,sans-serif;font-size:12px;line-height:1.35;}
+.eng-limit-note[hidden] {display:none;}
 .eng-option .eng-panel-svg text {
  font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;font-weight:600;
  letter-spacing:0;fill:none;text-shadow:none;-webkit-text-stroke:0;text-anchor:middle;dominant-baseline:middle;
@@ -3283,8 +3286,11 @@ html.ambrette-intro-shared #eng-hero .eng-bottle {visibility:hidden;}
 #eng-hero .eng-home-custom text.eng-home-trace-gold,
 #eng-hero .eng-home-custom-svg text.eng-home-trace-gold,
 .eng-option .eng-panel-svg text {
- stroke-width:calc(var(--ambrette-engrave-width) * var(--ambrette-engrave-scale,1));
+ stroke-width:calc(var(--ambrette-engrave-name-width) * var(--ambrette-engrave-scale,1));
  stroke-linejoin:round;stroke-linecap:round;
+}
+#eng-hero .eng-promise, .eng-option .eng-popup-preview .eng-finish-label {
+ font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,sans-serif;
 }
 /* END PREVIEW FLAT ENGRAVING HERO */
 
@@ -3490,7 +3496,7 @@ html.ambrette-intro-shared #eng-hero .eng-bottle {visibility:hidden;}
   </div>
  </div>
  <div class="eng-controls">
-  <p class="eng-promise">What you see is what we engrave.</p>
+  <p class="eng-promise">For display purposes only. Not actual size.</p>
   <div class="eng-entry">
    <input id="eng-hero-input" type="text" maxlength="18" placeholder="Type a name or message" aria-label="Preview your engraving, up to 18 characters" autocomplete="off" enterkeyhint="done">
    <button type="button" class="eng-cta" id="eng-hero-cta">Shop decants <span aria-hidden="true">→</span></button>
@@ -9346,7 +9352,168 @@ requestAnimationFrame(function () {
   var hero = { text: "", finish: "gold" };
   var heroInput = document.getElementById("eng-hero-input");
   function key(item) { return (String(item.brand || "") + "||" + String(item.name || "")).toLowerCase(); }
-  function limit(v) { return String(v || "").slice(0, 18); }
+  // Shared fitting for homepage and product-panel names.
+  // Match the 2027 outer bounds (x 132.4–288.6, y 14.9–73.1).
+  // Segbeauty 10ml: 87 x 18 x 18 mm overall. The seller does not list the flat face.
+  // Estimated production template: enlarge each design uniformly to fit within 45 x 15 mm.
+  var engArea = { cx:210.5, cy:44, width:156.2, height:58.2 };
+  var engPhysical = { width:45, height:15 };
+  var engInkCtx = null;
+  // Smallest enclosed opening in each glyph, as a fraction of font size.
+  var engHole = {
+    A:.15,B:.20,D:.3375,O:.4125,P:.2625,Q:.375,R:.25,
+    a:.1552,b:.2625,d:.2625,e:.125,g:.2625,o:.2625,p:.2625,q:.2625
+  };
+  "04689".split("").forEach(function(c,i){engHole[c]=[.30,.1591,.275,.2125,.275][i];});
+
+  function engRatio() {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ambrette-engrave-name-width")) / 42;
+  }
+  function engMeasure(text) {
+    if (!engInkCtx) engInkCtx=document.createElement("canvas").getContext("2d");
+    engInkCtx.font="600 100px -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif";
+    var m=engInkCtx.measureText(text);
+    return {
+      left:(-m.width/2-m.actualBoundingBoxLeft)/100,
+      right:(-m.width/2+m.actualBoundingBoxRight)/100,
+      ascent:m.actualBoundingBoxAscent/100,
+      descent:m.actualBoundingBoxDescent/100
+    };
+  }
+  function engPhysicalScale(layout) {
+    return Math.min(engPhysical.width/Math.max(layout.width,.01),engPhysical.height/Math.max(layout.height,.01));
+  }
+  function engCheck(layout,text) {
+    var ratio=engRatio();
+    // Conservative design targets, not published xTool or Rub 'n Buff limits.
+    // Gold band >= 0.30 mm; enclosed letter openings >= 0.50 mm;
+    // typical clear channel inside an outlined letter stroke >= 0.30 mm.
+    var mm=engPhysicalScale(layout);
+    var min=.30/(.1134-ratio);
+    min=Math.max(min,.30/ratio);
+    var chars=String(text);
+    if(chars.normalize)chars=chars.normalize("NFD");
+    Array.from(chars).forEach(function(c){
+      var code=c.charCodeAt(0);
+      if(code>=0x0300&&code<=0x036f)return;
+      var h=engHole[c];
+      if(h===undefined&&!/[A-Za-z0-9\s.,'!&?+\-]/.test(c))h=.125;
+      if(h!==undefined)min=Math.max(min,.50/Math.max(.01,h-ratio));
+    });
+    layout.mm=mm;
+    layout.ok=layout.size*mm+.0001>=min;
+    return layout;
+  }
+  function engCandidate(lines) {
+    var ms=lines.map(engMeasure);
+    var ratio=engRatio();
+    var offsets=[0];
+    if(lines.length===2){
+      offsets.push(ms[0].descent+ms[1].ascent+ratio+.14);
+    }
+    var left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+    ms.forEach(function(m,i){
+      left=Math.min(left,m.left);right=Math.max(right,m.right);
+      top=Math.min(top,offsets[i]-m.ascent);
+      bottom=Math.max(bottom,offsets[i]+m.descent);
+    });
+    var w=Math.max(0,right-left),h=Math.max(0,bottom-top);
+    var size=Math.min(engArea.width/(w+ratio),engArea.height/(h+ratio));
+    size=Math.floor(size*100)/100;
+    return {lines:lines,offsets:offsets,size:size,
+      x:engArea.cx-(left+right)/2*size,
+      y:engArea.cy-(top+bottom)/2*size,
+      width:(w+ratio)*size,height:(h+ratio)*size};
+  }
+  function engLayout(text) {
+    function candidate(lines){return engCheck(engCandidate(lines),text);}
+    function width(t){var m=engMeasure(t);return m.right-m.left;}
+    var one=candidate([text]);
+    var result=one;
+    if(!one.ok||one.size<21){
+      var words=text.split(/\s+/).filter(Boolean);
+      var wordSplits=[],allSplits=[];
+      for(var i=1;i<words.length;i++){
+        wordSplits.push([words.slice(0,i).join(" "),words.slice(i).join(" ")]);
+      }
+      var chars=Array.from(text);
+      for(var k=1;k<chars.length;k++){
+        var left=chars.slice(0,k).join("").trim(),right=chars.slice(k).join("").trim();
+        if(left&&right)allSplits.push([left,right]);
+      }
+      function balanced(list){
+        return list.slice().sort(function(a,b){
+          return Math.max(width(a[0]),width(a[1]))-Math.max(width(b[0]),width(b[1]));
+        });
+      }
+      var preferred=balanced(wordSplits.length?wordSplits:allSplits);
+      if(preferred.length){
+        var two=candidate(preferred[0]);
+        if(two.size>one.size||(!one.ok&&two.ok))result=two;
+      }
+      if(!result.ok){
+        // Prefer natural breaks between words before splitting within a word.
+        var choices=balanced(wordSplits).map(candidate).filter(function(c){return c.ok;});
+        if(!choices.length)choices=balanced(allSplits).map(candidate).filter(function(c){return c.ok;});
+        if(choices.length)result=choices[0];
+      }
+    }
+    return result;
+  }
+  function drawEngLayout(el,layout) {
+    while(el.firstChild)el.removeChild(el.firstChild);
+    el.removeAttribute("letter-spacing");
+    el.style.dominantBaseline="alphabetic";
+    el.setAttribute("font-size",layout.size.toFixed(2));
+    el.style.setProperty("--ambrette-engrave-scale",String(layout.size/42));
+    el.setAttribute("x",layout.x.toFixed(2));
+    el.setAttribute("y",layout.y.toFixed(2));
+    if(layout.lines.length===1){
+      el.textContent=layout.lines[0];
+    }else{
+      layout.lines.forEach(function(line,i){
+        var ts=document.createElementNS("http://www.w3.org/2000/svg","tspan");
+        ts.setAttribute("x",layout.x.toFixed(2));
+        ts.setAttribute("y",(layout.y+layout.offsets[i]*layout.size).toFixed(2));
+        ts.textContent=line;
+        el.appendChild(ts);
+      });
+    }
+  }
+  function limit(v) {
+    var value=String(v || "").slice(0,18);
+    while(value.trim() && value.trim()!=="2027" && !engLayout(value.trim()).ok){
+      value=value.slice(0,-1);
+    }
+    if(/[\uD800-\uDBFF]$/.test(value))value=value.slice(0,-1);
+    return value;
+  }
+  function limitEdit(original,previous) {
+    var value=limit(original);
+    previous=String(previous||"");
+    if(value!==original&&original.length<=18&&previous&&original.length>previous.length&&!original.startsWith(previous)){
+      // Keep the previous text if an insertion in the middle cannot be engraved.
+      for(var i=0;i<=previous.length;i++){
+        var inserted=original.length-previous.length;
+        if(original.slice(0,i)===previous.slice(0,i)&&original.slice(i+inserted)===previous.slice(i))return previous;
+      }
+    }
+    return value;
+  }
+  function showEngLimit(input,original,value,after) {
+    var parent=after.parentNode;
+    var notice=input.__engLimitNote;
+    if(!notice){
+      notice=node("p","eng-limit-note");
+      notice.setAttribute("role","status");
+      notice.setAttribute("aria-live","polite");
+      after.insertAdjacentElement("afterend",notice);
+      input.__engLimitNote=notice;
+    }
+    notice.hidden=original===value;
+    notice.textContent=notice.hidden?"":"This is as much as we can engrave clearly on the 10ml bottle. Use a shorter name.";
+  }
+
   function node(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -9391,95 +9558,8 @@ requestAnimationFrame(function () {
        var texts = custom.querySelectorAll("text");
        texts.forEach(function (el) { el.textContent = typed; });
        if (typed && typed !== "2027") {
-         var faceW = 146, faceH = 50, size = 42;
-         var probe = custom.querySelector("text.eng-home-trace-gold") || texts[0];
-         var svg = custom.ownerSVGElement || custom.closest("svg");
-         var scale = svg ? svg.getBoundingClientRect().width / 309 : 1;
-         var minSize = 16 / Math.max(scale || 1, 0.2);
-         function setLines(lines) {
-           texts.forEach(function (el) {
-             while (el.firstChild) el.removeChild(el.firstChild);
-             el.removeAttribute("letter-spacing");
-             el.setAttribute("y", "46");
-             if (lines.length === 1) {
-               el.textContent = lines[0];
-             } else {
-               lines.forEach(function (line, i) {
-                 var ts = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
-                 ts.setAttribute("x", "211");
-                 ts.setAttribute("dy", i === 0 ? "-0.55em" : "1.15em");
-                 ts.textContent = line;
-                 el.appendChild(ts);
-               });
-             }
-           });
-         }
-         function fit(lines) {
-           setLines(lines);
-           var lo = 6, hi = 42, best = 6;
-           for (var step = 0; step < 12; step++) {
-             var mid = (lo + hi) / 2;
-             texts.forEach(function (el) { el.setAttribute("font-size", mid.toFixed(2)); });
-             var mb = probe.getBBox();
-             if (mb.width <= faceW && mb.height <= faceH) { best = mid; lo = mid; }
-             else hi = mid;
-           }
-           texts.forEach(function (el) { el.setAttribute("font-size", best.toFixed(2)); });
-           return best;
-           var next = 42;
-           texts.forEach(function (el) { el.setAttribute("font-size", String(next)); });
-           var box = probe.getBBox();
-           if (box.width > faceW && box.width > 0) next = next * faceW / box.width;
-           if (box.height > faceH && box.height > 0) next = Math.min(next, next * faceH / box.height);
-           texts.forEach(function (el) { el.setAttribute("font-size", next.toFixed(2)); });
-           box = probe.getBBox();
-           if (box.width > faceW && box.width > 0) {
-             next = next * faceW / box.width;
-             texts.forEach(function (el) { el.setAttribute("font-size", next.toFixed(2)); });
-             box = probe.getBBox();
-           }
-           if (box.height > faceH && box.height > 0) {
-             next = next * faceH / box.height;
-             texts.forEach(function (el) { el.setAttribute("font-size", next.toFixed(2)); });
-           }
-           return next;
-         }
-         function balanced(text) {
-           var words = text.split(/\s+/).filter(Boolean);
-           if (words.length >= 2) {
-             var best = null, bestScore = Infinity;
-             for (var i = 1; i < words.length; i++) {
-               var a = words.slice(0, i).join(" ");
-               var b = words.slice(i).join(" ");
-               var score = Math.abs(a.length - b.length);
-               if (score < bestScore) { bestScore = score; best = [a, b]; }
-             }
-             return best;
-           }
-           var mid = Math.ceil(text.length / 2);
-           return [text.slice(0, mid), text.slice(mid)];
-         }
-         var lines = [typed];
-         size = fit(lines);
-         var oneBox = probe.getBBox();
-         if (size < minSize || (oneBox.width > faceW + 0.5) || (oneBox.height > faceH + 0.5)) {
-           var two = balanced(typed);
-           if (two && two[0] && two[1]) {
-             var size2 = fit(two);
-             var overflow = oneBox.width > faceW + 0.5 || oneBox.height > faceH + 0.5;
-             if (size2 > size || overflow) { size = size2; lines = two; }
-             else setLines(lines);
-           }
-         }
-         if (size < minSize) {
-           size = minSize;
-           texts.forEach(function (el) { el.setAttribute("font-size", size.toFixed(2)); });
-         }
-         var k = size / 42;
-         var goldText = custom.querySelector("text.eng-home-trace-gold");
-         var hiText = custom.querySelector("text.eng-home-trace-highlight");
-         if (goldText) goldText.style.setProperty("--ambrette-engrave-scale", String(k));
-         if (hiText) hiText.setAttribute("stroke-width", Math.max(.28, .45 * k).toFixed(2));
+         var layout = engLayout(typed);
+         texts.forEach(function (el) { drawEngLayout(el, layout); });
        }
      }
 
@@ -9497,10 +9577,16 @@ requestAnimationFrame(function () {
      }
      syncHero();
    }
-  heroInput.addEventListener("input", function () {
-    hero.text = limit(heroInput.value);
+  heroInput.addEventListener("input", function (event) {
+    if (event.isComposing) return;
+    var original = heroInput.value;
+    hero.text = limitEdit(original,hero.text);
     heroInput.value = hero.text;
+    showEngLimit(heroInput, original, hero.text, heroInput.closest(".eng-entry") || heroInput);
     renderHero();
+  });
+  heroInput.addEventListener("compositionend", function () {
+    heroInput.dispatchEvent(new Event("input", { bubbles: true }));
   });
   heroInput.addEventListener("keydown", function (e) { if (e.key === "Enter") heroInput.blur(); });
   document.getElementById("eng-hero-cta").addEventListener("click", function () {
@@ -9561,7 +9647,7 @@ requestAnimationFrame(function () {
     preview.setAttribute("aria-live", "polite");
     var etch = node("span", "eng-etch-text");
     var finishLabel = node("span", "eng-finish-label");
-    preview.append(etch, finishLabel, node("span", "eng-finish-label", "What you see is what we engrave."));
+    preview.append(etch, finishLabel, node("span", "eng-finish-label", "For display purposes only. Not actual size."));
     var note = node("p", "eng-note", "Preview mockup. Engraving price hasn't been set, and engraving isn't included in checkout yet.");
     var syncChips = chips(finishBox, function () { return state.finish; }, function (f) { state.finish = f; update(); });
     var panelSvg = null, panelText = null;
@@ -9597,31 +9683,16 @@ requestAnimationFrame(function () {
     }
     function fitPanel() {
       if (!panelSvg) return;
-      var w = panelSvg.getBoundingClientRect().width;
-      var h = panelSvg.getBoundingClientRect().height;
-      if (!w || !h) {
-        w = 300; h = 42;
-        panelSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
-      } else {
-        panelSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
-      }
-      var size = 32;
-      panelText.setAttribute("x", String(w / 2));
-      panelText.setAttribute("y", String(h / 2));
-      // Measure at the largest size; the outline and the letter scale together.
-      panelText.setAttribute("font-size", String(size));
+      // The same engraving area and proportions as the homepage decant.
+      panelSvg.setAttribute("viewBox", "129 12 163 64");
+      var content = state.text.trim() || "Your text";
+      drawEngLayout(panelText, engLayout(content));
       var b = panelText.getBBox();
-      var strokeRatio = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ambrette-engrave-width")) / 42;
-      var bw = b.width + size * strokeRatio, bh = b.height + size * strokeRatio;
-      if (bw > w - 4) size = size * (w - 4) / bw;
-      if (bh > h - 2) size = Math.min(size, 32 * (h - 2) / bh);
-      panelText.setAttribute("font-size", size.toFixed(2));
-      panelText.style.setProperty("--ambrette-engrave-scale", String(Number(size.toFixed(2)) / 42));
-      b = panelText.getBBox();
       var g = panelSvg.querySelector("linearGradient");
-      var gx = b.width > 0 ? b.x : 0, gw = b.width > 0 ? b.width : w;
-      g.setAttribute("x1", String(gx)); g.setAttribute("y1", "0");
-      g.setAttribute("x2", String(gx + gw)); g.setAttribute("y2", String(h));
+      g.setAttribute("x1", String(b.width > 0 ? b.x : 129));
+      g.setAttribute("y1", String(b.height > 0 ? b.y : 12));
+      g.setAttribute("x2", String(b.width > 0 ? b.x + b.width : 292));
+      g.setAttribute("y2", String(b.height > 0 ? b.y + b.height : 76));
     }
     var panelObserver = null;
     if (typeof ResizeObserver === "function") {
@@ -9656,10 +9727,16 @@ requestAnimationFrame(function () {
       }
       update();
     });
-    input.addEventListener("input", function () {
-      state.text = limit(input.value);
+    input.addEventListener("input", function (event) {
+      if (event.isComposing) return;
+      var original = input.value;
+      state.text = limitEdit(original,state.text);
       input.value = state.text;
+      showEngLimit(input, original, state.text, input);
       update();
+    });
+    input.addEventListener("compositionend", function () {
+      input.dispatchEvent(new Event("input", { bubbles: true }));
     });
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") input.blur(); });
     ["pointerdown","mousedown","touchstart","touchmove","touchend","click","dblclick","keydown","keyup"].forEach(function (type) {
