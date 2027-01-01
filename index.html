@@ -512,19 +512,25 @@ float warpTexel(vec2 ij){
  c=floor(c*255.0+.5);
  return (c.r*65536.0+c.g*256.0+c.b)/16777215.0;
 }
-float widerDarkStreaks(float sx,float y){
+float removalTexel(vec2 ij){
+ return texture2D(warpTex,(ij+.5)/warpInfo.zw).a;
+}
+float widerDarkStreaks(float sx,float y,out float removal){
  vec2 p=vec2(clamp((sx-warpInfo.x)/warpInfo.y,0.0,1.0)*(warpInfo.z-1.0),
              clamp(y/viewport.y,0.0,1.0)*(warpInfo.w-1.0));
  vec2 a=floor(p),b=min(a+1.0,warpInfo.zw-1.0),f=fract(p);
  float top=mix(warpTexel(a),warpTexel(vec2(b.x,a.y)),f.x);
  float bottom=mix(warpTexel(vec2(a.x,b.y)),warpTexel(b),f.x);
+ removal=mix(mix(removalTexel(a),removalTexel(vec2(b.x,a.y)),f.x),
+             mix(removalTexel(vec2(a.x,b.y)),removalTexel(b),f.x),f.y);
  return warpInfo.x+mix(top,bottom,f.y)*warpInfo.y;
 }
 vec3 desktopGem(vec2 px, float t){
  float wander=(fbm3(vec2(px.x/180.0, px.y/340.0))-0.5)*3.0;
  float lean=(fbm3(vec2(px.x/520.0+4.0, px.y/700.0))-0.5)*0.025;
  float sx=px.x+wander+lean*(px.y-450.0);
- float qx=widerDarkStreaks(sx,px.y);
+ float removal;
+ float qx=widerDarkStreaks(sx,px.y,removal);
  float lx=qx/1.75;
  float ph=fbm3(vec2(lx/140.0, px.y/420.0));
  float f1=sin(lx*2.15+0.7*ph);
@@ -549,7 +555,13 @@ vec3 desktopGem(vec2 px, float t){
  float darkfiber=1.0-smoothstep(.14,.235,streakval);
  val+=bright*(.020+.045*silk)*(.45+.75*catchlight);
  val-=darkfiber*(.35+.65*(1.0-silk))*.040;
- return gemPalette(val);
+ float darkpart=1.0-smoothstep(.255,.305,streakval);
+ float honey=.302+(silk-.5)*.045+.012*sin(lx*2.15+.7*ph+1.3);
+ float lifted=max(0.0,honey-streakval)*darkpart;
+ float darkshade=darkfiber*(.35+.65*(1.0-silk))*.040;
+ val+=removal*(lifted+darkshade);
+ vec3 gem=gemPalette(val);
+ return vec3(gem.r*.995,gem.g*1.065,gem.b*.88);
 }
 void main(){
  if(warpBake>0.5){
@@ -745,6 +757,23 @@ void main(){
          for(var k=0;k<count;k++){
            forward[k]=minX+(start+k*step-minX)*meanScale+drift[k]-low[k];
          }
+         var removed=new Uint8Array(count);
+         var previousRemoved=false;
+         for(var q=0;q<count;){
+           if(sampleScale(q,j,y)<=1.5){q++;continue;}
+           var runStart=q;
+           while(q<count&&sampleScale(q,j,y)>1.5)q++;
+           var runEnd=q;
+           var center=(runStart+runEnd)*.5;
+           var cu=start+center*step;
+           var choice=noise(cu/5.0+23.7,y/600.0+8.2);
+           var choose=!previousRemoved&&choice>.68;
+           if(choose){
+             var left=Math.max(0,runStart-1),right=Math.min(count,runEnd+1);
+             for(var m=left;m<right;m++)removed[m]=1;
+           }
+           previousRemoved=choose;
+         }
          var k=0;
          for(var i=0;i<cols;i++){
            var target=minX+domain*i/(cols-1);
@@ -756,7 +785,7 @@ void main(){
            data[o]=Math.floor(enc/65536);
            data[o+1]=Math.floor(enc/256)%256;
            data[o+2]=enc%256;
-           data[o+3]=255;
+           data[o+3]=removed[Math.min(count-1,Math.floor(k+f+.5))]*255;
          }
        }
        if(!warpTex)warpTex=gl.createTexture();
