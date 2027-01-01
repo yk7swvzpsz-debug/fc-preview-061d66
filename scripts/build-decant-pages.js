@@ -489,6 +489,7 @@ function pageFor(item, slug, all) {
     + THEME_JS
     + '<script src="../../reviews.js?v=1" defer></script>\n' // VERIFIED-BUYER REVIEWS (MB-94)
     + "<script>\n(function () {\n  try {\n    var test = new URLSearchParams(location.search).get(\"ptr\") === \"1\";\n    if (!test && !((window.matchMedia && window.matchMedia(\"(display-mode: standalone)\").matches) || navigator.standalone === true)) return;\n    var s = document.createElement(\"script\");\n    s.src = \"" + root + "\" + \"pull-to-refresh.js?v=1\";\n    s.async = true;\n    document.body.appendChild(s);\n  } catch (e) {}\n})();\n</script>\n"
+    + require('./web-analytics.js')
     + '</body>\n</html>\n';
   const card = CARD_KEYS.get(slug);
   return headCommon(root, title, desc, url, card ? ogCards.cardUrl(SITE, card) : (img.abs || SITE + '/images/og/ambrette-og-centered.jpg'), decantOgTitle(item)) + body;
@@ -539,6 +540,7 @@ function indexPage(all) {
     + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>\n'
     + THEME_JS
     + "<script>\n(function () {\n  try {\n    var test = new URLSearchParams(location.search).get(\"ptr\") === \"1\";\n    if (!test && !((window.matchMedia && window.matchMedia(\"(display-mode: standalone)\").matches) || navigator.standalone === true)) return;\n    var s = document.createElement(\"script\");\n    s.src = \"" + root + "\" + \"pull-to-refresh.js?v=1\";\n    s.async = true;\n    document.body.appendChild(s);\n  } catch (e) {}\n})();\n</script>\n"
+    + require('./web-analytics.js')
     + '</body>\n</html>\n';
   return headCommon(root, title, desc, url, SITE + '/images/og/ambrette-og-centered.jpg') + body;
 }
