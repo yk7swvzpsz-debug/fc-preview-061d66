@@ -2645,7 +2645,7 @@ body.dark #eng-hero .eng-bottle img { filter: none; }
   if (dark) {
     document.body.classList.add("dark");
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", "#111111");
+    if (meta && !root.classList.contains("ambrette-splash-active")) meta.setAttribute("content", "#111111");
   }
   var done = function () {
     requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove("theme-boot"); }); });
@@ -3292,7 +3292,7 @@ function toggleTheme() {
   try { localStorage.setItem("fc-theme", dark ? "dark" : "light"); } catch (e) {}
   // Keep a theme-color tag in step (the pop-up manages its own while it is open).
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta && !document.documentElement.classList.contains("pc-open")) {
+  if (meta && !document.documentElement.classList.contains("pc-open") && !document.documentElement.classList.contains("ambrette-splash-active")) {
     meta.setAttribute("content", dark ? "#111111" : "#ffffff");
   }
 }
