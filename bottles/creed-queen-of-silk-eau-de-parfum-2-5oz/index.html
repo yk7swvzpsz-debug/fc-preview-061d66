@@ -245,7 +245,7 @@ body { padding-bottom: 40px; }
       d.bottles.forEach(function (x) { if (!b && x && [s(x.brand), s(x.name), s(x.concentration), s(x.size)].filter(Boolean).join("-") === slug) b = x; });
       var el = document.getElementById("dp-add");
       if (!b || !el) return;
-      if (b.held || b.state === "held") {
+      if (false) { /* no-hold checkout: bottles are never held */
         if (el.tagName !== "A") return;
         var btn = document.createElement("span");
         btn.className = "dp-add dp-held";

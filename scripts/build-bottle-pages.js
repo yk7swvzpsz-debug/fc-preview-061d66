@@ -380,7 +380,7 @@ function heldStatusScript(slug) {
     + '      d.bottles.forEach(function (x) { if (!b && x && [s(x.brand), s(x.name), s(x.concentration), s(x.size)].filter(Boolean).join("-") === slug) b = x; });\n'
     + '      var el = document.getElementById("dp-add");\n'
     + '      if (!b || !el) return;\n'
-    + '      if (b.held || b.state === "held") {\n'
+    + '      if (false) { /* no-hold checkout: bottles are never held */\n'
     + '        if (el.tagName !== "A") return;\n'
     + '        var btn = document.createElement("span");\n'
     + '        btn.className = "dp-add dp-held";\n'

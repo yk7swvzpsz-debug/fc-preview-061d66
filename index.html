@@ -8016,7 +8016,7 @@ function closeAddToHome() {
       returnNote.hidden = true;
     }
     var b = cardEl.querySelector(".sr-req-popup");
-    // Same eligibility as canBuyBottle, including bottles held in checkout or just sold there.
+    // Same eligibility as canBuyBottle, including bottles just sold in checkout.
     var hasBag = !!(item && !item.travel && item.qty > 0 && !item.uponRequest && Number(item.sale) > 0);
     var show = !!(item && !item.travel && item.qty > 0) && !hasBag;
     if (!show) { if (b) { b.hidden = true; b._item = null; } return; }
@@ -8085,6 +8085,18 @@ function closeAddToHome() {
   var BAG_KEY = "fc-bag-10ml", MAX_PER = 10, MAX_TOTAL = 20, SHIP_CENTS = 500, FREE_SHIP_CENTS = 4900, SIGNATURE_CENTS = 15000;
   var bag = [];
   var bottleStatusMap = {}; // bottleId -> { state, held, sold, purchasable }
+  // Limited decant stock: "d10||brand||name" -> max units the bag may hold. The count itself is never shown.
+  var decantMaxMap = {};
+  function decantKeyOf(brand, name) { return "d10||" + (String(brand || "") + "||" + String(name || "")).toLowerCase(); }
+  function decantMaxFor(brand, name) {
+    var m = decantMaxMap[decantKeyOf(brand, name)];
+    return typeof m === "number" ? Math.min(MAX_PER, m) : MAX_PER;
+  }
+  function bagQtyOfDecant(brand, name) {
+    var k = decantKeyOf(brand, name), q = 0;
+    bag.forEach(function (x) { if (x.kind !== "full_bottle" && decantKeyOf(x.brand, x.name) === k) q += Number(x.qty) || 0; });
+    return q;
+  }
 
   function normStr(s) {
     return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
@@ -8288,14 +8300,14 @@ function closeAddToHome() {
       var st = document.createElement("div"); st.className = "bag-step";
       var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "\u2212"; minus.setAttribute("aria-label", "Decrease quantity"); minus.disabled = isBottle;
       var q = document.createElement("span"); q.className = "bag-q"; q.textContent = String(x.qty);
-      var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", isBottle ? "Only 1 available" : "Increase quantity"); plus.disabled = isBottle || x.qty >= MAX_PER || n >= MAX_TOTAL;
+      var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", isBottle ? "Only 1 available" : "Increase quantity"); plus.disabled = isBottle || x.qty >= MAX_PER || n >= MAX_TOTAL || (!isBottle && x.qty >= decantMaxFor(x.brand, x.name));
       var rm = document.createElement("button"); rm.type = "button"; rm.className = "bag-remove"; rm.textContent = "Remove";
       if (!isBottle) {
         minus.addEventListener("click", function () {
           if (x.qty > 1) { x.qty--; changed(); }
           else removeByShopper(x);
         });
-        plus.addEventListener("click", function () { if (x.qty < MAX_PER && count() < MAX_TOTAL) { x.qty++; changed(); } });
+        plus.addEventListener("click", function () { if (x.qty < MAX_PER && count() < MAX_TOTAL && x.qty < decantMaxFor(x.brand, x.name)) { x.qty++; changed(); } });
       }
       rm.addEventListener("click", function () { removeByShopper(x); });
       st.appendChild(minus); st.appendChild(q); st.appendChild(plus);
@@ -8386,6 +8398,16 @@ function closeAddToHome() {
         var map = {};
         d.bottles.forEach(function (b) { if (b && b.id) map[b.id] = b; });
         bottleStatusMap = map;
+        if (Array.isArray(d.items)) {
+          var dm = {};
+          d.items.forEach(function (it) {
+            if (!it || typeof it.max_qty !== "number") return;
+            dm[decantKeyOf(it.brand, it.name)] = it.max_qty;
+            if (it.full_name) dm[decantKeyOf(it.brand, it.full_name)] = it.max_qty;
+          });
+          decantMaxMap = dm;
+          if (drawer.classList.contains("open")) renderDrawer();
+        }
         if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
         refreshPopupButtons();
       }).catch(function () {});
@@ -8482,10 +8504,11 @@ function closeAddToHome() {
       changed();
       return true;
     }
+    if (decantMaxFor(item.brand, item.name) < 1) return false;
     var k = keyOf(item.brand, item.name, "decant_10ml", "");
     var ex = null;
     bag.forEach(function (x) { if (keyOf(x.brand, x.name, x.kind, x.bottleId) === k) ex = x; });
-    if (ex) { if (ex.qty >= MAX_PER) return false; ex.qty++; ex.price = Number(item.travelPrice) || ex.price; if (item.img) ex.img = item.img; }
+    if (ex) { if (ex.qty >= MAX_PER || ex.qty >= decantMaxFor(item.brand, item.name)) return false; ex.qty++; ex.price = Number(item.travelPrice) || ex.price; if (item.img) ex.img = item.img; }
     else bag.push({ kind: "decant_10ml", bottleId: "", brand: item.brand, name: item.name, conc: item.concentration || "", size: "10ml", type: "", cap: "", price: Number(item.travelPrice) || 0, img: item.img || "", qty: 1 });
     changed();
     return true;
@@ -8500,14 +8523,12 @@ function closeAddToHome() {
   function bottleCardLabel(item) {
     var st = bottleKvStateOf(item);
     if (st && st.sold) return { text: "Sold", disabled: true };
-    if (st && st.held) return { text: "Held in checkout", disabled: true };
     if (isBottleInBag(item)) return { text: "In Bag \u2713", disabled: false };
     return { text: "Add to Bag", disabled: false };
   }
   function bottlePopupLabel(item) {
     var st = bottleKvStateOf(item);
     if (st && st.sold) return { text: "Sold", disabled: true };
-    if (st && st.held) return { text: "Held in checkout", disabled: true };
     if (isBottleInBag(item)) return { text: "In Bag — View Bag", disabled: false };
     var p = Number(item.sale || 0);
     var pText = (Math.round(p * 100) % 100 === 0) ? String(Math.round(p)) : p.toFixed(2);
@@ -9103,7 +9124,7 @@ function closeAddToHome() {
       if (!consentUnavailable && res.status === 200 && res.d.ok && res.d.url) { rememberCheckoutSession(res.d.session_id || ""); window.location.href = res.d.url; return; }
       var msg;
       if (consentUnavailable) msg = "Checkout is temporarily unavailable. Please try again in a moment.";
-      else if (res.status === 409 && res.d.state === "held") msg = res.d.error || "Someone is checking out this bottle right now. It will be available again in about 30 minutes if they don't finish.";
+      else if (res.status === 409 && res.d.state === "insufficient_stock") msg = res.d.error || "Sorry, we don't have that many left of one of the items in your bag. Please lower the quantity and try again.";
       else if (res.status === 409) msg = "One of the items in your bag just sold out or is no longer available. Please remove it and try again.";
       // BEGIN DISCOUNT CODES
       else if (res.d.code === "discount_code_invalid") { msg = res.d.error || "This code isn't valid."; dcClear(msg); var cp = document.getElementById("bag-code-panel"); if (cp) cp.hidden = false; }
@@ -9194,6 +9215,9 @@ function closeAddToHome() {
         .then(function (d) {
           if (d && d.address_ineligible) {
             document.getElementById("checkout-toast-text").textContent = d.message || "We only ship to the contiguous United States and Washington, D.C. This order was cancelled and refunded in full.";
+            toast.hidden = false;
+          } else if (d && d.bottle_unavailable) {
+            document.getElementById("checkout-toast-text").textContent = d.message || "Sorry, an item in your order was just purchased by another customer. You have not been charged, and any pending authorization on your card will be released by your bank.";
             toast.hidden = false;
           } else if (d && d.ok !== false && (d.paid === true || d.payment_status === "paid" || d.status === "complete")) {
             bag = []; saveBag(); syncBtn(); renderDrawer();
