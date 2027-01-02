@@ -3604,10 +3604,9 @@ html:has(body.dark) #eng-hero .eng-home-engraving .eng-home-trace-gold,html:not(
       </div>
     </div>
     <!-- END DISCOUNT CODES (website codes) -->
-    <p class="bag-disclaimer" hidden>Independent hand-decanted fragrance samples from authentic manufacturer bottles. Not affiliated with or endorsed by any brand.</p>
     <p class="bag-err" id="bag-err" role="alert" hidden></p>
     <button type="button" class="bag-checkout" id="bag-checkout">Checkout</button>
-    <p class="policy-note bag-return-note">Decants are final sale except for damaged, leaking, missing or incorrect items. See our <a href="./terms/">Terms</a>.</p>
+    <p class="policy-note bag-return-note">Hand-decanted from authentic bottles · Not affiliated with any brand · Decants are final sale unless damaged or incorrect · <a href="./terms/">Terms</a></p>
   </div>
 </aside>
 <div class="order-modal" id="order-modal" hidden>
@@ -3651,6 +3650,43 @@ html:has(body.dark) #eng-hero .eng-home-engraving .eng-home-trace-gold,html:not(
 <link rel="alternate" type="application/json" title="Ambrette product feed (JSON)" href="https://ambrette-checkout-preview.5csw8mhymb.workers.dev/products.json">
 <link rel="alternate" type="application/rss+xml" title="Ambrette product feed (XML)" href="https://ambrette-checkout-preview.5csw8mhymb.workers.dev/feed.xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"OnlineStore","@id":"https://ambrette.store/#store","name":"Ambrette","url":"https://ambrette.store/","email":"support@ambrette.store","description":"Ambrette sells brand-new authentic full-size fragrance bottles, mostly manufacturer testers, and independently hand-decanted 10ml fragrance sprays."},{"@type":"WebSite","@id":"https://ambrette.store/#website","name":"Ambrette","url":"https://ambrette.store/","publisher":{"@id":"https://ambrette.store/#store"}}]}</script>
+<!-- BEGIN X (TWITTER) CONVERSION PIXEL -->
+<!-- X (Twitter) conversion tracking base and event code.
+     This block is the single configuration; scripts/x-pixel.js copies it to generated pages. -->
+<script>
+(function () {
+  var AMBRETTE_X_PIXEL = { id: "rp29x", purchaseEventId: "tw-rp29x-rp29z" };
+  var loaded = false, fired = {};
+  function loadBase() {
+    if (!AMBRETTE_X_PIXEL.id || loaded) return;
+    loaded = true;
+    !function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+    },s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+    a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
+    window.twq('config', AMBRETTE_X_PIXEL.id);
+  }
+  window.ambretteXTrackPurchase = function (value, conversionId) {
+    if (!AMBRETTE_X_PIXEL.id || !conversionId) return;
+    if (typeof value !== "number" || !isFinite(value)) return;
+    var storageKey = "ambrette-x-purchase:" + conversionId;
+    var seen = !!fired[storageKey];
+    try { if (window.localStorage.getItem(storageKey)) seen = true; } catch (e) {}
+    try { if (window.sessionStorage.getItem(storageKey)) seen = true; } catch (e) {}
+    if (seen) return;
+    loadBase();
+    fired[storageKey] = true;
+    try { window.localStorage.setItem(storageKey, "1"); } catch (e) {}
+    try { window.sessionStorage.setItem(storageKey, "1"); } catch (e) {}
+    window.twq('event', AMBRETTE_X_PIXEL.purchaseEventId || 'Purchase', {
+      value: Math.round(value * 100) / 100,
+      currency: "USD",
+      conversion_id: conversionId
+    });
+  };
+  if (AMBRETTE_X_PIXEL.id) loadBase();
+})();
+</script>
+<!-- END X (TWITTER) CONVERSION PIXEL -->
 </head>
 <body>
 <script>
@@ -8272,17 +8308,6 @@ function closeAddToHome() {
     document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
     document.getElementById("bag-total").textContent = money(pay + shipping);
     renderShippingProgress(pay, false);
-    var retNote = foot.querySelector(".bag-return-note");
-    if (retNote) {
-      var sig = hasFullBottle() && pay >= SIGNATURE_CENTS;
-      if (hasFullBottle() && hasDecant()) {
-        retNote.innerHTML = (sig ? "Signature required on delivery ($150+ order). " : "") + 'Full bottles: 14-day returns if unopened with seal intact. Decants are final sale. See our <a href="./terms/">Terms</a>.';
-      } else if (hasFullBottle()) {
-        retNote.innerHTML = (sig ? "Signature required on delivery ($150+ order). " : "") + '14-day returns on unopened bottles with inner seal intact. See our <a href="./terms/">Terms</a>.';
-      } else {
-        retNote.innerHTML = 'Decants are final sale except for damaged, leaking, missing or incorrect items. See our <a href="./terms/">Terms</a>.';
-      }
-    }
   }
   var shipBaseRenderDrawer = renderDrawer;
   renderDrawer = function () {
@@ -8666,21 +8691,10 @@ function closeAddToHome() {
     document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
     document.getElementById("bag-total").textContent = money(pay + shipping);
     renderShippingProgress(pay, true);
-    var retNote = foot.querySelector(".bag-return-note");
-    if (retNote && hasFullBottle()) {
-      var wantsSig = pay >= SIGNATURE_CENTS;
-      var hasSig = /^Signature required on delivery/.test(retNote.innerHTML);
-      if (wantsSig && !hasSig) retNote.innerHTML = "Signature required on delivery ($150+ order). " + retNote.innerHTML;
-      if (!wantsSig && hasSig) retNote.innerHTML = retNote.innerHTML.replace(/^Signature required on delivery \(\$150\+ order\)\. /, "");
-    }
   }
   var dcBaseRenderDrawer = renderDrawer;
   renderDrawer = function () {
     dcBaseRenderDrawer(); dcRender();
-    // BEGIN PREVIEW BAG PILLS
-    var note = foot.querySelector(".bag-disclaimer");
-    if (note) note.hidden = !bag.some(function (x) { return x.kind !== "full_bottle"; });
-    // END PREVIEW BAG PILLS
   };
   (function dcInit() {
     var toggle = document.getElementById("bag-code-toggle"), panel = document.getElementById("bag-code-panel");
@@ -10162,38 +10176,5 @@ requestAnimationFrame(function () {
 })();
 </script>
 <!-- END PREVIEW ENGRAVING MOCKUP SCRIPT -->
-<!-- BEGIN X (TWITTER) CONVERSION PIXEL -->
-<!-- Pixel ID is intentionally blank. Nothing from X loads until AMBRETTE_X_PIXEL.id is filled in.
-     When the ID is available: set id to the X pixel ID (e.g. "abc12"). If X Ads gives a separate
-     Purchase event ID (tw-<pixel>-<event>), put it in purchaseEventId; otherwise the standard
-     "Purchase" event name is used. The Purchase event fires once per paid order on the
-     Order Confirmed view, with value = order total and currency USD. -->
-<script>
-(function () {
-  var AMBRETTE_X_PIXEL = { id: "", purchaseEventId: "" };
-  var loaded = false, fired = {};
-  function loadBase() {
-    if (!AMBRETTE_X_PIXEL.id || loaded) return;
-    loaded = true;
-    !function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
-    },s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
-    a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
-    window.twq('config', AMBRETTE_X_PIXEL.id);
-  }
-  window.ambretteXTrackPurchase = function (value, conversionId) {
-    if (!AMBRETTE_X_PIXEL.id) return; // no pixel ID: do nothing, load nothing
-    loadBase();
-    var key = conversionId || "";
-    if (key && fired[key]) return;
-    if (key) fired[key] = true;
-    var params = { currency: "USD" };
-    if (typeof value === "number" && isFinite(value)) params.value = Math.round(value * 100) / 100;
-    if (key) params.conversion_id = key;
-    window.twq('event', AMBRETTE_X_PIXEL.purchaseEventId || 'Purchase', params);
-  };
-  if (AMBRETTE_X_PIXEL.id) loadBase();
-})();
-</script>
-<!-- END X (TWITTER) CONVERSION PIXEL -->
 </body>
 </html>

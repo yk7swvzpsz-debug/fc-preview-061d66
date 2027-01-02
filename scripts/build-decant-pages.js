@@ -354,7 +354,7 @@ function headCommon(root, title, desc, canonical, image, ogTitle) {
     + iconLinks(root) + '\n'
     + '<meta name="apple-mobile-web-app-title" content="Ambrette">\n'
     + '<style>\n' + baseCss(root) + PAGE_CSS + '</style>\n'
-    + require('./feed-discovery').feedLinks(IS_PREVIEW) + '</head>\n<body>\n' + THEME_BOOT;
+    + require('./feed-discovery').feedLinks(IS_PREVIEW) + require('./x-pixel.js') + '</head>\n<body>\n' + THEME_BOOT;
 }
 
 function notesList(item) {

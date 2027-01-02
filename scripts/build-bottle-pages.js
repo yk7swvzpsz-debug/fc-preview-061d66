@@ -281,7 +281,7 @@ function headCommon(root, title, desc, url, ogImg, forceNoIndex, ogTitle) {
     + (ogImg ? '<meta name="twitter:image" content="' + esc(ogImg) + '">\n' : '')
     + iconLinks(root) + '\n'
     + '<style>\n' + baseCss(root) + '</style>\n'
-    + require('./feed-discovery').feedLinks(IS_PREVIEW) + '</head>\n<body>\n';
+    + require('./feed-discovery').feedLinks(IS_PREVIEW) + require('./x-pixel.js') + '</head>\n<body>\n';
 }
 
 function footerMarkup(root) {
