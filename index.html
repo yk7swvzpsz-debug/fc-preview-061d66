@@ -8233,6 +8233,26 @@ function closeAddToHome() {
     document.getElementById("bag-ship-progress").classList.toggle("unlocked", free);
   }
 
+  function renderBagPolicyNote(pay) {
+    var note = document.querySelector("#bag-drawer .bag-return-note");
+    if (!note) return;
+    var terms = '<a href="./terms/">Terms</a>';
+    var parts;
+    if (hasFullBottle()) {
+      var bottleReturn = "Unused bottles with intact seal returnable within 14 days of delivery";
+      if (hasDecant()) {
+        parts = ["Authentic", "Not affiliated with any brand", "Decants are final sale unless damaged or incorrect", bottleReturn];
+      } else {
+        parts = ["Authentic", "Not affiliated with any brand", bottleReturn];
+      }
+      if (pay >= SIGNATURE_CENTS) parts.push("Signature required on delivery ($150+ after discounts)");
+    } else {
+      parts = ["Hand-decanted from authentic bottles", "Not affiliated with any brand", "Decants are final sale unless damaged or incorrect"];
+    }
+    parts.push(terms);
+    note.innerHTML = parts.join(" · ");
+  }
+
   function renderDrawer() {
     var n = count();
     document.getElementById("bag-n").textContent = n ? "(" + n + ")" : "";
@@ -8308,6 +8328,7 @@ function closeAddToHome() {
     document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
     document.getElementById("bag-total").textContent = money(pay + shipping);
     renderShippingProgress(pay, false);
+    renderBagPolicyNote(pay);
   }
   var shipBaseRenderDrawer = renderDrawer;
   renderDrawer = function () {
@@ -8691,6 +8712,7 @@ function closeAddToHome() {
     document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
     document.getElementById("bag-total").textContent = money(pay + shipping);
     renderShippingProgress(pay, true);
+    renderBagPolicyNote(pay);
   }
   var dcBaseRenderDrawer = renderDrawer;
   renderDrawer = function () {
