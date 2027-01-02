@@ -209,10 +209,14 @@ function baseCss(root) {
 + '.dp-price { font-size: 24px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: baseline; gap: 10px; }\n'
 + '.dp-price .sale { color: #c00; }\n'
 + '.dp-price .retail { font-size: 16px; font-weight: 400; color: #888; text-decoration: line-through; }\n'
++ '.dp-price .retail-label, .dc-price .retail-label { font-size: 12px; font-weight: 500; color: #888; text-decoration: none; margin-right: -4px; }\n'
++ 'body.dark .dp-price .retail-label, body.dark .dc-price .retail-label { color: #8e8e93; }\n'
 + '.dp-sold-badge { display: inline-block; background: #222; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 10px; border-radius: 6px; margin-bottom: 14px; }\n'
 + 'body.dark .dp-sold-badge { background: #f5f5f7; color: #111; }\n'
 + '.dp-add { display: block; width: 100%; text-align: center; background: #111; color: #fff; text-decoration: none; font-size: 16px; font-weight: 600; padding: 14px 18px; border-radius: 10px; margin-bottom: 10px; }\n'
 + 'body.dark .dp-add { background: #f5f5f7; color: #111; }\n'
++ '.dp-add.dp-held { background: #f5f5f7; color: #555; border: 1px solid rgba(0,0,0,.15); cursor: not-allowed; box-sizing: border-box; }\n'
++ 'body.dark .dp-add.dp-held { background: #2c2c2e; color: #a1a1a6; border-color: rgba(255,255,255,.15); }\n'
 + '.dp-shop { display: block; width: 100%; text-align: center; border: 1px solid #ddd; color: inherit; text-decoration: none; font-size: 14px; font-weight: 500; padding: 11px 16px; border-radius: 10px; margin-bottom: 16px; }\n'
 + 'body.dark .dp-shop { border-color: #333; }\n'
 + '.dp-tester-note { font-family: ' + FONT + '; font-size: 13px; line-height: 1.5; color: #555; margin: 0 0 16px; }\n'
@@ -297,7 +301,7 @@ function priceHtml(item) {
   const sale = Number(item.sale || 0);
   const retail = Number(item.retail || 0);
   if (retail > sale && sale > 0) {
-    return '<span class="sale">$' + money(sale) + '</span><span class="retail">$' + money(retail) + '</span>';
+    return '<span class="sale">$' + money(sale) + '</span><span class="retail-label">Retail</span><span class="retail">$' + money(retail) + '</span>';
   }
   return '<span class="sale">$' + money(sale || retail) + '</span>';
 }
@@ -359,6 +363,40 @@ function bottleOgTitle(item) {
   if (sc && !name.toLowerCase().includes(sc.toLowerCase())) parts.push(sc);
   if (size) parts.push(size);
   return parts.join(' ') + ' · Full Bottle';
+}
+
+// HELD BOTTLE STATUS (preview): share pages are static, so check the catalog status in the browser.
+// If this bottle is held in checkout, show "Held in checkout" with no working Add to Bag.
+function heldStatusScript(slug) {
+  const api = IS_PREVIEW ? 'https://ambrette-checkout-preview.5csw8mhymb.workers.dev' : 'https://ambrette-checkout.5csw8mhymb.workers.dev';
+  return '<script>\n(function () {\n'
+    + '  var slug = ' + JSON.stringify(slug) + ';\n'
+    + '  if (!document.getElementById("dp-add")) return;\n'
+    + '  function s(v) { return String(v || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }\n'
+    + '  function check() {\n'
+    + '    fetch(' + JSON.stringify(api) + ' + "/catalog", { mode: "cors", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {\n'
+    + '      if (!d || !Array.isArray(d.bottles)) return;\n'
+    + '      var b = null;\n'
+    + '      d.bottles.forEach(function (x) { if (!b && x && [s(x.brand), s(x.name), s(x.concentration), s(x.size)].filter(Boolean).join("-") === slug) b = x; });\n'
+    + '      var el = document.getElementById("dp-add");\n'
+    + '      if (!b || !el) return;\n'
+    + '      if (b.held || b.state === "held") {\n'
+    + '        if (el.tagName !== "A") return;\n'
+    + '        var btn = document.createElement("span");\n'
+    + '        btn.className = "dp-add dp-held";\n'
+    + '        btn.id = "dp-add";\n'
+    + '        btn.setAttribute("role", "button");\n'
+    + '        btn.setAttribute("aria-disabled", "true");\n'
+    + '        btn.textContent = "Held in checkout";\n'
+    + '        el.parentNode.replaceChild(btn, el);\n'
+    + '      } else if (el.tagName !== "A") {\n'
+    + '        location.reload();\n'
+    + '      }\n'
+    + '    }).catch(function () {});\n'
+    + '  }\n'
+    + '  check();\n'
+    + '  setInterval(check, 60000);\n'
+    + '})();\n</script>\n';
 }
 
 function pageFor(item, slug, allAvailable) {
@@ -468,6 +506,7 @@ function pageFor(item, slug, allAvailable) {
     + THEME_JS
     + '<script src="../../reviews.js?v=1" defer></script>\n' // VERIFIED-BUYER REVIEWS (MB-94)
     + "<script>\n(function () {\n  try {\n    var test = new URLSearchParams(location.search).get(\"ptr\") === \"1\";\n    if (!test && !((window.matchMedia && window.matchMedia(\"(display-mode: standalone)\").matches) || navigator.standalone === true)) return;\n    var s = document.createElement(\"script\");\n    s.src = \"" + root + "\" + \"pull-to-refresh.js?v=1\";\n    s.async = true;\n    document.body.appendChild(s);\n  } catch (e) {}\n})();\n</script>\n"
+    + (!isSold ? heldStatusScript(slug) : '')
     + require('./web-analytics.js')
     + '</body>\n</html>\n';
   const card = CARD_KEYS.get(slug);
@@ -478,7 +517,7 @@ function indexPage(allAvailable) {
   const root = '../';
   const url = SITE + '/bottles/';
   const title = 'Full-Size Bottles | Ambrette';
-  const desc = 'Shop brand-new, unused authentic full-size designer and niche fragrance bottles and testers. Free US shipping on orders of $49 or more.';
+  const desc = 'Shop brand-new, unused authentic full-size designer and niche fragrance bottles and testers. Free shipping on orders of $49 or more after discounts.';
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
